@@ -2,13 +2,17 @@
 
 Единый репозиторий разработки RPG. Текущее рабочее название игры — **ИСКАЖЕНИЕ**. Название репозитория не зависит от сеттинга.
 
-## Рабочая ветка Astra · B21.5.9 R12 DEV
+## ИСКАЖЕНИЕ · Astra · B21.5.9 R12 DEV
 
-**[Играть в DEV по HTTPS](https://iskazhenie-r12-astra-dev.frilledcupcake64.chatgpt.site)** · [Запуск и тестовые комплекты](astra/README.md) · [Ресурсы](astra/assets/) · [Технический стандарт](ASSET_GUIDE.md) · [Передача проекта](AI_HANDOVER.md)
+**[Играть](https://iskazhenie-r12-astra-dev.frilledcupcake64.chatgpt.site/)** · [Примерочная](https://iskazhenie-r12-astra-dev.frilledcupcake64.chatgpt.site/character.html) · [Бой](https://iskazhenie-r12-astra-dev.frilledcupcake64.chatgpt.site/battle.html) · [Выпуски DEV для команды](https://github.com/rinatrakhimgulov-bit/Game/releases)
 
-Ветка `astra/r12-mobile-graphics`. Обновлённая игра собирается из [astra/](astra/). Для запуска размещённой версии нужен аккаунт владельца в ChatGPT. Для локальной сборки достаточно файлов ветки и зависимостей npm.
+Рабочая ветка `astra/r12-mobile-graphics`. Прямые ссылки Sites доступны владельцу. Для совместной работы откройте в Releases последний R12 DEV со ссылками на игру, обе лаборатории, исходники и готовый клиент.
 
-Далее приведены материалы прежних этапов. Корневой `index.html`, `game/` и `lab/` не запускают R12.
+[Сборка](astra/README.md) · [Передача разработки](AI_HANDOVER.md) · [Стандарт графики](ASSET_GUIDE.md) · [Импорт](CONTENT_PIPELINE.md) · [Рендеринг](RENDERING_NOTES.md) · [Кадры WebGL](docs/astra/)
+
+## Архив прежних этапов
+
+Дальше сохранены исторические записи. Сведения об A07 и исключении примерочной устарели для этой ветки. Корневой `index.html`, `game/` и `lab/` не запускают R12.
 
 ## Браузерная лаборатория экипировки
 
