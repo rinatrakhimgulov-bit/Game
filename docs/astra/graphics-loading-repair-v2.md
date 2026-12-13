@@ -1,0 +1,3 @@
+# R12 follow-up: preload and fit
+
+Feedback from iPhone: previous waiting overlay visible too long and waist fit unchanged. Prepare selected encounter while arena selection visible, use same library cache; avoid repeated mounts with unchanged loadout; do not start old hero/enemy decoding for full 3D, defer fallback loading until required. Turn countdown still waits for scene readiness. Actual performance on iPhone not measured. Female pants: additional upper waist/hip adjustment and leg taper, belt width -13%, height -24%, depth -14%. Only positions and normals modified, original skin weights and joints intact; generator updated. Full base-body and independently removable garments remain out of scope. Need visual checks in Safari and motion.

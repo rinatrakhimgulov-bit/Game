@@ -92,6 +92,25 @@ def pack(b):
                 p[np.ix_(take, [0, 2])] = anchor + (p[take][:, [0, 2]] - anchor) * (
                     1 - (0.34 if b.foe else 0.19) * k[:, None]
                 )
+        if name == "Pants" and b.id == "female":
+            # Second fitting: close the waistband and reduce thigh volume,
+            # preserving ankle overlap, the crotch seam and the existing rig.
+            y = p[:, 1]
+            waist = np.clip((y - 0.78) / 0.15, 0, 1)
+            p[:, 0] *= 1 - 0.10 * waist
+            p[:, 2] = 0.045 + (p[:, 2] - 0.045) * (1 - 0.12 * waist)
+            for side, sign in [("r", -1), ("l", 1)]:
+                take = sign * p[:, 0] > 0
+                v = p[take]
+                y = v[:, 1]
+                hip, knee, foot = (j[k + "_" + side] for k in ("thigh", "calf", "foot"))
+                t = np.clip((y - knee[1]) / (hip[1] - knee[1]), 0, 1)
+                u = np.clip((y - foot[1]) / (knee[1] - foot[1]), 0, 1)
+                center = np.where((y >= knee[1])[:, None], knee + t[:, None] * (hip - knee), foot + u[:, None] * (knee - foot))
+                gain = np.clip((0.89 - y) / 0.13, 0, 1) * np.clip((y - 0.17) / 0.18, 0, 1)
+                v[:, 0] = center[:, 0] + (v[:, 0] - center[:, 0]) * (1 - 0.12 * gain)
+                v[:, 2] = center[:, 2] + (v[:, 2] - center[:, 2]) * (1 - 0.10 * gain)
+                p[take] = v
         if b.foe and name == "Pants":
             mat = "Rags"
             u = project(p[s], "Weave", b)

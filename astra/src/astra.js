@@ -34,8 +34,9 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
   pmrem.dispose();
   const load = library();
   let hero, enemy;
+  function warm(set, foe) { return Promise.all([load(set), foe && load(foe)]); }
   async function mount(request) {
-    const [main, rival] = await Promise.all([load(request.set), request.foe && load(request.foe)]);
+    const [main, rival] = await warm(request.set, request.foe);
     if (request !== getRequest()) return;
     hero?.root.removeFromParent();
     enemy?.root.removeFromParent();
@@ -148,7 +149,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     strike(hero, arena ? event : null, t, c, reduced.matches);
     renderer.render(scene, camera);
   }
-  return { canvas, mount, paint };
+  return { canvas, mount, paint, warm };
 }
 
 function fail(error) {
@@ -194,14 +195,30 @@ function display() {
   lastPreview = -Infinity;
   preview(performance.now());
 }
+let warmedKey = '', warmTask;
+function prewarm(look, foe) {
+  const set = wardrobe(look), rival = opponent(foe);
+  if (!set || failed) return;
+  const key = set.key + '/' + foe;
+  if (key === warmedKey) return warmTask;
+  warmedKey = key;
+  pending ??= prepare().then(result => (stage = result));
+  warmTask = pending.then(result => result.warm(set, rival)).catch(error => {
+    if (warmedKey === key) warmedKey = '';
+    console.warn('Arena preload:', error);
+  });
+  return warmTask;
+}
 function present(view, look, foe, zone, legacy) {
   // R12 settles the profile before the last attack finishes. Retain the
   // encounter visuals through the final impact, fall and victory.
   if (view === 'battle' && current?.view === 'battle') return;
+  const nextSet = wardrobe(look);
+  if (nextSet && current?.host && current.view === view && current.set?.key === nextSet.key && !failed) return;
   cancelAnimationFrame(frameId);
   if (current?.host) delete current.host.dataset.astra;
   stage?.canvas.remove();
-  const set = wardrobe(look);
+  const set = nextSet;
   const rival = view === 'battle' ? opponent(foe) : null;
   const eligible = set && !failed;
   const hybrid = view === 'battle' && !!set && !rival;
@@ -239,5 +256,5 @@ function battle(now, playing, outcome, timing, progress) {
   }
 }
 function battleMode() { return current?.view === 'battle' ? current.mode : 'legacy'; }
-window.Astra = { present, battle, battleMode };
+window.Astra = { present, battle, battleMode, prewarm, hasOpponent: id => !!opponent(id) };
 if (document.body.dataset.lab) window.Astra.lab = { prepare, catalog, wardrobe, opponent };

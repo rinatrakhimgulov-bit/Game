@@ -99,6 +99,13 @@ def costume(f, base):
                 (0, sign * (20 + i * 20), 0),
                 corner=0.45,
             )
+    if female:
+        # Match the waist: compact utility belt, smaller buckle and pouch bulk.
+        v = np.asarray(belt.vertices)
+        v[:, 0] *= 0.87
+        v[:, 1] = cy + (v[:, 1] - cy) * 0.76
+        v[:, 2] = 0.024 + (v[:, 2] - 0.024) * 0.86
+        belt.vertices = v.tolist()
     belt.finish("Belt", metal=0.21)
     # Light expedition harness and worn asymmetric shoulder cover.
     z = 0.173 if female else 0.157
