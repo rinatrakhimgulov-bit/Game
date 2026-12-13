@@ -4,15 +4,14 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import shutil
-import sys
 import threading
 
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parent
-screens = root / 'dist' / 'checks'
+screens = root / 'checks'
 screens.mkdir(exist_ok=True)
-page_name = 'ISKAZHENIE-R12-Astra.html' if '--offline' in sys.argv else 'index.html'
+page_name = 'index.html'
 
 
 class Files(SimpleHTTPRequestHandler):

@@ -1,0 +1,27 @@
+{
+  "palette": {
+    "Hair": "#372c28",
+    "Skin": "#c78660",
+    "Eyebrows": "#271f1a",
+    "LightBrown": "#687065",
+    "Brown": "#49453e",
+    "Brown2": "#272925",
+    "Grey": "#483e35",
+    "Black": "#25282b",
+    "Green": "#63533c",
+    "LightGreen": "#c77a35",
+    "Swat": "#425968",
+    "Swat_Black": "#232933",
+    "Visor": "#e7953e"
+  },
+  "infected": {
+    "Skin": "#71777c",
+    "Red": "#311a21",
+    "Red_Dark": "#541e19",
+    "Eye": "#ff5420",
+    "Black": "#26202a",
+    "White": "#762e22",
+    "LightBlue": "#39313a",
+    "Earrings": "#e85c21"
+  }
+}
