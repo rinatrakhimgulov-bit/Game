@@ -39,6 +39,9 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
       - uses: actions/download-artifact@v4
         with:
           name: ISKAZHENIE-R12-DEV
@@ -50,7 +53,21 @@ jobs:
           DEV_DEPLOY_HOOK: ${{ secrets.ASTRA_DEV_DEPLOY_HOOK }}
         run: |
           (cd dist && zip -qr ../ISKAZHENIE-R12-DEV.zip .)
-          gh release create "astra-dev-${GITHUB_SHA}" ISKAZHENIE-R12-DEV.zip --target "$GITHUB_SHA" --prerelease --title "R12 DEV · ${GITHUB_SHA:0:10}" --notes "Automatic R12 DEV build. Open index.html, character.html or battle.html through a web server."
+          # Publish the compiled tree only, without modifying a source branch or Pages.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          web_tag="astra-web-${GITHUB_SHA}"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/web.index"
+          git -C dist add --force --sparse --all .
+          web_tree=$(git write-tree --prefix=dist/)
+          web_commit=$(git commit-tree "$web_tree" -m "Static R12 client from $GITHUB_SHA")
+          unset GIT_INDEX_FILE
+          if ! git ls-remote --exit-code origin "refs/tags/$web_tag" >/dev/null; then
+            git push origin "$web_commit:refs/tags/$web_tag"
+          fi
+          base="https://raw.githack.com/$GH_REPO/$web_tag"
+          notes="[Игра]($base/index.html) · [Примерочная]($base/character.html) · [Бой]($base/battle.html) · [dist на GitHub](https://github.com/$GH_REPO/tree/$web_tag) · [Исходники](https://github.com/$GH_REPO/tree/$GITHUB_SHA)"
+          gh release create "astra-dev-${GITHUB_SHA}" ISKAZHENIE-R12-DEV.zip --target "$GITHUB_SHA" --prerelease --title "R12 DEV · ${GITHUB_SHA:0:10}" --notes "$notes"
           if [ -n "$DEV_DEPLOY_HOOK" ]; then
             curl --fail --silent --show-error --request POST "$DEV_DEPLOY_HOOK" >/dev/null
           fi
