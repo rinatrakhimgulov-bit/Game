@@ -2,6 +2,7 @@ import * as T from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { library, wardrobe, opponent } from './content.js';
 
+const use3D = new URLSearchParams(location.search).get('graphics') === '3d';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let current,
   stage,
@@ -52,7 +53,7 @@ async function prepare() {
   light(0xffddb5, 2.02, -3, 5, 3);
   light(0xffb35f, 3.8, -2, 3, -4);
   light(0x91ceff, 2.3, 4, 2, -3);
-  function paint(now, event, t = 0, c = 0.5, outcome = null) {
+  function paint(now, event, t = 0, c = 0.5, outcome = null, positions = null) {
     const { host, view } = current;
     const w = host.clientWidth,
       h = host.clientHeight;
@@ -95,9 +96,9 @@ async function prepare() {
       (view === 'profile' && host.querySelector('.ge-motion')?.getAttribute('aria-pressed') === 'true')
         ? 0
         : now / 1000;
-    hero.pose(clock, arena, event, t, c, outcome);
-
-    if (arena) enemy.pose(clock, true, event, t, c, outcome);
+    const worldX = side => positions && Number.isFinite(positions[side]) ? (positions[side]/800-0.5)*span*aspect : undefined;
+    hero.pose(clock, arena, event, t, c, outcome, worldX('hero'));
+    if (arena) enemy.pose(clock, true, event, t, c, outcome, worldX('enemy'));
     renderer.render(scene, camera);
   }
   return { canvas, mount, paint };
@@ -143,6 +144,8 @@ function display() {
   preview(performance.now());
 }
 function present(view, look, foe, zone, legacy) {
+  // Preserve the approved R10.5/R12 visual assets as the default. The Astra GLB renderer remains available for comparison with ?graphics=3d.
+  if (!use3D) { legacy(view === 'profile'); return; }
   // R12 settles the profile before the last attack finishes. Retain the
   // encounter visuals through the final impact, fall and victory.
   if (view === 'battle' && current?.view === 'battle') return;
@@ -168,14 +171,14 @@ function present(view, look, foe, zone, legacy) {
     });
 }
 
-function battle(now, playing, outcome, timing, progress) {
+function battle(now, playing, outcome, timing, progress, positions) {
   if (!stage || !current?.ready || current.view !== 'battle' || failed) return;
   try {
     if (playing) {
       const m = timing(playing.event);
-      stage.paint(now, playing.event, progress(now - playing.start, m), m.contact);
+      stage.paint(now, playing.event, progress(now - playing.start, m), m.contact, null, positions);
     } else
-      stage.paint(now, null, 0, 0.5, outcome && { winner: outcome.winner, elapsed: now - outcome.start });
+      stage.paint(now, null, 0, 0.5, outcome && { winner: outcome.winner, elapsed: now - outcome.start }, positions);
   } catch (error) {
     fail(error);
   }
