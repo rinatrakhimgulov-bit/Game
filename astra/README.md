@@ -5,6 +5,10 @@
 Скрипт восстановления проверяет SHA-256 исходного R12. Сборка берёт уже разделённые исходники из `astra/r12/`, `astra/src/` и `astra/assets/` и создаёт файлы в `astra/dist/`.
 Восстановленный `r12/index.html`, архив и A07 остаются без изменений.
 
+## Тест на iPhone
+
+Открыть [HTTPS DEV](https://iskazhenie-r12-astra-dev.frilledcupcake64.chatgpt.site) в Safari с аккаунтом владельца ChatGPT, оставить портретную ориентацию. Текущий код размещённой игры — `23a73ed`. На первом запуске дождаться загрузки моделей. Локальный прогресс хранится отдельно для каждого адреса. Доступ к репозиторию не даёт доступ к закрытому сайту.
+
 ## Запуск из корня репозитория
 
 Нужны Python 3 и Node.js с npm. Для теста удобно запустить сборку на отдельном порту, чтобы не смешивать локальные сохранения DEV.
@@ -38,7 +42,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
 
 - [Ultimate Modular Men](https://quaternius.com/packs/ultimatemodularcharacters.html) — [копии моделей](https://github.com/LuanDucate/Ducz.CharacterCreator/tree/fcd215b58eec5c9ed97d0ba5f696d0e7dc085e08/public/models/Male). Использованы Adventurer, Beach, Casual_2, Swat и Punk, один скелет из 62 костей и 9 клипов. Код стороннего приложения не используется.
 - [Survival](https://quaternius.com/packs/survival.html) и [Medieval Weapons](https://quaternius.com/packs/medievalweapons.html) — [копии](https://github.com/trebeljahr/quaternius-showcase/tree/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb) `survival_pack/Knife.glb` и `medieval_weapons_pack/Dagger.glb`. Это стилизованные визуальные аналоги двух предметов R12.
-- Новые фоны улицы и клиники созданы для фрагмента с помощью генератора изображений. Эффекты и плащ реализованы в коде. Лицензия MIT Three.js включена в HTML. Лицензии существующих материалов R12 отдельно не проверялись.
+- Новые фоны улицы и клиники созданы для фрагмента с помощью генератора изображений. Эффекты и плащ реализованы в коде. Текст лицензии MIT Three.js поставляется в `dist/three-LICENSE.txt`. Лицензии существующих материалов R12 отдельно не проверялись.
 
 ### Импорт
 
