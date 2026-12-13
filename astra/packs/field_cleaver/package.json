@@ -1,0 +1,31 @@
+{
+  "source": "ISKAZHENIE original field cleaver geometry, procedural mesh authored for this project; reuses existing Astra iron maps (Poly Haven CC0), see astra/tools/credits/README.md",
+  "license": "Original project geometry, existing Poly Haven iron textures CC0; no third-party mesh",
+  "files": {
+    "assets/weapons/field_cleaver.glb": {
+      "file": "field_cleaver.glb",
+      "sha256": "44fec8a0272c2897c3cde444cd7f7f266f66f1f51c930efed613bbee7f7dfaa0"
+    }
+  },
+  "patch": {
+    "wardrobes": {
+      "field": {
+        "weapon": {
+          "field_cleaver": {
+            "prop": "assets/weapons/field_cleaver.glb",
+            "style": "Blade",
+            "length": 0.491,
+            "travel": 0.095
+          }
+        }
+      }
+    },
+    "surfaces": {
+      "FieldCleaverSteel": {
+        "map": "assets/textures/iron_diffuse.webp",
+        "normalMap": "assets/textures/iron_nor_gl.webp",
+        "roughnessMap": "assets/textures/iron_rough.webp"
+      }
+    }
+  }
+}

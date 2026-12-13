@@ -6,8 +6,19 @@
       "motion": "assets/animations/male.glb",
       "rig": "mpfb55",
       "socket": "male",
-      "base": ["Face", "Eyes", "Lashes", "Belt", "Pants", "Shirt", "Forearms"],
-      "hair": ["Undercut", "Crop"],
+      "base": [
+        "Face",
+        "Eyes",
+        "Lashes",
+        "Belt",
+        "Pants",
+        "Shirt",
+        "Forearms"
+      ],
+      "hair": [
+        "Undercut",
+        "Crop"
+      ],
       "packs": {
         "kit": "assets/equipment/male.glb",
         "dust": "assets/equipment/dust_male.glb"
@@ -19,8 +30,19 @@
       "motion": "assets/animations/female.glb",
       "rig": "mpfb55",
       "socket": "female",
-      "base": ["Face", "Eyes", "Brows", "Lashes", "Belt", "Pants", "Shirt", "Forearms"],
-      "hair": ["Pony"],
+      "base": [
+        "Face",
+        "Eyes",
+        "Brows",
+        "Lashes",
+        "Belt",
+        "Pants",
+        "Shirt",
+        "Forearms"
+      ],
+      "hair": [
+        "Pony"
+      ],
       "packs": {
         "kit": "assets/equipment/female.glb",
         "dust": "assets/equipment/dust_female.glb"
@@ -57,34 +79,56 @@
         },
         "survivor_head": {
           "pack": "kit",
-          "parts": ["Helmet", "Comms", "GuardMask"]
+          "parts": [
+            "Helmet",
+            "Comms",
+            "GuardMask"
+          ]
         },
         "r10_headset": {
           "pack": "kit",
-          "parts": ["Helmet", "Visor", "Comms", "Lenses", "Breather"]
+          "parts": [
+            "Helmet",
+            "Visor",
+            "Comms",
+            "Lenses",
+            "Breather"
+          ]
         },
         "r10_helmet": {
           "pack": "kit",
-          "parts": ["Helmet", "Comms"]
+          "parts": [
+            "Helmet",
+            "Comms"
+          ]
         },
         "r10_visor": {
           "pack": "kit",
-          "parts": ["Visor", "Lenses"],
+          "parts": [
+            "Visor",
+            "Lenses"
+          ],
           "hair": true
         },
         "r10_resp": {
           "pack": "kit",
-          "parts": ["Breather"],
+          "parts": [
+            "Breather"
+          ],
           "hair": true
         },
         "r10_mask": {
           "pack": "kit",
-          "parts": ["GuardMask"],
+          "parts": [
+            "GuardMask"
+          ],
           "hair": true
         },
         "hunger_head": {
           "pack": "dust",
-          "parts": ["Dust"],
+          "parts": [
+            "Dust"
+          ],
           "hair": true
         }
       },
@@ -92,44 +136,67 @@
         "default": {},
         "lightArmor": {
           "pack": "kit",
-          "parts": ["Harness"]
+          "parts": [
+            "Harness"
+          ]
         },
         "tacticalArmor": {
           "pack": "kit",
-          "parts": ["Hauberk", "Webbing"]
+          "parts": [
+            "Hauberk",
+            "Webbing"
+          ]
         },
         "b214_vest": {
           "pack": "kit",
-          "parts": ["Carrier", "Cowl"]
+          "parts": [
+            "Carrier",
+            "Cowl"
+          ]
         },
         "aegisArmor": {
           "pack": "kit",
-          "parts": ["Hauberk", "Webbing", "Pauldrons"]
+          "parts": [
+            "Hauberk",
+            "Webbing",
+            "Pauldrons"
+          ]
         }
       },
       "hands": {
         "default": {
-          "parts": ["Hands"]
+          "parts": [
+            "Hands"
+          ]
         },
         "survivor_hands": {
           "pack": "kit",
-          "parts": ["Gloves", "Cuffs"]
+          "parts": [
+            "Gloves",
+            "Cuffs"
+          ]
         }
       },
       "feet": {
         "default": {
-          "parts": ["Boots"]
+          "parts": [
+            "Boots"
+          ]
         },
         "survivor_feet": {
           "pack": "kit",
-          "parts": ["Treads"]
+          "parts": [
+            "Treads"
+          ]
         }
       },
       "legs": {
         "default": {},
         "survivor_legs": {
           "pack": "kit",
-          "parts": ["Greaves"]
+          "parts": [
+            "Greaves"
+          ]
         }
       },
       "weapon": {
@@ -157,6 +224,12 @@
           "style": "Blade",
           "length": 0.516,
           "travel": 0.079
+        },
+        "field_cleaver": {
+          "prop": "assets/weapons/field_cleaver.glb",
+          "style": "Blade",
+          "length": 0.491,
+          "travel": 0.095
         }
       },
       "backpack": {
@@ -169,7 +242,9 @@
         "default": {},
         "b214_optic": {
           "pack": "kit",
-          "parts": ["Optic"]
+          "parts": [
+            "Optic"
+          ]
         }
       }
     }
@@ -309,6 +384,11 @@
     "Rags": {
       "map": "assets/textures/malepants.webp",
       "color": "#82767c"
+    },
+    "FieldCleaverSteel": {
+      "map": "assets/textures/iron_diffuse.webp",
+      "normalMap": "assets/textures/iron_nor_gl.webp",
+      "roughnessMap": "assets/textures/iron_rough.webp"
     }
   },
   "arenas": {
