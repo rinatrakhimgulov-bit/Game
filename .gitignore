@@ -2,3 +2,4 @@
 /astra/node_modules/
 /astra/dist/
 /astra/checks/
+/astra/tools/__pycache__/

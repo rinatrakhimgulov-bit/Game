@@ -1,0 +1,167 @@
+{
+  "source": "https://raw.githubusercontent.com/ffunch/vrm-avatar-maker/1435345c66da752e0e7a3b6cbae2c09bb1766c98/web/assets/",
+  "files": {
+    "base.bin.gz": {
+      "sha256": "4c10ca3d25b6fbff80f8c2f8904ee8f622417a1b0c43e42cdc11a899bd29d8d4"
+    },
+    "base.json": {
+      "sha256": "167d30ecd9c71bf2b693e8f085a1fcf530a4430386b7517bc4c7f955f4246b8e"
+    },
+    "macros.bin.gz": {
+      "sha256": "3805cc2266d170fdbf3478ec9482dca696d02ef7370fde6387732f2a4088ca88"
+    },
+    "macros.json": {
+      "sha256": "f62d2db3155aae1d7fc212053743cdb873a918d032c5d0c863329f0fb5e098e6"
+    },
+    "rig.json": {
+      "sha256": "24f89f82febeee7c405c32d866a686b189b9ed46a53878bb8dd18c2ad19b6eb6"
+    },
+    "skin.bin.gz": {
+      "sha256": "2edd3cfa11135d0f76e7c64ac97bff8131dc5183a01c112ff890986f895763dd"
+    },
+    "items/shoes02.json": {
+      "sha256": "4fb00be2afcff900b14e98dcb63521297f524a10a0132acfb4abac33bb3f8baa"
+    },
+    "items/shoes02.bin.gz": {
+      "sha256": "4bba7e6e4d727d7813a5e23bffd1d3cc18e24347ed90b6d824bd35391f30830e"
+    },
+    "items/low-poly.json": {
+      "sha256": "4d1ba3798759d56b06892ad6b73b947231b33dd7ce7094746b90b28f291b856a"
+    },
+    "items/low-poly.bin.gz": {
+      "sha256": "7f28518785298f2434e11abad72f714a8c023b31e0aeabf0f2bc423bd6a99dcc"
+    },
+    "items/toigo_wool_pants.json": {
+      "sha256": "78432a078f00c367c98c63ee9e030872f71e27df856ad3248af8590940f4d45f"
+    },
+    "items/toigo_wool_pants.bin.gz": {
+      "sha256": "14bffc8698f00a7bd61cceded8be1d6e430184074fd6903f4caffa42750442d3"
+    },
+    "items/cortu_cargo_pants.json": {
+      "sha256": "14ddf1e528dd98d1b0d3ccf8c4b6f62e6de0c70e9004325b279b21b575ebcced"
+    },
+    "items/cortu_cargo_pants.bin.gz": {
+      "sha256": "70425107df5c2fd413f8c3b76bf23c8713194875325fb87c6979083fbdf0c3da"
+    },
+    "items/rehmanpolanski_viking_boots.json": {
+      "sha256": "9c0f86e63119ab98214ffc7a50bb5af6e2eb7b769cc0211480872352b1409e71"
+    },
+    "items/rehmanpolanski_viking_boots.bin.gz": {
+      "sha256": "5c39cdbc0b0d0e6fb86bddc53d615b453c974ca1103215c2107a3e905215ba83"
+    },
+    "items/toigo_basic_tucked_t-shirt.json": {
+      "sha256": "7959bdc5cb983f1625ff20b71c9f0302011f94116a2859a3c90cdb32cbc8007c"
+    },
+    "items/toigo_basic_tucked_t-shirt.bin.gz": {
+      "sha256": "927a7651480217af869c2c6974977bfcacdf42a59b477978f1bc349934dc87ec"
+    },
+    "items/culturalibre_skull_helmet.json": {
+      "sha256": "201a35ebd69c9b69a056ca5598127d007979d5f265fa1e1f7a250cc0b26f6196"
+    },
+    "items/culturalibre_skull_helmet.bin.gz": {
+      "sha256": "22e6f1382ba31473b1d6b06384b12b18867d4679519017be5b5d1875201df44c"
+    },
+    "items/eyebrow004.json": {
+      "sha256": "264e32cf614c22bd1da44441f9ecdc6c07524b4060cbff070bdee21b9d84b698"
+    },
+    "items/eyebrow004.bin.gz": {
+      "sha256": "38be417d3bd6d3f02cc048e0f5a75ff12f68fc9abf7d2361c06f655ee7e497f2"
+    },
+    "items/eyelashes01.json": {
+      "sha256": "9fed79f3b63ae9a82a4b9d4b44912815fe967e246c0ac28752be0c94b06281fa"
+    },
+    "items/eyelashes01.bin.gz": {
+      "sha256": "2d047195c526548b544cc0424e3a678cf402d7cc4f80e274fedc7f2c81630274"
+    },
+    "items/beard_short.json": {
+      "sha256": "02e684012f3b952e29e3d1c507569c2b242f7fbc4bd2645c96d84c6fb6eae791"
+    },
+    "items/beard_short.bin.gz": {
+      "sha256": "8884fa962a050c2001d25aad6364f4cc856cbc15f6eaee1afad4588959528390"
+    },
+    "items/cortu_short_messy_hair.json": {
+      "sha256": "3a579b198e1d7c2944ceac126505f763455a656ce38b54798eb41b353762c28b"
+    },
+    "items/cortu_short_messy_hair.bin.gz": {
+      "sha256": "ca8f89312544b2abb1d523c196579a74d611c08e043d23ad7e4872f320f21103"
+    },
+    "items/ponytail01.json": {
+      "sha256": "1de04ff4b0a888c303e6da5dab3653a9676521f36ae9bc020845ac6f80d5fa88"
+    },
+    "items/ponytail01.bin.gz": {
+      "sha256": "3bd04306ed1e1977bedad688bd610fe7c8a74d71167e4467ab26e25e1c99a7df"
+    },
+    "items/toigo_fisherman_sweater.json": {
+      "sha256": "00e649b1fc76e5b49ba92acf58e0337210a7748e426ceba1bec97b63da2114aa"
+    },
+    "items/toigo_fisherman_sweater.bin.gz": {
+      "sha256": "6d6c820b19e9ad45496c05bec0b009dec3ef67a7909445e10261b2dafef42642"
+    },
+    "items/culturalibre_motorcycle_helmet.json": {
+      "sha256": "7e7b4de6274c6d24afdc0d061ad510cf5b67a07a70474c8e93264331e001e478"
+    },
+    "items/culturalibre_motorcycle_helmet.bin.gz": {
+      "sha256": "538e7cfefa33cbe77223c0b2ccccd76a5d7b2dd9c95ae9d28112d2379d85ae65"
+    },
+    "textures/skin_middleage_caucasian_male.jpg": {
+      "sha256": "269fc5da320f12b6a2205de3bff686c0375bb06ee02c5d20a92f9a51dc50034d"
+    },
+    "textures/skin_young_caucasian_female.jpg": {
+      "sha256": "5166b8240a52b06dfb7665345978a70393195ef1a19b10abef9940505445534b"
+    },
+    "textures/eye_brown.jpg": {
+      "sha256": "8c3b348dd3fab02e3370886d0e510d2cfb6ad00a27852f2b0e3a404cd4782e65"
+    },
+    "textures/toigo_wool_pants.jpg": {
+      "sha256": "eba275a957561ed07281112a208c5271d349763fb90d429d784272cef9473a56"
+    },
+    "textures/shoes02.jpg": {
+      "sha256": "6425e037266922397b8416092d0d2e9824d379a7a1c09a1e1c9cfcdbfb27a0d6"
+    },
+    "textures/rehmanpolanski_viking_boots.jpg": {
+      "sha256": "84bf9ff37805a7443a1e103d8ec7f3f42e8ec3030870cae389ce08d4fc471e29"
+    },
+    "textures/toigo_basic_tucked_t-shirt.jpg": {
+      "sha256": "511619f4bff65e9c2801808dae27b5bf969771487d1aba076eea6db95af18ee5"
+    },
+    "textures/toigo_fisherman_sweater.jpg": {
+      "sha256": "d52945592e2a62c7befb867dee524b20a4a97b56819e1bcd890d38513393d58f"
+    },
+    "textures/ponytail01.webp": {
+      "sha256": "40d7506d1ad369ee4d366960defb0c6e4a22069dbeda58563a266694c5264d19"
+    },
+    "textures/cortu_short_messy_hair.webp": {
+      "sha256": "1b90b432f499b6ad3a0f39e7d3176265d2851bd0c5cba9de2217b2cd90610ab0"
+    },
+    "textures/beard_short.webp": {
+      "sha256": "d74bcf021ec31af49fdf0d418a75de1c849b5fd29e734810a8f870dae099702f"
+    },
+    "textures/eyebrow004.webp": {
+      "sha256": "48fcb84b9ca8c3bff10a6b477b07028fee9d4072ce1856f7b44afa91c4df17a9"
+    },
+    "textures/eyelashes01.webp": {
+      "sha256": "37a5ec87ea7d3e621d501e6f20278d433a48b8ff54a625c7563f6b620c952b48"
+    },
+    "textures/culturalibre_skull_helmet.jpg": {
+      "sha256": "0821c9d0fe75f43c95d7f1a52d9905f85771756a773e8b37935222b5d396c70e"
+    },
+    "textures/culturalibre_motorcycle_helmet.jpg": {
+      "sha256": "ea754d1b98f6e90cd6ecff25c54670a19d90012ecac29b69c05954318d07de54"
+    },
+    "textures/cortu_cargo_pants.webp": {
+      "sha256": "be2827376971e05e46c288a3ada39d7f5587240e611a1672bfd868757c7ef4ed"
+    },
+    "metal_plate_02-Diffuse.jpg": {
+      "sha256": "6e80877d0e9d5973d96298c6091df7ace906b0a6760afc4f3592e4855f3f1d4c",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_diff_1k.jpg"
+    },
+    "metal_plate_02-Rough.jpg": {
+      "sha256": "73a6bd6393f6de7be42058584c2d382f2a3e9148ceabc2d02e748e2c860e74d1",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_rough_1k.jpg"
+    },
+    "metal_plate_02-nor_gl.jpg": {
+      "sha256": "58736fbb8aa4fc6690cf8152b174db65caf22a766375b625fb0087e1bc955bc7",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_nor_gl_1k.jpg"
+    }
+  }
+}

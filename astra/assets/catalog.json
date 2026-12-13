@@ -1,0 +1,98 @@
+{
+  "version": 2,
+  "heroes": {
+    "male": {
+      "model": "assets/characters/male.glb",
+      "motion": "assets/animations/male.glb",
+      "rig": "mpfb55",
+      "socket": "male",
+      "base": ["Face", "Eyes", "Brows", "Lashes", "Knit", "Belt", "Pants"],
+      "hair": ["Crop", "Beard"],
+      "packs": { "kit": "assets/equipment/male.glb" },
+      "wardrobe": "field"
+    },
+    "female": {
+      "model": "assets/characters/female.glb",
+      "motion": "assets/animations/female.glb",
+      "rig": "mpfb55",
+      "socket": "female",
+      "base": ["Face", "Eyes", "Brows", "Lashes", "Knit", "Belt", "Pants"],
+      "hair": ["Pony"],
+      "packs": { "kit": "assets/equipment/female.glb" },
+      "wardrobe": "field"
+    }
+  },
+  "enemies": {
+    "sentinel": {
+      "model": "assets/enemies/sentinel.glb",
+      "motion": "assets/animations/sentinel.glb",
+      "rig": "mpfb55",
+      "base": ["Face", "Arms", "Eyes", "Shroud", "Pants", "Boots", "Skull", "Growths", "Embers"],
+      "label": "Искажённый"
+    }
+  },
+  "wardrobes": {
+    "field": {
+      "head": {
+        "default": { "hair": true },
+        "survivor_head": { "pack": "kit", "parts": ["Helmet", "Visor", "Comms", "Lenses"] },
+        "r10_headset": { "pack": "kit", "parts": ["Helmet", "Visor", "Comms", "Lenses"] },
+        "r10_helmet": { "pack": "kit", "parts": ["Helmet", "Comms"] },
+        "r10_visor": { "pack": "kit", "parts": ["Visor", "Lenses"], "hair": true }
+      },
+      "armor": {
+        "default": {},
+        "lightArmor": { "pack": "kit", "parts": ["Cowl"] },
+        "tacticalArmor": { "pack": "kit", "parts": ["Carrier"] },
+        "b214_vest": { "pack": "kit", "parts": ["Carrier", "Cowl"] },
+        "aegisArmor": { "pack": "kit", "parts": ["Carrier", "Pauldrons", "Cowl"], "mantle": true }
+      },
+      "hands": {
+        "default": { "parts": ["Hands"] },
+        "survivor_hands": { "pack": "kit", "parts": ["Gloves", "Cuffs"] }
+      },
+      "feet": {
+        "default": { "parts": ["Boots"] },
+        "survivor_feet": { "pack": "kit", "parts": ["Treads"] }
+      },
+      "legs": {
+        "default": {},
+        "survivor_legs": { "pack": "kit", "parts": ["Greaves"] }
+      },
+      "weapon": {
+        "default": {},
+        "basicBlade": { "prop": "assets/weapons/relic.glb", "style": "Blade" },
+        "pulseBlade": { "prop": "assets/weapons/pulse.glb", "style": "Blade" }
+      }
+    }
+  },
+  "surfaces": {
+    "male": { "map": "assets/textures/male.webp", "color": "#d4c6be" },
+    "female": { "map": "assets/textures/female.webp", "color": "#e7d4ca" },
+    "sentinel": { "map": "assets/textures/sentinel.webp", "color": "#796c6c", "effect": "rift" },
+    "Eyes": { "map": "assets/textures/eyes.webp" },
+    "Cargo": { "map": "assets/textures/cargo.webp", "color": "#d4d7d4" },
+    "Pants": { "map": "assets/textures/pants.webp", "color": "#b9bdbe" },
+    "Boots": { "map": "assets/textures/boots.webp", "color": "#b6ada5" },
+    "Treads": { "map": "assets/textures/treads.webp", "color": "#857973" },
+    "Shroud": { "map": "assets/textures/shirt.webp", "color": "#463839", "effect": "rift" },
+    "Knit": { "map": "assets/textures/knit.webp", "color": "#5aefff" },
+    "Pony": { "map": "assets/textures/pony.webp", "color": "#c89b83" },
+    "Crop": { "map": "assets/textures/crop.webp", "color": "#554537" },
+    "Beard": { "map": "assets/textures/beard.webp", "color": "#b2a399" },
+    "Brows": { "map": "assets/textures/brows.webp" },
+    "Lashes": { "map": "assets/textures/lashes.webp" },
+    "Skull": { "map": "assets/textures/skull.webp", "color": "#c89078", "effect": "rift" },
+    "Helmet": { "map": "assets/textures/helmet.webp" },
+    "hide": { "color": "#332c29" },
+    "patina": {
+      "map": "assets/textures/iron_diffuse.webp",
+      "normalMap": "assets/textures/iron_nor_gl.webp",
+      "roughnessMap": "assets/textures/iron_rough.webp",
+      "effect": "wear",
+      "tile": true
+    },
+    "steel": {},
+    "fabric": { "effect": "weave" }
+  }
+}

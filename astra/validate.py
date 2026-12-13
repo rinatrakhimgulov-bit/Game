@@ -1,56 +1,235 @@
-"""Check the exact modular GLB contract used by Astra's current loader."""
+"""Static catalog, skin, socket and animation checks. No optional DCC dependencies."""
+
 import json
+import math
+import re
 from pathlib import Path
 import struct
+from functools import lru_cache
 
-assets = Path(__file__).resolve().parent / 'assets'
+here = Path(__file__).resolve().parent
+assets = here / "assets"
+catalog = json.loads((assets / "catalog.json").read_text())
+sockets = json.loads((assets / "equipment/sockets.json").read_text())
+roles = "Stand Guard High Mid Low Block Evade Recoil Use Down Win".split()
 
 
+def require(check, context):
+    if not check:
+        raise ValueError(context)
+
+
+def file(path):
+    require(
+        re.fullmatch(r"assets/[a-z_]+/[\w.-]+\.(?:png|webp|jpg|jpeg|glb)", path)
+        and (here / path).is_file(),
+        path,
+    )
+    return here / path
+
+
+@lru_cache(None)
 def load(path):
-    data = (assets / path).read_bytes()
-    if struct.unpack_from('<4sII', data) != (b'glTF', 2, len(data)):
-        raise ValueError(f'{path}: invalid GLB 2.0')
-    end = 20 + struct.unpack_from('<I', data, 12)[0]
+    data = file(path).read_bytes()
+    require(struct.unpack_from("<4sII", data) == (b"glTF", 2, len(data)), path)
+    end = 20 + struct.unpack_from("<I", data, 12)[0]
     doc = json.loads(data[20:end])
-    if any('uri' in obj for kind in ('buffers', 'images') for obj in doc.get(kind, [])):
-        raise ValueError(f'{path}: external dependencies')
-    return doc, data[end+8:]
+    require(
+        not doc.get("extensionsRequired")
+        and not doc.get("images")
+        and not any("uri" in b for b in doc["buffers"]),
+        path + " must use catalog textures and uncompressed geometry",
+    )
+    return doc, data[end + 8 :]
 
 
-def rig(path, parts):
+def array(path, index):
     doc, data = load(path)
-    skin, = doc['skins']
-    joints = skin['joints']
-    nodes = doc['nodes']
-    root, = [node for node in nodes if node['name'] == 'CharacterArmature']
-    slots = {nodes[i]['name'] for i in root['children'] if 'mesh' in nodes[i]}
-    if len(joints) != 62 or not parts <= slots or nodes[joints[0]]['name'] != 'Root':
-        raise ValueError(f'{path}: joint count, root or regions differ, missing {parts - slots}')
-    for mesh in doc['meshes']:
-        for primitive in mesh['primitives']:
-            if not {'POSITION', 'NORMAL', 'JOINTS_0', 'WEIGHTS_0'} <= primitive['attributes'].keys():
-                raise ValueError(f"{path}: missing attributes in {mesh['name']}")
-    acc = doc['accessors'][skin['inverseBindMatrices']]
-    view = doc['bufferViews'][acc['bufferView']]
-    start = view.get('byteOffset', 0) + acc.get('byteOffset', 0)
-    return nodes[:62], joints, data[start:start+62*64]
+    a = doc["accessors"][index]
+    view = doc["bufferViews"][a["bufferView"]]
+    start = view.get("byteOffset", 0) + a.get("byteOffset", 0)
+    width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}[a["type"]]
+    fmt = struct.Struct(
+        "<" + str(width) + {5121: "B", 5123: "H", 5125: "I", 5126: "f"}[a["componentType"]]
+    )
+    stride = view.get("byteStride", fmt.size)
+    require(
+        a["count"] > 0
+        and start + (a["count"] - 1) * stride + fmt.size
+        <= view.get("byteOffset", 0) + view["byteLength"],
+        path,
+    )
+    for i in range(a["count"]):
+        yield fmt.unpack_from(data, start + i * stride)
 
 
-reference = rig('characters/survivor.glb', {'Adventurer_Head', 'Beach_Body', 'Adventurer_Legs', 'Adventurer_Feet'})
-regions = {'Head', 'Body', 'Legs', 'Feet'}
-for path, parts in [
-    ('enemies/sentinel.glb', {'Punk_'+s for s in regions}),
-    ('equipment/outfits.glb', {'Swat_'+s for s in regions} | {'Adventurer_Body', 'Casual2_Body'}),
-]:
-    if rig(path, parts) != reference:
-        raise ValueError(f'{path}: incompatible rest pose, joint order or inverse bind matrices')
-motion, _ = load('animations/humanoid.glb')
-required = {'Idle_Sword', 'Idle', 'Sword_Slash', 'Punch_Right', 'Punch_Left',
-            'Death', 'HitRecieve', 'Interact', 'Wave'}
-if motion['nodes'][:62] != reference[0] or not required <= {a['name'] for a in motion['animations']}:
-    raise ValueError('Missing motion or incompatible target skeleton')
-for name in ('knife', 'dagger'):
-    prop, _ = load(f'weapons/{name}.glb')
-    if 'skins' in prop or not prop.get('meshes'):
-        raise ValueError(f'{name}: expected rigid prop')
-print('Astra: compatible rigs, parts, motions and props')
+def hierarchy(doc):
+    return {
+        n["name"]: (
+            tuple(n.get("translation", [0, 0, 0])),
+            tuple(n.get("rotation", [0, 0, 0, 1])),
+            tuple(n.get("scale", [1, 1, 1])),
+            tuple(sorted(doc["nodes"][i]["name"] for i in n.get("children", []))),
+        )
+        for n in doc["nodes"]
+        if "mesh" not in n
+    }
+
+
+@lru_cache(None)
+def model(path, rigged=True):
+    doc, _ = load(path)
+    nodes = doc["nodes"]
+    rig = None
+    if rigged:
+        (skin,) = doc["skins"]
+        names = [nodes[i]["name"] for i in skin["joints"]]
+        require(len(names) == len(set(names)) == 55 and names[0] == "Root", path + " requires mpfb55")
+        matrices = list(array(path, skin["inverseBindMatrices"]))
+        require(len(matrices) == len(names), path + " inverse bind")
+        rig = names, hierarchy(doc), matrices
+    counts = {}
+    for i, node in enumerate(nodes):
+        if "mesh" not in node:
+            continue
+        name = node["name"]
+        require(name not in counts and re.fullmatch("[a-zA-Z0-9_]+", name), path + " unique mesh names")
+        if rigged:
+            require(
+                node.get("skin") == 0 and i in doc["scenes"][doc.get("scene", 0)]["nodes"],
+                path + " mesh outside scene root",
+            )
+        (primitive,) = doc["meshes"][node["mesh"]]["primitives"]
+        attr = primitive["attributes"]
+        require(
+            primitive.get("mode", 4) == 4 and {"POSITION", "NORMAL"} <= attr.keys(),
+            path + " triangles and normals",
+        )
+        material = doc["materials"][primitive["material"]]["name"]
+        if any(k.lower().endswith("map") for k in catalog["surfaces"].get(material, {})):
+            require("TEXCOORD_0" in attr, path + " missing UV for " + material)
+        vertices = doc["accessors"][attr["POSITION"]]["count"]
+        require(
+            all(doc["accessors"][a]["count"] == vertices for a in attr.values()), path + " vertex count"
+        )
+        if rigged:
+            require(
+                doc["accessors"][attr["WEIGHTS_0"]]["componentType"] == 5126, path + " float skin weights"
+            )
+            for weights, joints in zip(array(path, attr["WEIGHTS_0"]), array(path, attr["JOINTS_0"])):
+                require(
+                    len(weights) == len(joints) == 4
+                    and min(weights) >= 0
+                    and abs(sum(weights) - 1) < 0.0001
+                    and max(joints) < len(names),
+                    path + " invalid skin weights or joint",
+                )
+        idx = primitive["indices"]
+        size = doc["accessors"][idx]["count"]
+        require(
+            size % 3 == 0 and all(0 <= v < vertices for v, in array(path, idx)),
+            path + " triangle indices",
+        )
+        counts[name] = size // 3
+    require(counts, path + " no meshes")
+    return rig, counts
+
+
+def validate_actor(actor, spec):
+    rig, counts = model(spec["model"])
+    names, rest, _ = rig
+    require(spec["rig"] == "mpfb55" and set(spec["base"]) <= counts.keys(), actor + " base")
+    options = {"": 0}
+    total = sum(counts[k] for k in spec["base"])
+    if "wardrobe" in spec:
+        socket = sockets[spec["socket"]]
+        require(
+            socket["bone"] in names
+            and len(socket["position"]) == 3
+            and len(socket["rotation"]) == 4
+            and all(map(math.isfinite, socket["position"]))
+            and abs(math.hypot(*socket["rotation"]) - 1) < 0.0001,
+            actor + " socket",
+        )
+        packs = {}
+        used = set(counts)
+        for key, path in spec["packs"].items():
+            kit, parts = model(path)
+            require(
+                rig == kit and used.isdisjoint(parts), path + " bind pose mismatch or duplicate parts"
+            )
+            used.update(parts)
+            packs[key] = parts
+        for slot, items in catalog["wardrobes"][spec["wardrobe"]].items():
+            require("default" in items, slot + " missing default")
+            sizes = []
+            for key, entry in items.items():
+                source = packs[entry["pack"]] if entry.get("pack") else counts
+                require(set(entry.get("parts", [])) <= source.keys(), actor + " missing mesh for " + key)
+                size = sum(source[n] for n in entry.get("parts", []))
+                if entry.get("hair"):
+                    size += sum(counts[n] for n in spec["hair"])
+                if entry.get("prop"):
+                    options[entry["style"]] = 1
+                    size += sum(model(entry["prop"], False)[1].values())
+                if entry.get("mantle"):
+                    size += 504
+                sizes.append(size)
+            total += max(sizes)
+    motion = spec["motion"]
+    doc, _ = load(motion)
+    require(hierarchy(doc) == rest, motion + " rest pose mismatch")
+    clips = {a["name"]: a for a in doc["animations"]}
+    for style in options:
+        for role in roles:
+            name = role + style
+            key = spec.get("clips", {}).get(name, name)
+            require(
+                key in clips and 0 < spec.get("contact", {}).get(name, 0.46) < 1,
+                motion + " missing clip or invalid contact " + key,
+            )
+            clip = clips[key]
+            require(clip["channels"], motion + " empty " + key)
+            for channel in clip["channels"]:
+                target = channel["target"]
+                bone = doc["nodes"][target["node"]]["name"]
+                require(
+                    bone in names
+                    and (
+                        target["path"] == "rotation"
+                        or (bone == "pelvis" and target["path"] == "translation")
+                    ),
+                    motion + " unsupported track " + bone,
+                )
+                sampler = clip["samplers"][channel["sampler"]]
+                times = list(array(motion, sampler["input"]))
+                require(
+                    times[0][0] == 0
+                    and all(a < b for a, b in zip(times, times[1:]))
+                    and len(times) == doc["accessors"][sampler["output"]]["count"]
+                    and sampler.get("interpolation", "LINEAR") in ("LINEAR", "STEP"),
+                    motion + " keyframes",
+                )
+                for value in array(motion, sampler["output"]):
+                    require(
+                        all(map(math.isfinite, value))
+                        and (target["path"] == "translation" or abs(math.hypot(*value) - 1) < 0.001),
+                        motion + " non-unit quaternion",
+                    )
+    print(f"{actor}: {len(names)} joints, {len(clips)} clips, <= {total:,} visible triangles")
+
+
+def validate():
+    require(catalog["version"] == 2, "catalog version")
+    for surface in catalog["surfaces"].values():
+        require(surface.get("effect") in (None, "rift", "wear", "weave"), "unknown effect")
+        for k, v in surface.items():
+            if k.lower().endswith("map"):
+                file(v)
+    for group in ("heroes", "enemies"):
+        for actor, spec in catalog[group].items():
+            validate_actor(actor, spec)
+
+
+if __name__ == "__main__":
+    validate()

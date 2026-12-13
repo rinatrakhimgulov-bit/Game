@@ -1,122 +1,133 @@
-"""Repack Quaternius GLBs onto one rig. Run only when importing new parts."""
-import json
+"""Run python3 pack.py PATH_TO_WEB_ASSETS to regenerate the MPFB set offline."""
+
 from pathlib import Path
-import struct
 import sys
+import subprocess
+import numpy as np
 
-source = Path(sys.argv[1])
-assets = Path(__file__).parent / "assets"
-clips = {"Idle_Sword", "Idle", "Sword_Slash", "Punch_Right", "Punch_Left",
-         "Death", "HitRecieve", "Interact", "Wave"}
-
-
-def load(name):
-    data = (source / (name + ".glb")).read_bytes()
-    end = 20 + struct.unpack_from("<I", data, 12)[0]
-    return json.loads(data[20:end]), data[end+8:]
+sys.path.insert(0, str(Path(__file__).parent / "tools"))
+from avatar import Body
+from glb import ROOT, File
+from motion import export, grip
+from shapes import costume, mutation, prop
+import json
 
 
-def chunk(tag, data, fill=b'\0'):
-    data += fill * (-len(data) % 4)
-    return struct.pack("<I", len(data)) + tag + data
+def pack(b):
+    f = File(b)
+    gear = File(b)
+    j = b.j
+    pos, tri, source, uv, skin = b.mesh()
+    centers = pos[source[tri]].mean(axis=1)
+    x, y, z = centers.T
+    head = (y > j["neck_01"][1] - 0.042) & (abs(x) < 0.129)
+    hands = abs(x) > abs(j["hand_r"][0]) * 0.896
+    arms = abs(x) > abs(j["lowerarm_r"][0]) * 0.72
+    f.mesh("Face", b.id, pos, tri[head], source, uv, skin, rough=0.63)
+    if b.foe:
+        f.mesh("Arms", b.id, pos, tri[arms], source, uv, skin, rough=0.56)
+    else:
+        f.mesh("Hands", b.id, pos, tri[hands], source, uv, skin)
+        # Reuse the finger topology for close-fitting articulated gloves.
+        gp = pos.copy()
+        for side, sign in [("r", -1), ("l", 1)]:
+            center = j["middle_01_" + side]
+            take = sign * pos[:, 0] > 0.3
+            gp[take] = center + (pos[take] - center) * 1.045
+        gear.mesh("Gloves", "hide", gp, tri[hands], source, uv, skin, rough=0.48)
+
+    def item(name, id, mat=None, folder=f, rigid=None, **opts):
+        p, t, s, u, w = b.mesh(id)
+        if rigid:
+            w = np.zeros_like(w)
+            w[:, b.names.index(rigid)] = 1
+        if name == "Beard":
+            p[:, 1] += 0.024 * np.clip((j["head"][1] - p[:, 1]) / 0.09, 0, 1)
+        if name == "Skull":
+            p[:, 2] += 0.35 * np.maximum(0, j["head"][2] - 0.1 - p[:, 2])
+        if name == "Boots" and not b.foe:
+            # Remove the white sock insert concealed by the cargo trousers.
+            v = u[t].mean(axis=1)
+            t = t[~((v[:, 0] > 0.71) & (v[:, 1] < 0.29))]
+        if name == "Pants":
+            # Tuck trouser cuffs inside both boot heights.
+            for side, sign in [("r", -1), ("l", 1)]:
+                take = sign * p[:, 0] > 0
+                anchor = j["foot_" + side][[0, 2]]
+                k = np.clip((0.3 - p[take, 1]) / 0.142, 0, 1)
+                p[np.ix_(take, [0, 2])] = anchor + (p[take][:, [0, 2]] - anchor) * (
+                    1 - (0.34 if b.foe else 0.058) * k[:, None]
+                )
+        folder.mesh(name, mat or name, p, t, s, u, w, **opts)
+
+    item("Eyes", "low-poly", rigid="head", rough=0.18)
+    item("Pants", "toigo_wool_pants" if b.foe else "cortu_cargo_pants", "Pants" if b.foe else "Cargo")
+    item(
+        "Boots",
+        "rehmanpolanski_viking_boots" if b.foe else "shoes02",
+        "Treads" if b.foe else "Boots",
+        rough=0.66,
+    )
+    if b.foe:
+        item("Shroud", "toigo_basic_tucked_t-shirt")
+        item("Skull", "culturalibre_skull_helmet", rigid="head", rough=0.48)
+        mutation(f)
+    else:
+        item("Brows", "eyebrow004", rigid="head", cutout=True)
+        item("Lashes", "eyelashes01", rigid="head", cutout=True)
+        if b.id == "male":
+            item("Beard", "beard_short", rigid="head", cutout=True)
+            item("Crop", "cortu_short_messy_hair", rigid="head", cutout=True)
+        else:
+            item("Pony", "ponytail01", rigid="head", cutout=True)
+        item("Knit", "toigo_fisherman_sweater")
+        item(
+            "Helmet", "culturalibre_motorcycle_helmet", folder=gear, rigid="head", rough=0.36, metal=0.38
+        )
+        item("Treads", "rehmanpolanski_viking_boots", folder=gear, rough=0.58)
+        costume(gear, f)
+        gear.save("equipment/" + b.id + ".glb")
+    f.save(("enemies/" if b.foe else "characters/") + b.id + ".glb")
+    export(b)
+    if not b.foe:
+        p, r = grip(b, "r")
+        return dict(bone="hand_r", position=p.round(6).tolist(), rotation=r.as_quat().round(6).tolist())
 
 
-def write(name, model, buf):
-    model['buffers'] = [{'byteLength': len(buf)}]
-    meta = json.dumps(model, separators=(',', ':')).encode()
-    body = chunk(b'JSON', meta, b' ') + chunk(b'BIN\0', buf)
-    (assets / name).write_bytes(struct.pack('<4sII', b'glTF', 2, len(body)+12) + body)
-
-
-base, _ = load("aAdventurer")
-rig = base['skins'][0]
-joint_count = len(rig['joints'])
-nodes = base['nodes'][:joint_count]
-def export(name, selected, animations=False):
-    """Emit independent glTF files, all using the same joint indices and rest pose."""
-    root = {'name': 'CharacterArmature', 'children': [rig['joints'][0]]}
-    out = dict(asset=base['asset'], scenes=[dict(nodes=[joint_count])], scene=0,
-               nodes=nodes+[root], materials=[], meshes=[], animations=[], skins=[],
-               accessors=[], bufferViews=[])
-    buf = bytearray()
-    views = {}
-    for outfit, slots in selected.items():
-        model, binary = load("a"+outfit)
-        copied = {}
-
-        def copy_accessor(i):
-            if i in copied:
-                return copied[i]
-            a = model['accessors'][i].copy()
-            v = model['bufferViews'][a['bufferView']]
-            start = v.get('byteOffset', 0)
-            payload = binary[start:start+v['byteLength']]
-            if payload not in views:
-                views[payload] = len(out['bufferViews'])
-                out['bufferViews'].append(dict(v, byteOffset=len(buf)))
-                buf.extend(payload)
-                buf.extend(b'\0' * (-len(buf) % 4))
-            a['bufferView'] = views[payload]
-            copied[i] = len(out['accessors'])
-            out['accessors'].append(a)
-            return copied[i]
-
-        skin = model['skins'][0]
-        if model['nodes'][:joint_count] != nodes or skin['joints'] != rig['joints']:
-            raise ValueError(f"{outfit}: incompatible bind pose or joint indices")
-        if animations:
-            for clip in model['animations']:
-                if clip['name'] in clips:
-                    for sampler in clip['samplers']:
-                        for key in ('input', 'output'):
-                            sampler[key] = copy_accessor(sampler[key])
-                    out['animations'].append(clip)
-            if {c['name'] for c in out['animations']} != clips:
-                raise ValueError("Missing required clips")
-            continue
-        bind = copy_accessor(skin['inverseBindMatrices'])
-        if not out['skins']:
-            out['skins'].append(dict(skin, inverseBindMatrices=bind))
-        elif out['accessors'][bind] != out['accessors'][out['skins'][0]['inverseBindMatrices']]:
-            raise ValueError(f"{outfit}: different inverse bind matrices")
-        for slot in slots:
-            n, = [n for n in model['nodes'] if n['name'].endswith('_'+slot)]
-            mesh = model['meshes'][n['mesh']]
-            mesh['name'] = n['name']
-            root['children'].append(len(out['nodes']))
-            out['nodes'].append(dict(n, mesh=len(out['meshes'])))
-            out['meshes'].append(mesh)
-            for p in mesh['primitives']:
-                m = model['materials'][p['material']]
-                p['material'] = len(out['materials'])
-                out['materials'].append(dict(m, name=n['name']+'_'+m['name']))
-                p['indices'] = copy_accessor(p['indices'])
-                p['attributes'] = {k: copy_accessor(i) for k, i in p['attributes'].items()
-                                   if k in ('POSITION', 'NORMAL', 'JOINTS_0', 'WEIGHTS_0')}
-
-    for key in ('skins', 'animations', 'materials', 'meshes'):
-        if not out[key]:
-            del out[key]
-    write(name, out, buf)
-
-
-export("characters/survivor.glb", {"Adventurer": ["Head", "Legs", "Feet"], "Beach": ["Body"]})
-export("enemies/sentinel.glb", {"Punk": ["Head", "Body", "Legs", "Feet"]})
-export("equipment/outfits.glb", {"Adventurer": ["Body"], "Casual_2": ["Body"],
-                                "Swat": ["Body", "Head", "Feet", "Legs"]})
-export("animations/humanoid.glb", {"Adventurer": []}, animations=True)
-
-# Standardize prop origin at the centre of its grip material, long axis +Y.
-for item, length in [('Knife', .54), ('Dagger', .78)]:
-    model, binary = load(item)
-    obj, = [n for n in model['nodes'] if 'mesh' in n]
-    bounds = {model['materials'][p['material']]['name']:
-              model['accessors'][p['attributes']['POSITION']]
-              for p in model['meshes'][obj['mesh']]['primitives']}
-    grip = bounds['DarkWood']
-    center = (grip['min'][2]+grip['max'][2])/2
-    scale = length / (max(a['max'][2] for a in bounds.values()) -
-                      min(a['min'][2] for a in bounds.values()))
-    obj['scale'] = [scale] * 3
-    obj['translation'] = [0, -center*scale, 0]
-    write("weapons/"+item.lower()+'.glb', model, binary)
+if __name__ == "__main__":
+    source = Path(sys.argv[1])
+    sockets = {}
+    for actor in ["male", "female", "sentinel"]:
+        socket = pack(Body(source, actor))
+        if socket:
+            sockets[actor] = socket
+    (ROOT / "equipment/sockets.json").write_text(json.dumps(sockets, indent=2) + "\n")
+    prop("relic", False)
+    prop("pulse", True)
+    for key in ["Diffuse", "Rough", "nor_gl"]:
+        subprocess.run(
+            [
+                "convert",
+                source / ("metal_plate_02-" + key + ".jpg"),
+                "-resize",
+                "512x512",
+                "-quality",
+                "88",
+                ROOT / "textures" / ("iron_" + key.lower() + ".webp"),
+            ],
+            check=True,
+        )
+    for line in (Path(__file__).parent / "tools/maps.txt").read_text().splitlines():
+        src, dest, size = line.split()
+        subprocess.run(
+            [
+                "convert",
+                source / "textures" / src,
+                "-resize",
+                size + "x" + size + ">",
+                "-quality",
+                "88",
+                ROOT / "textures" / (dest + ".webp"),
+            ],
+            check=True,
+        )

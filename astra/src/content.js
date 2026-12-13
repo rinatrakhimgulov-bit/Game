@@ -1,0 +1,188 @@
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import catalog from '../assets/catalog.json';
+import sockets from '../assets/equipment/sockets.json';
+import { fighter } from './actors.js';
+
+export function wardrobe({ sex, equipment }) {
+  const spec = catalog.heroes[sex];
+  if (!spec) return;
+  const slots = catalog.wardrobes[spec.wardrobe];
+  if (Object.entries(equipment).some(([slot, id]) => id && !slots[slot]?.[id])) return;
+  const set = {
+    spec,
+    id: sex,
+    parts: [...spec.base],
+    packs: new Set(),
+    style: '',
+    socket: sockets[spec.socket],
+  };
+  for (const [slot, items] of Object.entries(slots)) {
+    const item = items[equipment[slot] || 'default'];
+    set.parts.push(...(item.parts || []));
+    if (item.hair) set.parts.push(...spec.hair);
+    if (item.pack) set.packs.add(spec.packs[item.pack]);
+    if (item.mantle) set.mantle = true;
+    if (item.prop) Object.assign(set, { prop: item.prop, style: item.style });
+  }
+  set.key = [sex, ...set.parts, equipment.weapon, set.mantle ? 'cape' : ''].filter(Boolean).join(' ');
+  return set;
+}
+
+export function opponent(id) {
+  const spec = catalog.enemies[id];
+  if (spec) return { id, spec, parts: spec.base, packs: [], style: '', enemy: true };
+}
+
+function finish(material, effect) {
+  if (!effect) return;
+  material.customProgramCacheKey = () => effect;
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying vec3 rest;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrest=position;');
+    const code = {
+      rift: `
+   vec3 q=rest*32.;
+   float line=abs(sin(q.x+.52*sin(q.y*1.72)) + cos(q.y+q.z+.35*sin(q.x*4.)));
+   float glow=(1.-smoothstep(.035,.18,line))*smoothstep(-.4,.7,sin(q.z*.35+q.x*.47));
+   diffuseColor.rgb*=.78+.22*sin(q.y*.5);
+   totalEmissiveRadiance+=vec3(1.,.092,.014)*glow*1.96;`,
+      wear: `
+   float patina=fract(sin(dot(floor(rest*440.),vec3(41.1,289.3,154.6)))*14242.);
+   diffuseColor.rgb*=(.86+.28*patina)*7.;
+   roughnessFactor=clamp(roughnessFactor+.3*(patina-.5),.09,1.);`,
+      weave: `diffuseColor.rgb*=.94+.06*sin(rest.y*930.)*sin(rest.x*840.);`,
+    }[effect];
+    shader.fragmentShader =
+      'varying vec3 rest;\n' +
+      shader.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\n' + code,
+      );
+  };
+}
+
+function memo(table, key, load) {
+  if (!table.has(key))
+    table.set(
+      key,
+      load().catch((error) => {
+        table.delete(key);
+        throw error;
+      }),
+    );
+  return table.get(key);
+}
+
+// Keep only the active hero and encounter in GPU memory. Packs and props are
+// requested on demand. No duplicate skeleton updates for replacement clothes.
+export function library() {
+  const gltf = new GLTFLoader(),
+    maps = new T.TextureLoader();
+  const active = new Map();
+  async function load(spec, enemy) {
+    const [{ scene: model }, { animations }] = await Promise.all([
+      gltf.loadAsync(spec.model),
+      gltf.loadAsync(spec.motion),
+    ]);
+    const actor = fighter(model, animations, enemy, spec);
+    const skeleton = model.getObjectByProperty('isSkinnedMesh', true).skeleton;
+    const packs = new Map(),
+      props = new Map(),
+      textures = new Map();
+    const initialized = new WeakMap();
+    function shade(mesh) {
+      const mat = mesh.material;
+      if (initialized.has(mat)) return initialized.get(mat);
+      const surface = catalog.surfaces[mat.name] || {};
+      if (surface.color) mat.color.set(surface.color);
+      finish(mat, surface.effect);
+      const promise = Promise.all(
+        ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'].map(async (slot) => {
+          const url = surface[slot];
+          if (!url) return;
+          const color = slot === 'map' || slot === 'emissiveMap';
+          const tex = await memo(textures, url + color + surface.tile, () => maps.loadAsync(url));
+          tex.flipY = false;
+          if (surface.tile) tex.wrapS = tex.wrapT = T.RepeatWrapping;
+          if (color) tex.colorSpace = T.SRGBColorSpace;
+          mat[slot] = tex;
+          mat.needsUpdate = true;
+        }),
+      );
+      initialized.set(mat, promise);
+      return promise;
+    }
+    function getPack(url) {
+      return memo(packs, url, async () => {
+        const { scene } = await gltf.loadAsync(url);
+        for (const mesh of [...scene.children]) {
+          if (!mesh.isSkinnedMesh) continue;
+          const skin = mesh.skeleton;
+          if (
+            skin.bones.length !== skeleton.bones.length ||
+            skin.bones.some(
+              (b, i) =>
+                b.name !== skeleton.bones[i].name || !skin.boneInverses[i].equals(skeleton.boneInverses[i]),
+            )
+          )
+            throw Error('Incompatible skin ' + url);
+          mesh.bind(skeleton, mesh.bindMatrix);
+          mesh.visible = false;
+          model.add(mesh);
+        }
+      });
+    }
+    async function prepare(set) {
+      const weapon = set.prop
+        ? memo(props, set.prop, async () => {
+            const { scene } = await gltf.loadAsync(set.prop);
+            const jobs = [];
+            scene.traverse((n) => {
+              if (n.isMesh) jobs.push(shade(n));
+            });
+            await Promise.all(jobs);
+            return scene;
+          })
+        : null;
+      const [prop] = await Promise.all([weapon, ...Array.from(set.packs, getPack)]);
+      await Promise.all(
+        set.parts.map((name) => {
+          const mesh = model.getObjectByName(name);
+          if (!mesh?.isSkinnedMesh) throw Error('Missing part ' + name);
+          mesh.frustumCulled = false;
+          return shade(mesh);
+        }),
+      );
+      return () => {
+        actor.dress(set, prop);
+        return actor;
+      };
+    }
+    async function dispose() {
+      await Promise.allSettled([...packs.values(), ...props.values(), ...textures.values()]);
+      const clear = (n) => {
+        if (n.isMesh) {
+          n.geometry.dispose();
+          n.material.dispose();
+          n.skeleton?.dispose();
+        }
+      };
+      for (const promise of props.values()) (await promise).traverse(clear);
+      actor.root.traverse(clear);
+      for (const promise of textures.values()) (await promise).dispose();
+      actor.release();
+    }
+    return { prepare, dispose };
+  }
+  return async (set) => {
+    const lane = set.enemy ? 'enemy' : 'hero';
+    const old = active.get(lane);
+    if (old?.spec !== set.spec) {
+      if (old) old.actor.then((a) => a.dispose()).catch(console.warn);
+      active.set(lane, { spec: set.spec, actor: load(set.spec, set.enemy) });
+    }
+    return (await active.get(lane).actor).prepare(set);
+  };
+}

@@ -1,6 +1,6 @@
 import * as T from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fighter, wardrobe } from './actors.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { library, wardrobe, opponent } from './content.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let current,
@@ -15,64 +15,41 @@ const hosts = {
   battle: document.querySelector('#arena'),
 };
 
-// Bind all replacement regions to the live hero. Never animate a second
-// skeleton underneath clothing. The build also verifies the rest transforms.
-function attachOutfits(body, outfits) {
-  const armature = body.getObjectByName('CharacterArmature');
-  const skeleton = body.getObjectByProperty('isSkinnedMesh', true).skeleton;
-  const parts = outfits.getObjectByName('CharacterArmature').children.filter((n) => !n.isBone);
-  for (const part of parts) {
-    part.traverse((mesh) => {
-      if (!mesh.isSkinnedMesh) return;
-      const bones = mesh.skeleton.bones;
-      if (
-        bones.length !== skeleton.bones.length ||
-        bones.some(
-          (b, i) =>
-            b.name !== skeleton.bones[i].name ||
-            !mesh.skeleton.boneInverses[i].equals(skeleton.boneInverses[i]),
-        )
-      ) {
-        throw new Error('Incompatible skin: ' + part.name);
-      }
-      mesh.bind(skeleton, mesh.bindMatrix);
-    });
-    armature.add(part);
-  }
-}
-
 async function prepare() {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   const canvas = renderer.domElement;
   canvas.className = 'astra-model';
   canvas.setAttribute('role', 'img');
   canvas.addEventListener('webglcontextlost', fail);
-  const loader = new GLTFLoader();
-  const [body, foe, outfits, motion, knife, dagger] = await Promise.all(
-    [
-      'assets/characters/survivor.glb',
-      'assets/enemies/sentinel.glb',
-      'assets/equipment/outfits.glb',
-      'assets/animations/humanoid.glb',
-      'assets/weapons/knife.glb',
-      'assets/weapons/dagger.glb',
-    ].map((url) => loader.loadAsync(url)),
-  );
-  attachOutfits(body.scene, outfits.scene);
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera();
-  const hero = fighter({ scene: body.scene, animations: motion.animations }, false, {
-    knife: knife.scene,
-    dagger: dagger.scene,
-  });
-  const enemy = fighter({ scene: foe.scene, animations: motion.animations }, true);
-  scene.add(hero.root, enemy.root, new T.HemisphereLight(0xd8efff, 0x897468, 1.42));
+  const room = new RoomEnvironment();
+  const pmrem = new T.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(room, 0.05, 0.1, 50, { size: 64 }).texture;
+  scene.environmentIntensity = 0.46;
+  room.dispose();
+  pmrem.dispose();
+  const load = library();
+  let hero, enemy;
+  async function mount(request) {
+    const [main, rival] = await Promise.all([load(request.set), request.foe && load(request.foe)]);
+    if (request !== current) return;
+    hero?.root.removeFromParent();
+    enemy?.root.removeFromParent();
+    hero = main();
+    scene.add(hero.root);
+    enemy = rival?.();
+    if (enemy) scene.add(enemy.root);
+    request.ready = true;
+    display();
+  }
+  scene.add(new T.HemisphereLight(0xd8efff, 0x897468, 1.16));
   function light(color, power, x, y, z) {
     const lamp = new T.DirectionalLight(color, power);
     lamp.position.set(x, y, z);
     scene.add(lamp);
   }
-  light(0xffddb5, 2.1, -3, 5, 3);
+  light(0xffddb5, 2.02, -3, 5, 3);
   light(0xffb35f, 3.8, -2, 3, -4);
   light(0x91ceff, 2.3, 4, 2, -3);
   function paint(now, event, t = 0, c = 0.5, outcome = null) {
@@ -119,11 +96,11 @@ async function prepare() {
         ? 0
         : now / 1000;
     hero.pose(clock, arena, event, t, c, outcome);
-    enemy.root.visible = arena;
+
     if (arena) enemy.pose(clock, true, event, t, c, outcome);
     renderer.render(scene, camera);
   }
-  return { canvas, hero, paint };
+  return { canvas, mount, paint };
 }
 
 function fail(error) {
@@ -151,17 +128,15 @@ function preview(now) {
 function display() {
   if (!current?.host || failed) return;
   const { host, set, view, legacy, background } = current;
-  const { canvas, hero } = stage;
+  const { canvas } = stage;
   if (view === 'profile') legacy(false);
-  hero.dress(set);
+
   canvas.setAttribute(
     'aria-label',
-    view === 'battle' ? 'Выживший и Искажённый' : 'Герой в текущей экипировке',
+    view === 'battle' ? 'Герой и ' + current.foe.spec.label : 'Герой в текущей экипировке',
   );
   host.dataset.astra = view;
-  canvas.dataset.loadout = [...set.parts, set.blade, set.gloves ? 'gloves' : '', set.cape ? 'cape' : '']
-    .filter(Boolean)
-    .join(' ');
+  canvas.dataset.loadout = set.key;
   if (view === 'battle') host.style.setProperty('--location', 'url("' + background + '")');
   host.prepend(canvas);
   lastPreview = -Infinity;
@@ -175,25 +150,26 @@ function present(view, look, foe, zone, legacy) {
   if (current?.host) delete current.host.dataset.astra;
   stage?.canvas.remove();
   const set = wardrobe(look);
-  const eligible = set && !failed && (view !== 'battle' || foe === 'sentinel');
+  const rival = view === 'battle' ? opponent(foe) : null;
+  const eligible = set && !failed && (view !== 'battle' || rival);
   const host = eligible && hosts[view];
   const background =
     zone === 'clinic' ? 'assets/environment/clinic.webp' : 'assets/environment/street.webp';
-  current = { host, view, set, legacy, background };
-  if (view !== 'profile' || !host || !stage) legacy(view === 'profile');
+  const request = (current = { host, view, set, legacy, background, foe: rival });
+  legacy(view === 'profile' && (!host || !stage));
   if (!host) return;
-  if (stage) display();
-  else if (!pending)
-    pending = prepare()
-      .then((result) => {
-        stage = result;
-        display();
-      })
-      .catch(fail);
+  pending ??= prepare().then((result) => (stage = result));
+  pending
+    .then((result) => {
+      if (request === current) return result.mount(request);
+    })
+    .catch((error) => {
+      if (request === current) fail(error);
+    });
 }
 
 function battle(now, playing, outcome, timing, progress) {
-  if (!stage || !current?.host || current.view !== 'battle' || failed) return;
+  if (!stage || !current?.ready || current.view !== 'battle' || failed) return;
   try {
     if (playing) {
       const m = timing(playing.event);
