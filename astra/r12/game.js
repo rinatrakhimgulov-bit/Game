@@ -1853,7 +1853,7 @@ function createKontraActor(layer,fallback,side,training){
    const walking=side==='hero'&&!fall&&!salute&&v.locomotion&&!/^(b19_|b214_)/.test(skin);
    if(walking){
     ctx.scale(factor,factor);ctx.translate(-model.center,-model.ground);
-    const motion=v.locomotion,legs=sampleLocomotion(motion.t,motion.contact,p.x-(training?220:184),motion.reduced);
+    const motion=v.locomotion,legs=sampleLocomotion(motion.t,motion.contact,p.x-(training?220:172),motion.reduced);
     drawLower(ctx,sprites[0].image,model,legs,factor);
     // Upper-body shear pivots at the hips without displacing grounded boots.
     const hipY=175,hip=legs.hip/factor,shear=-Math.tan(Math.max(-18,Math.min(18,rotation))*RAD);
@@ -2294,14 +2294,14 @@ function createScene(host,{onImpact=()=>{}}={}){
  function syncCamera(){const active=!screen.hidden&&screen.dataset.cinematic==='true';cinematic=active;
  const r=host.getBoundingClientRect(),width=r.width||innerWidth,height=r.height||(active?innerHeight:innerWidth*.45);
  const H=active?800*height/Math.max(1,width):360, top=294-H*(active?.69:.79), portrait=H>800;
- actorScale=active?(portrait?Math.min(1.68,H/690):Math.min(1.06,H/320)):1;
+ actorScale=active?(portrait?Math.min(1.60,H/690):Math.min(1.06,H/320)):1;
  scene.setAttribute('viewBox',`0 ${top} 800 ${H}`);scene.setAttribute('preserveAspectRatio','xMidYMid meet');
  const bg=backdrop.querySelector('image');if(bg){if(training){bg.setAttribute('x',0);bg.setAttribute('y',top);bg.setAttribute('width',800);bg.setAttribute('height',H);bg.setAttribute('preserveAspectRatio','xMidYMid slice');}else{const imageH=Math.max(H,800*1672/941),imageW=imageH*941/1672;bg.setAttribute('x',(800-imageW)/2);bg.setAttribute('y',Math.min(top,Math.max(top+H-imageH,294-.69*imageH)));bg.setAttribute('width',imageW);bg.setAttribute('height',imageH);bg.setAttribute('preserveAspectRatio','xMidYMid meet');}}
  toggle.textContent=screen.dataset.cinematic==='true'?(training?'Выйти':'Свернуть'):'На весь экран';toggle.setAttribute('aria-pressed',String(screen.dataset.cinematic==='true'));document.body.classList.toggle('b213-cinematic',!!document.querySelector('[data-screen][data-cinematic="true"]:not([hidden])'));}
 
  toggle.addEventListener('click',()=>{screen.dataset.cinematic=String(screen.dataset.cinematic!=='true');syncCamera();});weatherButton.addEventListener('click',()=>{if(!training&&!outdoor.includes(zone))return;setWeather(['clear','sun','rain'][(['clear','sun','rain'].indexOf(weather)+1)%3]);});
  const observer=new MutationObserver(()=>{if(screen.hidden){const wanted=training?'false':'true';if(screen.dataset.cinematic!==wanted)screen.dataset.cinematic=wanted;}syncCamera();});observer.observe(screen,{attributes:true,attributeFilter:['hidden','data-cinematic']});window.addEventListener('resize',syncCamera);setBackdrop('street');syncCamera();
- const GROUND=294,xMap=x=>training?x:400+(x-400)*1.20, remap=p=>({...p,x:xMap(p.x)}),shadowLayer=svg('g',{'pointer-events':'none','data-contact-shadows':''},scene),shadows={};
+ const GROUND=294,xMap=x=>training?x:388+(x-400)*1.20, remap=p=>({...p,x:xMap(p.x)}),shadowLayer=svg('g',{'pointer-events':'none','data-contact-shadows':''},scene),shadows={};
  for(const side of ['hero','enemy']){const g=svg('g',{'data-shadow':side},shadowLayer);svg('ellipse',{rx:54,ry:9,fill:'#10130f',opacity:.32},g);svg('ellipse',{rx:38,ry:5,fill:'#10130f',opacity:.55},g);svg('ellipse',{rx:24,ry:2.5,fill:'#090b08',opacity:.48},g);shadows[side]=g;}
  const rigs={},cameras={};for(const side of ['hero','enemy']){const camera=svg('g',{'data-b213-camera':side},scene);cameras[side]=camera;const layer=svg('g',{'data-battle-actor':side},camera);const fallback=createRig(layer,side==='hero'?'outlaw':'sentinel');rigs[side]=visualPorts.mountActor(layer,fallback,side,training);}
  function groundPose(side,p){const foot=rigs[side].pose(p,GROUND);cameras[side].setAttribute('transform',`translate(${foot.x} ${GROUND}) scale(${actorScale}) translate(${-foot.x} ${-GROUND})`);shadows[side].setAttribute('transform',`translate(${foot.x} ${GROUND+.5}) scale(${foot.scale*actorScale} ${actorScale})`);shadows[side].setAttribute('opacity',String(foot.shadow??1));}

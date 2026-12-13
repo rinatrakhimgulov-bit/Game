@@ -155,6 +155,6 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Files, directory=root / "dist
             args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
         )
         for heavy in (True, False):
-            test(browser, f"http://127.0.0.1:{server.server_port}/{page_name}", heavy)
+            test(browser, f"http://127.0.0.1:{server.server_port}/{page_name}?graphics=3d", heavy)
         browser.close()
     server.shutdown()
