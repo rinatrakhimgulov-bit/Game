@@ -1,0 +1,56 @@
+name: Astra R12 DEV
+on:
+  push:
+    branches: ['astra/r12-mobile-graphics']
+    paths: ['astra/**', '.github/workflows/astra-dev.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: astra-r12-dev
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref == 'refs/heads/astra/r12-mobile-graphics'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - run: python3 restore_r12.py
+      - working-directory: astra
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ISKAZHENIE-R12-DEV
+          path: astra/dist/
+          if-no-files-found: error
+  publish:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ISKAZHENIE-R12-DEV
+          path: dist
+      - name: Publish DEV archive and optional static hosting build hook
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEV_DEPLOY_HOOK: ${{ secrets.ASTRA_DEV_DEPLOY_HOOK }}
+        run: |
+          (cd dist && zip -qr ../ISKAZHENIE-R12-DEV.zip .)
+          gh release create "astra-dev-${GITHUB_SHA}" ISKAZHENIE-R12-DEV.zip --target "$GITHUB_SHA" --prerelease --title "R12 DEV · ${GITHUB_SHA:0:10}" --notes "Automatic R12 DEV build. Open index.html, character.html or battle.html through a web server."
+          if [ -n "$DEV_DEPLOY_HOOK" ]; then
+            curl --fail --silent --show-error --request POST "$DEV_DEPLOY_HOOK" >/dev/null
+          fi
