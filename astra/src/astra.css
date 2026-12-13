@@ -128,3 +128,23 @@
   z-index: 3;
 }
 #arena[data-astra] [data-contact-fx] > path {display:none}
+
+/* Atomic battle reveal: never show the obsolete block-joint test rig. */
+#arena [data-placeholder-rig]{display:none!important}
+#arena[data-graphics-loading="true"] [data-b213-camera],
+#arena[data-graphics-loading="true"] [data-contact-shadows],
+#arena[data-graphics-loading="true"] .astra-model{visibility:hidden!important}
+.astra-loading-notice{position:absolute;z-index:6;left:8%;right:8%;top:46%;padding:14px;text-align:center;border:1px solid #827563;background:#101716ed;color:#e5d8bc;border-radius:6px;pointer-events:none}
+.astra-loading-notice[hidden]{display:none!important}
+#arena[data-graphics-warning="true"] .astra-loading-notice{top:26%;padding:6px;font-size:12px}
+#arena[data-astra="hybrid"]{background:none}
+#arena[data-astra="hybrid"] [data-zone-background],
+#arena[data-astra="hybrid"] [data-b213-camera="enemy"],
+#arena[data-astra="hybrid"] [data-contact-shadows]{display:inline!important}
+#arena[data-astra="hybrid"] [data-contact-shadows] [data-shadow="hero"]{display:none!important}
+#arena[data-astra="hybrid"] [data-b213-camera="hero"]{display:none!important}
+#arena[data-astra="hybrid"] .astra-model{z-index:3}
+#arena[data-astra="hybrid"] [data-feedback-layer],
+#arena[data-astra="hybrid"] [data-contact-fx]{transform:none}
+#arena[data-astra="hybrid"] [data-contact-fx] > path{display:inline}
+#arena[data-astra="hybrid"][data-astra-actor="hero"] [data-contact-fx] > path{display:none}

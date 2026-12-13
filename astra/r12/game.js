@@ -2294,7 +2294,7 @@ function createScene(host,{onImpact=()=>{}}={}){
  function syncCamera(){const active=!screen.hidden&&screen.dataset.cinematic==='true';cinematic=active;
  const r=host.getBoundingClientRect(),width=r.width||innerWidth,height=r.height||(active?innerHeight:innerWidth*.45);
  const H=active?800*height/Math.max(1,width):360, top=294-H*(active?.69:.79), portrait=H>800;
- actorScale=active?(portrait?Math.min(1.95,H/690):Math.min(1.16,H/320)):1;
+ actorScale=active?(portrait?Math.min(1.95,H/690):Math.min(1.16,H/320)):1;host.dataset.actorScale=String(actorScale);
  scene.setAttribute('viewBox',`0 ${top} 800 ${H}`);scene.setAttribute('preserveAspectRatio','xMidYMid meet');
  const bg=backdrop.querySelector('image');if(bg){if(training){bg.setAttribute('x',0);bg.setAttribute('y',top);bg.setAttribute('width',800);bg.setAttribute('height',H);bg.setAttribute('preserveAspectRatio','xMidYMid slice');}else{const imageH=Math.max(H,800*1672/941),imageW=imageH*941/1672;bg.setAttribute('x',(800-imageW)/2);bg.setAttribute('y',Math.min(top,Math.max(top+H-imageH,294-.69*imageH)));bg.setAttribute('width',imageW);bg.setAttribute('height',imageH);bg.setAttribute('preserveAspectRatio','xMidYMid meet');}}
  toggle.textContent=screen.dataset.cinematic==='true'?(training?'Выйти':'Свернуть'):'На весь экран';toggle.setAttribute('aria-pressed',String(screen.dataset.cinematic==='true'));document.body.classList.toggle('b213-cinematic',!!document.querySelector('[data-screen][data-cinematic="true"]:not([hidden])'));}
@@ -2303,8 +2303,8 @@ function createScene(host,{onImpact=()=>{}}={}){
  const observer=new MutationObserver(()=>{if(screen.hidden){const wanted=training?'false':'true';if(screen.dataset.cinematic!==wanted)screen.dataset.cinematic=wanted;}syncCamera();});observer.observe(screen,{attributes:true,attributeFilter:['hidden','data-cinematic']});window.addEventListener('resize',syncCamera);setBackdrop('street');syncCamera();
  const GROUND=294,shadowLayer=svg('g',{'pointer-events':'none','data-contact-shadows':''},scene),shadows={};
  for(const side of ['hero','enemy']){const g=svg('g',{'data-shadow':side},shadowLayer);svg('ellipse',{rx:54,ry:9,fill:'#10130f',opacity:.32},g);svg('ellipse',{rx:38,ry:5,fill:'#10130f',opacity:.55},g);svg('ellipse',{rx:24,ry:2.5,fill:'#090b08',opacity:.48},g);shadows[side]=g;}
- const rigs={},cameras={};for(const side of ['hero','enemy']){const camera=svg('g',{'data-b213-camera':side},scene);cameras[side]=camera;const layer=svg('g',{'data-battle-actor':side},camera);const fallback=createRig(layer,side==='hero'?'outlaw':'sentinel');rigs[side]=visualPorts.mountActor(layer,fallback,side,training);}
- function groundPose(side,p){const foot=rigs[side].pose(p,GROUND);cameras[side].setAttribute('transform',`translate(${foot.x} ${GROUND}) scale(${actorScale}) translate(${-foot.x} ${-GROUND})`);shadows[side].setAttribute('transform',`translate(${foot.x} ${GROUND+.5}) scale(${foot.scale*actorScale} ${actorScale})`);shadows[side].setAttribute('opacity',String(foot.shadow??1));}
+ const rigs={},cameras={};for(const side of ['hero','enemy']){const camera=svg('g',{'data-b213-camera':side},scene);cameras[side]=camera;const layer=svg('g',{'data-battle-actor':side},camera);const fallback=createRig(layer,side==='hero'?'outlaw':'sentinel');if(!training)fallback.root.setAttribute('data-placeholder-rig','');rigs[side]=visualPorts.mountActor(layer,fallback,side,training);}
+ function groundPose(side,p){const foot=rigs[side].pose(p,GROUND);cameras[side].dataset.groundX=String(foot.x);cameras[side].setAttribute('transform',`translate(${foot.x} ${GROUND}) scale(${actorScale}) translate(${-foot.x} ${-GROUND})`);shadows[side].setAttribute('transform',`translate(${foot.x} ${GROUND+.5}) scale(${foot.scale*actorScale} ${actorScale})`);shadows[side].setAttribute('opacity',String(foot.shadow??1));}
  const mark=svg('g',{'pointer-events':'none'},scene);const ring=svg('ellipse',{cx:580,cy:130,rx:39,ry:16,fill:'none','stroke-width':2,'stroke-dasharray':'5 5',opacity:0},mark);const fx=createVfx(scene),feedback=createFloatingFeedback(scene);
 
  let playing=null,raf=0,disposed=false,outcome=null,heroWeapon='basic';const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2339,18 +2339,20 @@ function createBattleController({onState,onFinish}){
  const clock=()=>Math.floor(performance.now());
  const haptics=createCombatHaptics();let shownHP=null,metrics=null,readyAt=0;
  const scene=createScene(el('arena'),{onImpact:e=>{shownHP=e.hp;haptics.play(e);render();}});
- let state=null,enemyTimer,finishTimer,gesture=null,busyUntil=0,bagOpen=false;
+ let state=null,enemyTimer,finishTimer,gesture=null,busyUntil=0,bagOpen=false,loadingSince=null;
  function renderHaptics(){el('haptic-toggle').textContent='Вибрация: '+(haptics.enabled?'вкл':'выкл');el('haptic-toggle').setAttribute('aria-pressed',String(haptics.enabled));}
  el('haptic-toggle').addEventListener('click',()=>{haptics.toggle();renderHaptics();});renderHaptics();
  const arena=el('arena');
+ const loadingNotice=document.createElement('div');loadingNotice.className='astra-loading-notice';loadingNotice.setAttribute('role','status');loadingNotice.hidden=true;arena.append(loadingNotice);
  function setBag(open){bagOpen=open;gesture=null;el('backpack-panel').hidden=!open;el('battle-stage').hidden=open;el('backpack-open').setAttribute('aria-expanded',String(open));if(state)render();}
  const arrows={up:'↑',center:'→',down:'↓'};
- function canAttack(){return !!state&&!state.winner&&state.actor==='hero'&&clock()<state.deadline&&clock()>=Math.max(busyUntil,readyAt);}
+ function canAttack(){return loadingSince===null&&!!state&&!state.winner&&state.actor==='hero'&&clock()<state.deadline&&clock()>=Math.max(busyUntil,readyAt);}
  function render(){
  if(!state)return;
  for(const side of ['hero','enemy']){const f=state.fighters[side];el(side+'-hp').max=f.maxHp;const hp=shownHP?.[side]??f.hp;el(side+'-hp').value=hp;el(side+'-label').textContent=hp+' / '+f.maxHp+' HP · ATK '+f.attack+' · Защита '+Math.round(armorReduction(f)*100)+'%';}
  const waiting=state.actor==='hero'&&clock()<Math.max(busyUntil,readyAt);const preview=!state.winner&&state.actor==='hero'&&clock()>=busyUntil&&clock()<readyAt;
  el('status').textContent=state.winner?(clock()<busyUntil?'Завершающий удар':state.winner==='hero'?'Победа':'Поражение'):(waiting?(preview?'Приготовься':'Ответ противника'):state.actor==='hero'?'Твой ход':'Ход противника')+' · '+Math.max(0,Math.ceil((state.deadline-clock())/1000))+' с';el('weakness').dataset.preview=String(preview);
+ if(loadingSince!==null)el('status').textContent='Подготовка арены';
  el('round').textContent='Ход '+state.turn;
  const cue=el('weakness');cue.hidden=true;cue.textContent='';scene.hint(null,false);
  el('combo').textContent='Комбо: '+(state.fighters.hero.combo.map(d=>arrows[d]).join(' ')||'—')+' · '+state.patterns.map(p=>p.sequence.map(d=>arrows[d]).join(' ')+' ×'+p.multiplier).join(' / ');
@@ -2362,7 +2364,7 @@ function createBattleController({onState,onFinish}){
  el('effects').textContent=['hero','enemy'].map(side=>{const x=state.fighters[side];return (side==='hero'?'Герой: ':'Враг: ')+([x.power?'точность 100%' :'',x.guard?'щит '+x.guardLeft:''].filter(Boolean).join(', ')||'—');}).join(' | ');
  }
  function apply(a){
- if(!state)return;const r=applyAction(state,a,clock());
+ if(!state||loadingSince!==null)return;const r=applyAction(state,a,clock());
  if(!r.ok)return;state=r.state;onState(state);
  const e={...r.events[0],enemyId:state.fighters.enemy.id},li=document.createElement('li');
  if(e.actor==='hero'){metrics.damage+=e.damage;if(e.combo)metrics.combos++;if(e.weakness&&e.hit)metrics.weak++;}else metrics.taken+=e.damage;
@@ -2376,14 +2378,27 @@ function createBattleController({onState,onFinish}){
  function schedule(){clearTimeout(enemyTimer);if(!state||state.winner||state.actor!=='enemy')return;const id=state.id,turn=state.turn;enemyTimer=setTimeout(()=>{if(!state||state.id!==id||state.turn!==turn||state.actor!=='enemy'||state.winner)return;if(clock()>=state.deadline)apply(command(id,turn,'enemy','timeout'));else apply(chooseEnemyAction(state));},Math.max(0,busyUntil-clock())+modules.enemyai.delay(state));}
  function attack(dir){if(canAttack()&&!bagOpen)apply(command(state.id,state.turn,'hero','attack',dir));}
  const HORSEMAN_INTRO={"famine":["Голод","Земля больше не даёт жизни.","#d7ad65"],"death":["Смерть","Тишина поглощает всё.","#a8ccdf"],"war":["Война","Пепел и огонь вместо горизонта.","#e68e70"],"conquest":["Завоевание","Последняя воля мира.","#d4c0ef"]};let bossIntroTimer;function presentHorseman(id){clearTimeout(bossIntroTimer);const box=el('boss-intro'),d=HORSEMAN_INTRO[id];box.hidden=true;if(!d)return;box.style.setProperty('--boss-color',d[2]);box.querySelector('img').src=modules.graphic.artImage('boss_portrait_'+id);box.querySelector('strong').textContent=d[0];box.querySelector('p').textContent=d[1];void box.offsetWidth;box.hidden=false;bossIntroTimer=setTimeout(()=>{box.hidden=true;},1700);}
-function start(profile){clearTimeout(enemyTimer);clearTimeout(finishTimer);gesture=null;busyUntil=0;readyAt=0;shownHP=null;metrics={damage:0,taken:0,combos:0,weak:0};state=null;setBag(false);scene.reset();const look=gearVisuals(profile);scene.equip('hero',look.armor,look.weapon,look.sex,look.extras);const foe=enemyById(profile.activeEnemy);if(!foe)throw Error('Missing enemy');scene.setZone(profile.activeLocation);el('battle-location').textContent=zoneById(profile.activeLocation).name+' · Глава '+(['','I','II','III','IV','V'][modules.combat.enemyChapter(foe.id)]||'I');scene.equip('enemy',foe.id);presentHorseman(foe.id);el('battle-hero-name').textContent=profile.name;el('enemy-name').textContent=foe.name.toUpperCase();el('enemy-level').textContent='Ур. '+foe.level;state=startBattle({id:profile.active,hero:fighterFromProfile(profile),enemy:foe.stats,now:clock(),turnMs:12000,patterns:modules.combat.patternsForEnemy(foe.id),enemyPolicy:foe.policy,rules:labRules});state.fighters.hero.hp=currentHP(profile);shownHP={hero:state.fighters.hero.hp,enemy:state.fighters.enemy.hp};if(foe.id==='reaper')readyAt=clock()+700;el('log').replaceChildren();render();}
+function start(profile){loadingSince=clock();arena.dataset.graphicsLoading='true';delete arena.dataset.graphicsWarning;loadingNotice.textContent='Подготовка арены…';loadingNotice.hidden=false;clearTimeout(enemyTimer);clearTimeout(finishTimer);gesture=null;busyUntil=0;readyAt=0;shownHP=null;metrics={damage:0,taken:0,combos:0,weak:0};state=null;setBag(false);scene.reset();const look=gearVisuals(profile);scene.equip('hero',look.armor,look.weapon,look.sex,look.extras);const foe=enemyById(profile.activeEnemy);if(!foe)throw Error('Missing enemy');scene.setZone(profile.activeLocation);el('battle-location').textContent=zoneById(profile.activeLocation).name+' · Глава '+(['','I','II','III','IV','V'][modules.combat.enemyChapter(foe.id)]||'I');scene.equip('enemy',foe.id);presentHorseman(foe.id);el('battle-hero-name').textContent=profile.name;el('enemy-name').textContent=foe.name.toUpperCase();el('enemy-level').textContent='Ур. '+foe.level;state=startBattle({id:profile.active,hero:fighterFromProfile(profile),enemy:foe.stats,now:clock(),turnMs:12000,patterns:modules.combat.patternsForEnemy(foe.id),enemyPolicy:foe.policy,rules:labRules});state.fighters.hero.hp=currentHP(profile);shownHP={hero:state.fighters.hero.hp,enemy:state.fighters.enemy.hp};el('log').replaceChildren();render();checkGraphics();}
  for(const b of itemButtons)b.addEventListener('click',()=>{if(bagOpen&&canAttack()&&canUse(state.fighters.hero,b.dataset.item)){setBag(false);apply(command(state.id,state.turn,'hero',b.dataset.item));}});
  el('backpack-open').addEventListener('click',()=>{if(canAttack()){setBag(true);}});
  el('backpack-close').addEventListener('click',()=>setBag(false));
  arena.addEventListener('pointerdown',e=>{if(!e.isPrimary||bagOpen||!canAttack())return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,battle:state.id,turn:state.turn};arena.setPointerCapture(e.pointerId);});
  arena.addEventListener('pointercancel',()=>gesture=null);
  arena.addEventListener('pointerup',e=>{const g=gesture;gesture=null;if(!state||!g||g.id!==e.pointerId||g.battle!==state.id||g.turn!==state.turn)return;const d=swipeDirection(e.clientX-g.x,e.clientY-g.y);if(d)attack(d);});
- setInterval(()=>{if(state&&!state.winner&&clock()>=state.deadline)apply(command(state.id,state.turn,state.actor,'timeout'));render();},100);
+ function checkGraphics(){
+  if(loadingSince===null||!state)return;
+  const mode=window.Astra?.battleMode?.()||'legacy';
+  const spriteReady=side=>Array.from(arena.querySelectorAll('[data-battle-actor="'+side+'"]')).some(n=>n.dataset.spriteReady==='true'||n.dataset.actorEngine==='kontra-actor-5.0.0');
+  const ready=mode==='3d'||(mode==='hybrid'&&spriteReady('enemy'))||(mode==='legacy'&&spriteReady('hero')&&spriteReady('enemy'));
+  const timedOut=clock()-loadingSince>=22000;
+  if(!ready&&!timedOut)return;
+  // No combat command or timeout has run while waiting. Give the player the full original turn.
+  state.deadline=clock()+state.turnMs;readyAt=clock()+(state.fighters.enemy.id==='reaper'?700:0);
+  loadingSince=null;delete arena.dataset.graphicsLoading;loadingNotice.hidden=true;
+  if(!ready){arena.dataset.graphicsWarning='true';loadingNotice.textContent='Часть графики не загрузилась';loadingNotice.hidden=false;}
+  render();
+ }
+ setInterval(()=>{checkGraphics();if(state&&loadingSince===null&&!state.winner&&clock()>=state.deadline)apply(command(state.id,state.turn,state.actor,'timeout'));render();},100);
  return {start};
 }
 

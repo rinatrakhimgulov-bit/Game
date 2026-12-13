@@ -70,6 +70,20 @@ def pack(b):
         if name == "Treads":
             p[:, 1] *= 0.82
         if name == "Pants":
+            if b.id == "female":
+                # Fit each leg around its own joint axis, preserving belt and boot cuffs.
+                for side, sign in [("r", -1), ("l", 1)]:
+                    take = sign * p[:, 0] > 0
+                    v = p[take]
+                    y = v[:, 1]
+                    hip, knee, foot = (j[k + "_" + side] for k in ("thigh", "calf", "foot"))
+                    t = np.clip((y - knee[1]) / (hip[1] - knee[1]), 0, 1)
+                    u = np.clip((y - foot[1]) / (knee[1] - foot[1]), 0, 1)
+                    center = np.where((y >= knee[1])[:, None], knee + t[:, None] * (hip - knee), foot + u[:, None] * (knee - foot))
+                    gain = np.clip((0.93 - y) / 0.19, 0, 1) * np.clip((y - 0.17) / 0.15, 0, 1)
+                    v[:, 0] = center[:, 0] + (v[:, 0] - center[:, 0]) * (1 - 0.19 * gain)
+                    v[:, 2] = center[:, 2] + (v[:, 2] - center[:, 2]) * (1 - 0.15 * gain)
+                    p[take] = v
             # Tuck trouser cuffs inside both boot heights.
             for side, sign in [("r", -1), ("l", 1)]:
                 take = sign * p[:, 0] > 0

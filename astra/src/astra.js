@@ -72,7 +72,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
       hub = view === 'hub',
       close = view === 'profile' && host.dataset.camera === 'portrait';
     const aspect = w / h;
-    const span = inspection
+    let span = inspection
       ? Math.max(inspection.span, inspection.width / aspect)
       : arena
         ? Math.max(2.72, 3.55 / aspect)
@@ -81,17 +81,32 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
           : close
             ? 1.28
             : 2.24;
-    const origin = arena
+    let origin = arena
       ? span * (aspect > 1 ? 0.82 : (request.location?.floor ?? 0.69))
       : hub
         ? 1.97
         : close
           ? 1.91
           : 2.04;
-    const cx = hub ? -0.28 : 0;
+    let cx = hub ? -0.28 : 0;
+    let hybridX;
+    if (arena && request.hybrid) {
+      const svg = host.querySelector('svg[data-graphic-stage]');
+      const box = svg?.viewBox.baseVal;
+      if (box?.width && box.height) {
+        const scale = Number(host.dataset.actorScale) || 1;
+        const meters = request.set.id === 'female' ? 1.745 / 207 : 1.815 / 217;
+        const unit = meters / scale;
+        span = box.height * unit;
+        origin = (294 - box.y) * unit;
+        cx = (box.x + box.width / 2 - 400) * unit;
+        const x = Number(svg.querySelector('[data-b213-camera="hero"]')?.dataset.groundX || 220);
+        hybridX = (x - 400) * unit;
+      }
+    }
     // R12 places labels at y=112 and sparks near y=194, with the ground
     // at 294 in its SVG. Align these layers to the orthographic camera.
-    if (arena) {
+    if (arena && !request.hybrid) {
       const px = 800 / (span * aspect);
       const numbers = 182 - 2.08 * px;
       const hit = 100 - 1.16 * px;
@@ -108,7 +123,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
       near: 0.1,
       far: 25,
     });
-    camera.position.set(0, 0.94, 9);
+    camera.position.set(0, request.hybrid ? 0 : 0.94, 9);
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
     const clock =
@@ -116,9 +131,9 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
       (view === 'profile' && host.querySelector('.ge-motion')?.getAttribute('aria-pressed') === 'true')
         ? 0
         : now / 1000;
-    hero.pose(clock, arena, event, t, c, outcome);
+    hero.pose(clock, arena, event, t, c, outcome, hybridX);
 
-    if (arena) enemy.pose(clock, true, event, t, c, outcome);
+    if (arena && enemy) enemy.pose(clock, true, event, t, c, outcome);
     if (inspection) {
       hero.inspect(inspection.yaw);
       const point = inspection.bone ? hero.focus(inspection.bone) : new T.Vector3(0, 0.94, 0);
@@ -142,6 +157,7 @@ function fail(error) {
   cancelAnimationFrame(frameId);
   stage?.canvas.remove();
   if (current?.host) delete current.host.dataset.astra;
+  if (current) { current.ready = false; current.mode = 'legacy'; }
   if (current?.view === 'profile') current.legacy(true);
 }
 
@@ -166,12 +182,15 @@ function display() {
 
   canvas.setAttribute(
     'aria-label',
-    view === 'battle' ? 'Герой и ' + current.foe.spec.label : 'Герой в текущей экипировке',
+    view === 'battle' && current.foe ? 'Герой и ' + current.foe.spec.label : 'Герой в текущей экипировке',
   );
-  host.dataset.astra = view;
+  host.dataset.astra = current.hybrid ? 'hybrid' : view;
   canvas.dataset.loadout = set.key;
   if (view === 'battle') host.style.setProperty('--location', 'url("' + background + '")');
   host.prepend(canvas);
+  // Render the first real frame before the controller reveals the arena.
+  stage.paint(performance.now());
+  current.mode = current.hybrid ? 'hybrid' : '3d';
   lastPreview = -Infinity;
   preview(performance.now());
 }
@@ -184,26 +203,32 @@ function present(view, look, foe, zone, legacy) {
   stage?.canvas.remove();
   const set = wardrobe(look);
   const rival = view === 'battle' ? opponent(foe) : null;
-  const eligible = set && !failed && (view !== 'battle' || rival);
+  const eligible = set && !failed;
+  const hybrid = view === 'battle' && !!set && !rival;
   const host = eligible && hosts[view];
   const location = catalog.arenas[zone] || catalog.arenas.street;
   const background = location.map;
-  const request = (current = { host, view, set, legacy, background, location, foe: rival });
+  const request = (current = { host, view, set, legacy, background, location, foe: rival, hybrid, mode: host ? 'loading' : 'legacy' });
   legacy(view === 'profile' && (!host || !stage));
   if (!host) return;
   pending ??= prepare().then((result) => (stage = result));
+  const timeout = setTimeout(() => {
+    if (request === current && request.mode === 'loading') fail(Error('3D load timeout'));
+  }, 14000);
   pending
     .then((result) => {
-      if (request === current) return result.mount(request);
+      if (request === current && !failed) return result.mount(request);
     })
     .catch((error) => {
       if (request === current) fail(error);
-    });
+    })
+    .finally(() => clearTimeout(timeout));
 }
 
 function battle(now, playing, outcome, timing, progress) {
   if (!stage || !current?.ready || current.view !== 'battle' || failed) return;
   try {
+    current.host.dataset.astraActor = playing?.event.actor || '';
     if (playing) {
       const m = timing(playing.event);
       stage.paint(now, playing.event, progress(now - playing.start, m), m.contact);
@@ -213,5 +238,6 @@ function battle(now, playing, outcome, timing, progress) {
     fail(error);
   }
 }
-window.Astra = { present, battle };
+function battleMode() { return current?.view === 'battle' ? current.mode : 'legacy'; }
+window.Astra = { present, battle, battleMode };
 if (document.body.dataset.lab) window.Astra.lab = { prepare, catalog, wardrobe, opponent };

@@ -135,7 +135,7 @@ export function fighter(model, clips, enemy, spec) {
     action.time = phase * action.getClip().duration;
   }
   const side = enemy ? 'enemy' : 'hero';
-  function pose(clock, arena, event, t, c, outcome) {
+  function pose(clock, arena, event, t, c, outcome, hybridX) {
     const sign = enemy ? -1 : 1;
     const active = event?.actor === side;
     const attack = event?.kind === 'attack';
@@ -176,7 +176,7 @@ export function fighter(model, clips, enemy, spec) {
     mixer.update(0);
     model.rotation.y = arena ? sign * (enemy ? 1.26 : 1.32) : 0.245;
     model.rotation.y -= sign * (0.7 * fall + (outcome && !fallen ? 0.48 * mix : 0));
-    model.position.x = arena ? sign * (-0.91 + rush * (travel + 0.24)) : 0;
+    model.position.x = arena ? (Number.isFinite(hybridX) ? hybridX : sign * (-0.91 + rush * (travel + 0.24))) : 0;
     model.position.z = arena ? -0.13 * rush : 0;
     shadow.position.set(model.position.x + sign * (0.21 * fall + 0.13 * rush), 0.003, 0);
     shadow.scale.set(1.16 + 0.2 * fall, 0.74 + 0.24 * fall, 0.8);
