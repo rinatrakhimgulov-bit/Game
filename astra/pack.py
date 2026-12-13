@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent / "tools"))
 from avatar import Body
 from glb import ROOT, File
 from motion import export, grip
+from field import project, carapace, field_tools, tendrils
 from shapes import costume, mutation, prop
 import json
 
@@ -20,13 +21,17 @@ def pack(b):
     pos, tri, source, uv, skin = b.mesh()
     centers = pos[source[tri]].mean(axis=1)
     x, y, z = centers.T
-    head = (y > j["neck_01"][1] - 0.042) & (abs(x) < 0.129)
-    hands = abs(x) > abs(j["hand_r"][0]) * 0.896
+    head = (y > j["neck_01"][1] - 0.085) & (abs(x) < 0.117)
+    wrist = j["hand_l"]
+    direction = wrist - j["lowerarm_l"]
+    hands = (np.stack([abs(x), y, z], axis=1) - wrist) @ direction > -0.033 * np.linalg.norm(direction)
     arms = abs(x) > abs(j["lowerarm_r"][0]) * 0.72
-    f.mesh("Face", b.id, pos, tri[head], source, uv, skin, rough=0.63)
+    hands &= abs(x) > abs(wrist[0]) * 0.77
+    f.mesh("Face", "outlaw" if b.id == "male" else b.id, pos, tri[head], source, uv, skin, rough=0.63)
     if b.foe:
         f.mesh("Arms", b.id, pos, tri[arms], source, uv, skin, rough=0.56)
     else:
+        f.mesh("Forearms", b.id, pos, tri[arms & ~hands], source, uv, skin, rough=0.69)
         f.mesh("Hands", b.id, pos, tri[hands], source, uv, skin)
         # Reuse the finger topology for close-fitting articulated gloves.
         gp = pos.copy()
@@ -41,14 +46,29 @@ def pack(b):
         if rigid:
             w = np.zeros_like(w)
             w[:, b.names.index(rigid)] = 1
-        if name == "Beard":
-            p[:, 1] += 0.024 * np.clip((j["head"][1] - p[:, 1]) / 0.09, 0, 1)
+        if name == "Crop":
+            p[:, 1] += 0.001
+            p[:, 2] -= 0.006
+        if name == "Helmet":
+            opts.update(metal=0.28, rough=0.65, cutout=True)
         if name == "Skull":
-            p[:, 2] += 0.35 * np.maximum(0, j["head"][2] - 0.1 - p[:, 2])
+            center = j["head"]
+            # Pull the heavy horn crown back to a damaged human cranium.
+            p[:, 2] = center[2] + np.where(p[:, 2] < center[2], 0.235, 0.84) * (p[:, 2] - center[2])
+            p[:, 0] *= 0.8
+            p[:, 1] = center[1] + (p[:, 1] - center[1]) * 0.906
         if name == "Boots" and not b.foe:
             # Remove the white sock insert concealed by the cargo trousers.
             v = u[t].mean(axis=1)
             t = t[~((v[:, 0] > 0.71) & (v[:, 1] < 0.29))]
+        if name == "Helmet":
+            t = t[p[s[t], 1].mean(axis=1) > j["eye_l"][1] + 0.014]
+        if name == "Shirt":
+            p[:, 1] -= 0.093 * np.clip((j["upperarm_l"][1] - 0.164 - p[:, 1]) / 0.2, 0, 1)
+            p[:, 0] *= 1.033
+            p[:, 2] = 0.013 + (p[:, 2] - 0.013) * 1.062
+        if name == "Treads":
+            p[:, 1] *= 0.82
         if name == "Pants":
             # Tuck trouser cuffs inside both boot heights.
             for side, sign in [("r", -1), ("l", 1)]:
@@ -56,8 +76,18 @@ def pack(b):
                 anchor = j["foot_" + side][[0, 2]]
                 k = np.clip((0.3 - p[take, 1]) / 0.142, 0, 1)
                 p[np.ix_(take, [0, 2])] = anchor + (p[take][:, [0, 2]] - anchor) * (
-                    1 - (0.34 if b.foe else 0.058) * k[:, None]
+                    1 - (0.34 if b.foe else 0.19) * k[:, None]
                 )
+        if b.foe and name == "Pants":
+            mat = "Rags"
+            u = project(p[s], "Weave", b)
+        if b.foe and name == "Shroud":
+            mat = "Shroud"
+            u = project(p[s], "Shirt", b)
+        if not b.foe and name in ("Shirt", "Pants", "Treads"):
+            region = {"Shirt": "Shirt", "Pants": "Weave", "Treads": "Boots"}[name]
+            u = project(p[s], region, b)
+            mat = b.id + region.lower()
         folder.mesh(name, mat or name, p, t, s, u, w, **opts)
 
     item("Eyes", "low-poly", rigid="head", rough=0.18)
@@ -72,20 +102,24 @@ def pack(b):
         item("Shroud", "toigo_basic_tucked_t-shirt")
         item("Skull", "culturalibre_skull_helmet", rigid="head", rough=0.48)
         mutation(f)
+        tendrils(f)
     else:
         item("Brows", "eyebrow004", rigid="head", cutout=True)
         item("Lashes", "eyelashes01", rigid="head", cutout=True)
         if b.id == "male":
-            item("Beard", "beard_short", rigid="head", cutout=True)
+
+            item("Undercut", "short04", rigid="head", cutout=True)
             item("Crop", "cortu_short_messy_hair", rigid="head", cutout=True)
         else:
             item("Pony", "ponytail01", rigid="head", cutout=True)
-        item("Knit", "toigo_fisherman_sweater")
+        item("Shirt", "toigo_basic_tucked_t-shirt")
         item(
             "Helmet", "culturalibre_motorcycle_helmet", folder=gear, rigid="head", rough=0.36, metal=0.38
         )
         item("Treads", "rehmanpolanski_viking_boots", folder=gear, rough=0.58)
         costume(gear, f)
+        carapace(gear)
+        field_tools(gear)
         gear.save("equipment/" + b.id + ".glb")
     f.save(("enemies/" if b.foe else "characters/") + b.id + ".glb")
     export(b)
@@ -104,6 +138,7 @@ if __name__ == "__main__":
     (ROOT / "equipment/sockets.json").write_text(json.dumps(sockets, indent=2) + "\n")
     prop("relic", False)
     prop("pulse", True)
+    prop("salvage", False)
     for key in ["Diffuse", "Rough", "nor_gl"]:
         subprocess.run(
             [

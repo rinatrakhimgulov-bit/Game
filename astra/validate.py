@@ -226,7 +226,7 @@ def validate_actor(actor, spec):
 def validate():
     require(catalog["version"] == 2, "catalog version")
     for surface in catalog["surfaces"].values():
-        require(surface.get("effect") in (None, "rift", "wear", "weave"), "unknown effect")
+        require(surface.get("effect") in (None, "rift", "wear", "weave", "face"), "unknown effect")
         for k, v in surface.items():
             if k.lower().endswith("map"):
                 file(v)

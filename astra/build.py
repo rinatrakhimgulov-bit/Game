@@ -32,6 +32,17 @@ subprocess.run(
     cwd=here,
     check=True,
 )
+for file in (here / "labs").iterdir():
+    if file.suffix in (".html", ".css", ".js"):
+        shutil.copyfile(file, dist / file.name)
+# Reuse the exact R12 rules, AI, timing and stats with no persistent profile.
+raw = (here / "r12/game.js").read_text()
+core = raw[raw.index("modules.combat=(()=>{") : raw.index("modules.activity=(()=>{")]
+(dist / "lab-core.js").write_text(
+    '"use strict";(()=>{const modules=Object.create(null),DEVELOPER_BUILD=true;\n'
+    + core
+    + "\nwindow.LabR12=modules;})();"
+)
 # Copy only runtime dependencies, not raw art, test captures or DCC work files.
 paths = set()
 for file in dist.iterdir():

@@ -127,3 +127,4 @@
 [data-screen='battle'][data-cinematic='true']:has([data-astra]) .swipe-guide {
   z-index: 3;
 }
+#arena[data-astra] [data-contact-fx] > path {display:none}

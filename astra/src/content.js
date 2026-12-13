@@ -24,7 +24,8 @@ export function wardrobe({ sex, equipment }) {
     if (item.hair) set.parts.push(...spec.hair);
     if (item.pack) set.packs.add(spec.packs[item.pack]);
     if (item.mantle) set.mantle = true;
-    if (item.prop) Object.assign(set, { prop: item.prop, style: item.style, travel: item.travel });
+    if (item.prop)
+      Object.assign(set, { prop: item.prop, style: item.style, length: item.length, travel: item.travel });
   }
   set.key = [sex, ...set.parts, equipment.weapon, set.mantle ? 'cape' : ''].filter(Boolean).join(' ');
   return set;
@@ -42,13 +43,31 @@ function finish(material, effect) {
     shader.vertexShader =
       'varying vec3 rest;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrest=position;');
+    if (effect === 'face') {
+      shader.uniforms.detailMap = { value: material.userData.detailMap };
+      shader.fragmentShader = 'uniform sampler2D detailMap;\n' + shader.fragmentShader;
+    }
     const code = {
+      face: `
+        float x=rest.x;
+        float y=rest.y;
+        float vertical=y>=1.7196?.424-(y-1.7196)*3.42:
+        y>=1.649?.424+(1.7196-y)*3.48:.670+(1.649-y)*3.03;
+        vec2 uvDetail=vec2(.5+3.915*x,vertical);
+        float mask=smoothstep(.063,.117,rest.z)*(1.-smoothstep(.055,.078,abs(x)))*smoothstep(1.575,1.601,y);
+        vec3 base=texture2D(detailMap,uvDetail).rgb;
+        float eye=1.-smoothstep(.004,.012,abs(y-1.7196));
+        mask*=1.-.33*eye*(1.-smoothstep(.013,.022,abs(abs(x)-.03)));
+        diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.54,.44,.37),base,mask);
+      `,
+
       rift: `
    vec3 q=rest*32.;
-   float line=abs(sin(q.x+.52*sin(q.y*1.72)) + cos(q.y+q.z+.35*sin(q.x*4.)));
+   float line=abs(sin(q.x+.52*sin(q.y*1.72)+.13*sin(3.7*q.z)) + cos(q.y+q.z+.35*sin(q.x*4.)));
    float glow=(1.-smoothstep(.035,.18,line))*smoothstep(-.4,.7,sin(q.z*.35+q.x*.47));
-   diffuseColor.rgb*=.78+.22*sin(q.y*.5);
-   totalEmissiveRadiance+=vec3(1.,.092,.014)*glow*1.96;`,
+   float crust=fract(317.3*sin(dot(floor(rest*630.),vec3(73.23,7.58,43.85))));
+   diffuseColor.rgb*=(.73+.26*sin(q.y*.5)+.28*crust)*mix(vec3(1.),vec3(.39,.07,.07),smoothstep(.49,.74,line)*.59);
+   totalEmissiveRadiance+=vec3(1.,.048,.008)*glow*.71;`,
       wear: `
    float patina=fract(sin(dot(floor(rest*440.),vec3(41.1,289.3,154.6)))*14242.);
    diffuseColor.rgb*=(.86+.28*patina)*7.;
@@ -100,17 +119,20 @@ export function library() {
       if (surface.color) mat.color.set(surface.color);
       finish(mat, surface.effect);
       const promise = Promise.all(
-        ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'].map(async (slot) => {
-          const url = surface[slot];
-          if (!url) return;
-          const color = slot === 'map' || slot === 'emissiveMap';
-          const tex = await memo(textures, url + color + surface.tile, () => maps.loadAsync(url));
-          tex.flipY = false;
-          if (surface.tile) tex.wrapS = tex.wrapT = T.RepeatWrapping;
-          if (color) tex.colorSpace = T.SRGBColorSpace;
-          mat[slot] = tex;
-          mat.needsUpdate = true;
-        }),
+        ['map', 'detailMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'].map(
+          async (slot) => {
+            const url = surface[slot];
+            if (!url) return;
+            const color = ['map', 'detailMap', 'emissiveMap'].includes(slot);
+            const tex = await memo(textures, url + color + surface.tile, () => maps.loadAsync(url));
+            tex.flipY = false;
+            if (surface.tile) tex.wrapS = tex.wrapT = T.RepeatWrapping;
+            if (color) tex.colorSpace = T.SRGBColorSpace;
+            if (slot === 'detailMap') mat.userData.detailMap = tex;
+            else mat[slot] = tex;
+            mat.needsUpdate = true;
+          },
+        ),
       );
       initialized.set(mat, promise);
       return promise;

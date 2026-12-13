@@ -13,6 +13,23 @@ function mantle(root, bone) {
   }
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
   const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide }));
+  mesh.material.onBeforeCompile = (shader) => {
+    shader.fragmentShader =
+      'varying vec2 cloth;\n' +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
+    #include <color_fragment>
+    float grain=fract(758.2*sin(dot(floor(cloth*412.),vec2(34.15,78.66))));
+    float fringe=.035*sin(cloth.x*86.)+.053*sin(cloth.x*126.)+.015*grain;
+    if(cloth.y<.071+fringe||min(cloth.x,1.-cloth.x)<.009*grain)discard;
+    diffuseColor.rgb*=(.6+.5*grain)*mix(vec3(.33,.25,.27),vec3(.9,.65,.5),smoothstep(.0,.6,cloth.y));
+    `,
+      );
+    shader.vertexShader =
+      'varying vec2 cloth;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ncloth=uv;');
+  };
   mesh.frustumCulled = false;
   root.add(mesh);
   const a = new T.Vector3(),
@@ -33,15 +50,15 @@ function mantle(root, bone) {
       for (let col = 0; col <= 18; col++) {
         const u = col / 9 - 1;
         p.lerpVectors(a, b, 0.5 + u * (0.49 + 0.34 * t));
-        const trail = 0.32 + 0.25 * t + 0.4 * rush * t * t;
+        const trail = 0.415 + 0.24 * t + 0.4 * rush * t * t;
         p.x += dz * trail + 0.09 * u * t;
         p.z -= dx * trail;
         // Only constrain the skirt. The top must follow the rotating
         // shoulder line, including on the forward lean of a low hit.
-        const edge = 0.175 * u * t + 0.043 * Math.sin(10 * u + 2 * t);
-        const skirt = hips.z - 0.175 - 0.325 * t * t - 0.05 * t - 0.2 * rush * t - sway + edge;
+        const edge = 0.15 * u * t + 0.065 * Math.sin(12 * u + 2 * t);
+        const skirt = hips.z - 0.205 - 0.325 * t * t - 0.05 * t - 0.2 * rush * t - sway + edge;
         p.z = T.MathUtils.lerp(p.z, skirt, T.MathUtils.smoothstep(t, 0, 0.49));
-        p.y += 0.044 - 1.16 * t + Math.pow(t, 6) * (0.044 * Math.cos(17 * col) + 0.2 * u * u + 0.18 * rush);
+        p.y += 0.044 - 1.16 * t + Math.pow(t, 6) * (0.114 * Math.cos(17 * col) + 0.2 * u * u + 0.18 * rush);
         p.y = Math.max(0.026, p.y * (1 - fall) + 0.03 * fall);
         pos.setXYZ(row * 19 + col, p.x, p.y, p.z);
       }
@@ -93,11 +110,13 @@ export function fighter(model, clips, enemy, spec) {
     action.weight = 0;
     actions.set(clip.name, action);
   }
+  let length = 0;
   let style = '',
     travel;
   const socket = new T.Group();
   function dress(set, prop) {
     style = set.style;
+    length = set.length || 0;
     travel = set.travel ?? spec.travel ?? 0.53;
     for (const node of model.children) if (node.isSkinnedMesh) node.visible = set.parts.includes(node.name);
     if (cape) cape.mesh.visible = !!set.mantle;
@@ -157,7 +176,7 @@ export function fighter(model, clips, enemy, spec) {
     mixer.update(0);
     model.rotation.y = arena ? sign * (enemy ? 1.26 : 1.32) : 0.245;
     model.rotation.y -= sign * (0.7 * fall + (outcome && !fallen ? 0.48 * mix : 0));
-    model.position.x = arena ? sign * (-0.79 + rush * travel) : 0;
+    model.position.x = arena ? sign * (-0.91 + rush * (travel + 0.24)) : 0;
     model.position.z = arena ? -0.13 * rush : 0;
     shadow.position.set(model.position.x + sign * (0.21 * fall + 0.13 * rush), 0.003, 0);
     shadow.scale.set(1.16 + 0.2 * fall, 0.74 + 0.24 * fall, 0.8);
@@ -166,6 +185,17 @@ export function fighter(model, clips, enemy, spec) {
   return {
     root,
     pose,
+    edge(out) {
+      if (!length) return false;
+      socket.localToWorld(out.set(0, length, 0));
+      return true;
+    },
+    inspect(yaw) {
+      model.rotation.y = yaw;
+    },
+    focus(name) {
+      return bone(name).getWorldPosition(new T.Vector3());
+    },
     dress,
     release() {
       shadow.material.map.dispose();

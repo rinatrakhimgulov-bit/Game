@@ -20,7 +20,7 @@ for (const [sex, spec] of Object.entries(config.heroes)) {
     assert.equal(new Set(set.parts).size, set.parts.length, set.key);
     assert.equal(set.parts.includes('Hands'), !equipment.hands);
     assert.equal(set.parts.includes('Boots'), !equipment.feet);
-    assert.equal(!!set.mantle, !!slots.armor[equipment.armor || 'default'].mantle);
+    assert.equal(!!set.mantle, !!slots.backpack[equipment.backpack || 'default'].mantle);
     assert.equal(!!set.prop, !!equipment.weapon);
     assert(!set.packs.has(undefined));
     total++;

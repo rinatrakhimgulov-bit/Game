@@ -9,7 +9,7 @@ toigo_basic_tucked_t-shirt.jpg shirt 512
 toigo_fisherman_sweater.jpg knit 512
 ponytail01.webp pony 512
 cortu_short_messy_hair.webp crop 512
-beard_short.webp beard 512
+short04.webp undercut 512
 eyebrow004.webp brows 256
 eyelashes01.webp lashes 256
 culturalibre_skull_helmet.jpg skull 1024

@@ -1,3 +1,5 @@
+import catalog from '../assets/catalog.json' with { type: 'json' };
+import { impact } from './impact.js';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { library, wardrobe, opponent } from './content.js';
@@ -15,14 +17,15 @@ const hosts = {
   battle: document.querySelector('#arena'),
 };
 
-async function prepare() {
+async function prepare(getRequest = () => current, onMount = display, onFail = fail) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   const canvas = renderer.domElement;
   canvas.className = 'astra-model';
   canvas.setAttribute('role', 'img');
-  canvas.addEventListener('webglcontextlost', fail);
+  canvas.addEventListener('webglcontextlost', onFail);
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera();
+  const strike = impact(scene);
   const room = new RoomEnvironment();
   const pmrem = new T.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(room, 0.05, 0.1, 50, { size: 64 }).texture;
@@ -33,7 +36,7 @@ async function prepare() {
   let hero, enemy;
   async function mount(request) {
     const [main, rival] = await Promise.all([load(request.set), request.foe && load(request.foe)]);
-    if (request !== current) return;
+    if (request !== getRequest()) return;
     hero?.root.removeFromParent();
     enemy?.root.removeFromParent();
     hero = main();
@@ -41,19 +44,23 @@ async function prepare() {
     enemy = rival?.();
     if (enemy) scene.add(enemy.root);
     request.ready = true;
-    display();
+    key.color.set(request.location?.key ?? '#ffe2cc');
+    rim.color.set(request.location?.rim ?? '#91ceff');
+    onMount(request, canvas);
   }
   scene.add(new T.HemisphereLight(0xd8efff, 0x897468, 1.16));
   function light(color, power, x, y, z) {
     const lamp = new T.DirectionalLight(color, power);
     lamp.position.set(x, y, z);
     scene.add(lamp);
+    return lamp;
   }
-  light(0xffddb5, 2.02, -3, 5, 3);
+  const key = light(0xffddb5, 1.86, -3, 5, 3);
   light(0xffb35f, 3.8, -2, 3, -4);
-  light(0x91ceff, 2.3, 4, 2, -3);
+  const rim = light(0x91ceff, 2.8, 4, 2, -3);
   function paint(now, event, t = 0, c = 0.5, outcome = null) {
-    const { host, view } = current;
+    const request = getRequest();
+    const { host, view, inspection } = request;
     const w = host.clientWidth,
       h = host.clientHeight;
     if (!w || !h || document.hidden) return;
@@ -65,8 +72,22 @@ async function prepare() {
       hub = view === 'hub',
       close = view === 'profile' && host.dataset.camera === 'portrait';
     const aspect = w / h;
-    const span = arena ? Math.max(2.85, 3.42 / aspect) : hub ? 2.12 : close ? 1.28 : 2.24;
-    const origin = arena ? span * (aspect > 1 ? 0.79 : 0.69) : hub ? 1.97 : close ? 1.91 : 2.04;
+    const span = inspection
+      ? Math.max(inspection.span, inspection.width / aspect)
+      : arena
+        ? Math.max(2.72, 3.55 / aspect)
+        : hub
+          ? 2.12
+          : close
+            ? 1.28
+            : 2.24;
+    const origin = arena
+      ? span * (aspect > 1 ? 0.82 : (request.location?.floor ?? 0.69))
+      : hub
+        ? 1.97
+        : close
+          ? 1.91
+          : 2.04;
     const cx = hub ? -0.28 : 0;
     // R12 places labels at y=112 and sparks near y=194, with the ground
     // at 294 in its SVG. Align these layers to the orthographic camera.
@@ -98,6 +119,18 @@ async function prepare() {
     hero.pose(clock, arena, event, t, c, outcome);
 
     if (arena) enemy.pose(clock, true, event, t, c, outcome);
+    if (inspection) {
+      hero.inspect(inspection.yaw);
+      const point = inspection.bone ? hero.focus(inspection.bone) : new T.Vector3(0, 0.94, 0);
+      camera.position.set(point.x, point.y + 0.7, 8);
+      camera.lookAt(point);
+      camera.left = -span * aspect * 0.5;
+      camera.right = -camera.left;
+      camera.top = span * 0.5;
+      camera.bottom = -camera.top;
+      camera.updateProjectionMatrix();
+    }
+    strike(hero, arena ? event : null, t, c, reduced.matches);
     renderer.render(scene, camera);
   }
   return { canvas, mount, paint };
@@ -153,9 +186,9 @@ function present(view, look, foe, zone, legacy) {
   const rival = view === 'battle' ? opponent(foe) : null;
   const eligible = set && !failed && (view !== 'battle' || rival);
   const host = eligible && hosts[view];
-  const background =
-    zone === 'clinic' ? 'assets/environment/clinic.webp' : 'assets/environment/street.webp';
-  const request = (current = { host, view, set, legacy, background, foe: rival });
+  const location = catalog.arenas[zone] || catalog.arenas.street;
+  const background = location.map;
+  const request = (current = { host, view, set, legacy, background, location, foe: rival });
   legacy(view === 'profile' && (!host || !stage));
   if (!host) return;
   pending ??= prepare().then((result) => (stage = result));
@@ -181,3 +214,4 @@ function battle(now, playing, outcome, timing, progress) {
   }
 }
 window.Astra = { present, battle };
+if (document.body.dataset.lab) window.Astra.lab = { prepare, catalog, wardrobe, opponent };

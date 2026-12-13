@@ -253,16 +253,16 @@ def mutation(f):
     j = f.body.j
     p = Parts(f)
     for s, side in [(1, "l"), (-1, "r")]:
-        for i in range(7):
+        for i in range(5):
             a = j["upperarm_" + side] + [-s * 0.026, -0.036 * i, -0.041]
             angle = 1.1 - 0.27 * i
             d = (
                 np.array([s * (0.52 + i * 0.06), np.sin(angle), -1])
-                * (0.26 - 0.02 * i)
+                * (0.178 - 0.021 * i)
                 * (0.72 if s == 1 else 1)
             )
             # Curved osteophytes with asymmetric growth.
-            r = 0.083 - 0.006 * i
+            r = 0.057 - 0.006 * i
             phase = np.arange(9) * np.pi * 2 / 9
             axis = normalize(np.cross(d, [1, 0, 0]))
             other = normalize(np.cross(d, axis))
@@ -292,7 +292,7 @@ def mutation(f):
     p.finish("Growths", "chitin", metal=0.23, rough=0.38)
     for s in (-1, 1):
         p.band(
-            j["eye_l" if s > 0 else "eye_r"] + [0, 0, 0.045],
+            j["eye_l" if s > 0 else "eye_r"] + [0, 0, 0.017],
             [0.031, 0.007, 0.023],
             "ff9821",
             "head",
@@ -327,6 +327,16 @@ def prop(name, pulse):
             (0.443, 0.001, 0.019),
         ]
     )
+    if name == "salvage":
+        sections = [
+            (0.097, 0.024, 0),
+            (0.125, 0.029, 0.005),
+            (0.30, 0.037, 0.014),
+            (0.424, 0.048, 0.026),
+            (0.45, 0.046, 0.021),
+            (0.485, 0.021, 0.005),
+            (0.495, 0.001, -0.012),
+        ]
     outline = np.array(
         [[0, 1], [0.81, 0.67], [1, 0], [0.66, -0.8], [0, -1], [-0.66, -0.8], [-1, 0], [-0.81, 0.67]]
     )
@@ -342,7 +352,7 @@ def prop(name, pulse):
         linear(x)
         for x in ["fcf7db", "97a2a3", "353e45", "6b7273", "ccd1ca", "6b7273", "353e45", "97a2a3"]
     ] * len(sections)
-    p.finish("Edge", "steel", metal=0.68, rough=0.26)
+    p.finish("Edge", "patina" if name == "salvage" else "steel", metal=0.55, rough=0.36)
     if pulse:
         p.band([0, 0.257, 0.01], [0.013, 0.126, 0.005], glass, None, (4, 0, 0), n=8)
         p.finish("Flux", "lights", emissive=[0.01, 0.88, 1])

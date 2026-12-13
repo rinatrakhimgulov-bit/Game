@@ -75,7 +75,9 @@ def test(browser, url, heavy):
         click("label:has(input[value=female])")
     click("#create-confirm")
     assert loadout("hub").startswith("male " if heavy else "female ")
-    assert not any("/enemies/" in path or "/equipment/" in path or "/weapons/" in path for path in requests)
+    assert not any(
+        "/enemies/" in path or "/equipment/" in path or "/weapons/" in path for path in requests
+    )
     click("#hud-settings")
     click("#dev-gear")
     click("[data-nav=hub]")
@@ -96,7 +98,7 @@ def test(browser, url, heavy):
             "survivor_hands",
         )
     fitted = loadout("profile")
-    assert ("pulseBlade cape" in fitted and "Gloves" in fitted) == heavy
+    assert ("pulseBlade" in fitted and "Gloves" in fitted) == heavy
     capture("profile")
     click("#portrait-view")
     click(".ge-motion")

@@ -73,12 +73,6 @@
     "items/eyelashes01.bin.gz": {
       "sha256": "2d047195c526548b544cc0424e3a678cf402d7cc4f80e274fedc7f2c81630274"
     },
-    "items/beard_short.json": {
-      "sha256": "02e684012f3b952e29e3d1c507569c2b242f7fbc4bd2645c96d84c6fb6eae791"
-    },
-    "items/beard_short.bin.gz": {
-      "sha256": "8884fa962a050c2001d25aad6364f4cc856cbc15f6eaee1afad4588959528390"
-    },
     "items/cortu_short_messy_hair.json": {
       "sha256": "3a579b198e1d7c2944ceac126505f763455a656ce38b54798eb41b353762c28b"
     },
@@ -133,9 +127,6 @@
     "textures/cortu_short_messy_hair.webp": {
       "sha256": "1b90b432f499b6ad3a0f39e7d3176265d2851bd0c5cba9de2217b2cd90610ab0"
     },
-    "textures/beard_short.webp": {
-      "sha256": "d74bcf021ec31af49fdf0d418a75de1c849b5fd29e734810a8f870dae099702f"
-    },
     "textures/eyebrow004.webp": {
       "sha256": "48fcb84b9ca8c3bff10a6b477b07028fee9d4072ce1856f7b44afa91c4df17a9"
     },
@@ -162,6 +153,15 @@
     "metal_plate_02-nor_gl.jpg": {
       "sha256": "58736fbb8aa4fc6690cf8152b174db65caf22a766375b625fb0087e1bc955bc7",
       "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_nor_gl_1k.jpg"
+    },
+    "items/short04.json": {
+      "sha256": "aa34195f4fc7ed10b4681bff5b07a4a25fd1cf3c9ab4e9f3fec870ab7b4801f4"
+    },
+    "items/short04.bin.gz": {
+      "sha256": "48782f00d3d5b301e7f7ed095a2288c31d8fb6682d12694819b9aa8eb7291781"
+    },
+    "textures/short04.webp": {
+      "sha256": "c650168006ff88b179f16a8da2925a7774134f3d53df829a3baaef310d243b1c"
     }
   }
 }
