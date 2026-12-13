@@ -117,6 +117,49 @@ export function fighter(model, clips, enemy, spec) {
   const body = model.getObjectByName('Body');
   const coverage = body?.userData.regions;
   const complete = coverage && body.geometry.index.array.slice();
+  // Lab-only overlay uses the same buffer attributes and bones as the full body.
+  let overlay,
+    selection = '';
+  function highlight(regions) {
+    if (!coverage || selection === regions) return;
+    selection = regions;
+    if (!regions) {
+      if (overlay) overlay.visible = false;
+      return;
+    }
+    if (!overlay) {
+      const g = new T.BufferGeometry();
+      for (const name of ['position', 'skinIndex', 'skinWeight'])
+        g.setAttribute(name, body.geometry.getAttribute(name));
+      g.setIndex(new T.BufferAttribute(complete.slice(), 1));
+      overlay = new T.SkinnedMesh(
+        g,
+        new T.MeshBasicMaterial({
+          color: 0x71edeb,
+          transparent: true,
+          opacity: 0.46,
+          wireframe: true,
+          depthTest: false,
+          depthWrite: false,
+        }),
+      );
+      overlay.bind(body.skeleton, body.bindMatrix);
+      overlay.frustumCulled = false;
+      overlay.renderOrder = 20;
+      body.add(overlay);
+    }
+    let used = 0;
+    const spans = regions.runs
+      ? regions.runs.split(',').map(pair => pair.split(':').map(n => 3 * Number(n)))
+      : coverage.filter(([name]) => regions.includes(name)).map(([, , offset, count]) => [offset,count]);
+    for (const [offset, count] of spans) {
+      overlay.geometry.index.array.set(complete.subarray(offset, offset + count), used);
+      used += count;
+    }
+    overlay.geometry.index.needsUpdate = true;
+    overlay.geometry.setDrawRange(0, used);
+    overlay.visible = true;
+  }
   function dress(set, prop) {
     if (coverage) {
       // Only compact the live index buffer. Keep shared vertices, UV seams,
@@ -124,14 +167,15 @@ export function fighter(model, clips, enemy, spec) {
       const { index } = body.geometry;
       let used = 0;
       for (const [, covers, start, count] of coverage) {
-        if (covers.some(name => set.parts.includes(name))) continue;
+        if (covers.some((name) => set.parts.includes(name))) continue;
         index.array.set(complete.subarray(start, start + count), used);
         used += count;
       }
       index.needsUpdate = true;
       body.geometry.setDrawRange(0, used);
-      model.position.y = set.parts.some(p => p === 'Treads' || p === 'Boots')
-        ? 0 : -body.userData.soleOffset;
+      model.position.y = set.parts.some((p) => p === 'Treads' || p === 'Boots')
+        ? 0
+        : -body.userData.soleOffset;
     }
     style = set.style;
     length = set.length || 0;
@@ -194,7 +238,11 @@ export function fighter(model, clips, enemy, spec) {
     mixer.update(0);
     model.rotation.y = arena ? sign * (enemy ? 1.26 : 1.32) : 0.245;
     model.rotation.y -= sign * (0.7 * fall + (outcome && !fallen ? 0.48 * mix : 0));
-    model.position.x = arena ? (Number.isFinite(hybridX) ? hybridX : sign * (-0.91 + rush * (travel + 0.24))) : 0;
+    model.position.x = arena
+      ? Number.isFinite(hybridX)
+        ? hybridX
+        : sign * (-0.91 + rush * (travel + 0.24))
+      : 0;
     model.position.z = arena ? -0.13 * rush : 0;
     shadow.position.set(model.position.x + sign * (0.21 * fall + 0.13 * rush), 0.003, 0);
     shadow.scale.set(1.16 + 0.2 * fall, 0.74 + 0.24 * fall, 0.8);
@@ -208,8 +256,9 @@ export function fighter(model, clips, enemy, spec) {
       socket.localToWorld(out.set(0, length, 0));
       return true;
     },
-    inspect(yaw) {
+    inspect(yaw, regions = '') {
       model.rotation.y = yaw;
+      highlight(regions);
     },
     focus(name) {
       return bone(name).getWorldPosition(new T.Vector3());

@@ -493,3 +493,22 @@ select {
     padding: 2px 3px;
   }
 }
+
+#workbench {
+  color: var(--muted);
+  border-block: 1px solid #9a8b7529;
+  margin-top: 12px;
+  font-size: 14px;
+}
+#workbench summary {
+  padding: 12px 0;
+  color: var(--gold);
+  cursor: pointer;
+}
+.tools { display: grid; gap: 8px; padding-bottom: 12px; }
+.tools label { display:grid; grid-template-columns: 31% minmax(0, 1fr); align-items:center; }
+.tools select { background-color: #202324; color: var(--ink); width:100%; min-width:0; }
+.tools output { font: 13px/1.5 system-ui; overflow-wrap: anywhere; }
+@media (min-width:781px) {
+  .viewport { position:sticky; top:0; height:calc(100dvh - 65px); min-height:540px; }
+}

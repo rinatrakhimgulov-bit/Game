@@ -67,7 +67,93 @@ function update() {
   stage.mount(request).catch(fail);
 }
 
+function download(name, data) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
 function dressing() {
+  const regions = {
+    head: ['Голова', 'head', 0.69],
+    neck: ['Шея', 'neck_01', 0.58],
+    torso: ['Торс', 'spine_03', 1.14],
+    shoulders: ['Плечи', 'upperarm_r', 0.86],
+    forearms: ['Предплечья', 'lowerarm_r', 0.83],
+    hands: ['Кисти и пальцы', 'hand_r', 0.74],
+    pelvis: ['Таз', 'pelvis', 0.85],
+    thighs: ['Бёдра', 'thigh_l', 1.34],
+    shins: ['Голени', 'calf_l', 1.22],
+    feet: ['Стопы', 'foot_l', 0.74],
+  };
+  const region = $('#region'),
+    pattern = $('#pattern'),
+    output = $('#measurements');
+  let patterns;
+  function showGuide() {
+    const guide = patterns?.[pattern.value];
+    const part = regions[region.value];
+    inspection.regions = guide?.profiles[look.sex] || (part ? [region.value] : '');
+    if (part) Object.assign(inspection, { bone: part[1], span: part[2], width: part[2] * 0.74 });
+    else Object.assign(inspection, { bone: null, ...views.full });
+    $('#export-pattern').hidden = !guide;
+    if (!guide) {
+      output.textContent = part
+        ? 'Сетка области · ' + part[1]
+        : 'Аквамарином выделена поверхность тела под выбранной деталью.';
+      return;
+    }
+    const fit = guide.profiles[look.sex];
+    const dims = fit.bounds
+      ? fit.bounds[1].map((v, i) => Math.round((v - fit.bounds[0][i]) * 1000)).join(' × ') + ' мм'
+      : 'радиус до ' + Math.round(fit.gripRadius * 1000) + ' мм';
+    output.textContent = [
+      look.sex === 'male' ? 'Муж.' : 'Жен.',
+      guide.bones.join(', '),
+      dims,
+      'зазор ' + Math.round(guide.minGap * 1000) + '–' + Math.round(guide.maxGap * 1000) + ' мм',
+    ].join(' · ');
+    $('#export-pattern').onclick = () =>
+      download(pattern.value + '_' + look.sex, {
+        rig: 'mpfb55',
+        units: 'm',
+        kind: pattern.value,
+        sex: look.sex,
+        ...guide,
+        profiles: { [look.sex]: fit },
+      });
+  }
+  for (const [id, [label]] of Object.entries(regions)) region.add(new Option(label, id));
+  region.onchange = () => {
+    pattern.value = '';
+    showGuide();
+  };
+  pattern.onchange = () => {
+    region.value = '';
+    showGuide();
+  };
+  $('#workbench').ontoggle = async (e) => {
+    if (!e.target.open) {
+      region.value = pattern.value = '';
+      showGuide();
+      return;
+    }
+    if (!patterns) {
+      try {
+        const data = await fetch('assets/equipment/patterns.json').then((r) => r.json());
+        patterns = data.patterns;
+        for (const [id, guide] of Object.entries(patterns)) pattern.add(new Option(guide.label, id));
+      } catch {
+        output.textContent = 'Не удалось загрузить лекала.';
+        return;
+      }
+    }
+    showGuide();
+  };
+
   const names = {
     head: 'Голова',
     armor: 'Торс',
@@ -87,6 +173,7 @@ function dressing() {
     lightArmor: 'Кожаная портупея',
   };
   function sync() {
+    if (pattern.value) showGuide();
     document
       .querySelectorAll('[data-sex]')
       .forEach((n) => n.setAttribute('aria-pressed', look.sex === n.dataset.sex));
@@ -159,6 +246,8 @@ function dressing() {
     btn.onclick = () => {
       for (const el of document.querySelectorAll('[data-view]'))
         el.setAttribute('aria-pressed', btn === el);
+      region.value = pattern.value = '';
+      if ($('#workbench').open) showGuide();
       const k = btn.dataset.view;
       Object.assign(inspection, { bone: null }, views[k]);
       rotate(k === 'back' ? 180 : k === 'hand' ? -44 : 15);

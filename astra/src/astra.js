@@ -136,7 +136,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
 
     if (arena && enemy) enemy.pose(clock, true, event, t, c, outcome);
     if (inspection) {
-      hero.inspect(inspection.yaw);
+      hero.inspect(inspection.yaw, inspection.regions);
       const point = inspection.bone ? hero.focus(inspection.bone) : new T.Vector3(0, 0.94, 0);
       camera.position.set(point.x, point.y + 0.7, 8);
       camera.lookAt(point);

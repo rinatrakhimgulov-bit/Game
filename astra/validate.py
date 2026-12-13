@@ -1,5 +1,6 @@
 """Static catalog, skin, socket and animation checks. No optional DCC dependencies."""
 
+import hashlib
 import json
 import math
 import re
@@ -232,7 +233,36 @@ def validate_actor(actor, spec):
     )
 
 
+def check_patterns():
+    table = json.loads((assets / "equipment/patterns.json").read_text())
+    require(
+        table["version"] == 1 and table["rig"] == "mpfb55" and table["units"] == "m", "pattern format"
+    )
+    require(len(table["patterns"]) >= 15, "missing fit patterns")
+    for hero in ("male", "female"):
+        spec = catalog["heroes"][hero]
+        rig, _ = model(spec["model"])
+        require(
+            hashlib.sha256(file(spec["model"]).read_bytes()).hexdigest() == table["sources"][hero],
+            "refresh patterns after editing reference " + hero,
+        )
+        for key, recipe in table["patterns"].items():
+            f = recipe["profiles"][hero]
+            require(set(recipe["bones"]) <= set(rig[0]), key + " anchors")
+            require(recipe["slot"] in catalog["wardrobes"][spec["wardrobe"]], key + " slot")
+            require(0 <= recipe["minGap"] < recipe["maxGap"], key + " limits")
+            if recipe["binding"] == "socket":
+                require(f["socket"] == sockets[spec["socket"]], key + " socket")
+            else:
+                lo, hi = f["bounds"]
+                require(len(lo) == len(hi) == 3 and all(a < b for a, b in zip(lo, hi)), key + " bounds")
+                require(
+                    set(f["anchors"]) == set(recipe["bones"]) and f["triangles"] > 0, key + " profile"
+                )
+
+
 def validate():
+    check_patterns()
     require(catalog["version"] == 2, "catalog version")
     for key, arena in catalog["arenas"].items():
         require(file(arena["map"]).suffix in {".jpg", ".webp", ".jpeg", ".png"}, key + " arena")

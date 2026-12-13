@@ -44,6 +44,15 @@
           <button data-layer="pants">Брюки</button>
           <button data-layer="shoes">Ботинки</button>
         </div>
+        <details id="workbench">
+          <summary>Анатомия и лекала</summary>
+          <div class="tools">
+            <label>Область <select id="region"><option value="">Всё тело</option></select></label>
+            <label>Лекало <select id="pattern"><option value="">Выберите тип</option></select></label>
+            <output id="measurements" aria-live="polite"></output>
+            <button type="button" id="export-pattern" hidden>Скачать профиль лекала</button>
+          </div>
+        </details>
         <div id="slots"></div>
         <div class="row">
           <button id="reset">Полевой комплект</button><button id="clear">Снять всё</button
