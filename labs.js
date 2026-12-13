@@ -1,0 +1,331 @@
+const { prepare, catalog, wardrobe, opponent } = window.Astra.lab;
+const { combat: C, economy: E, enemyai: AI, art } = window.LabR12;
+const $ = (q) => document.querySelector(q);
+const host = $('#stage');
+const battle = document.body.dataset.lab === 'battle';
+const key = 'iskazhenie.astra.wardrobe.v2';
+const initial = {
+  armor: 'tacticalArmor',
+  weapon: 'arcBlade',
+  legs: 'survivor_legs',
+  hands: 'survivor_hands',
+  feet: 'survivor_feet',
+  backpack: 'p01_cape',
+};
+const views = {
+  full: { span: 2.41, width: 1.55 },
+  face: { span: 0.72, width: 0.49, bone: 'head' },
+  hand: { span: 0.91, width: 0.77, bone: 'hand_r' },
+  back: { span: 2.39, width: 1.55 },
+};
+const inspection = { yaw: 0.25, ...views.full };
+function read(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
+}
+const saved = read(key);
+const look = saved?.equipment && wardrobe(saved) ? saved : { sex: 'male', equipment: { ...initial } };
+let request,
+  stage,
+  paused = false,
+  clock = 0,
+  previous = 0,
+  locationId = 'clinic';
+function fail(e) {
+  console.error(e);
+  $('.loader').hidden = false;
+  $('.loader').textContent =
+    'Не удалось открыть 3D. Проверьте WebGL 2 и подключение, затем обновите страницу.';
+}
+function mount(req, canvas) {
+  $('.loader').hidden = true;
+  canvas.dataset.loadout = req.set.key;
+  host.dataset.astra = req.view;
+  host.style.setProperty('--location', 'url(' + req.location.map + ')');
+  canvas.setAttribute('aria-label', battle ? 'Боевая сцена' : 'Выживший');
+  host.prepend(canvas);
+  if (battle) start();
+}
+function update() {
+  const set = wardrobe(look);
+  if (!set) return;
+  try {
+    localStorage.setItem(key, JSON.stringify(look));
+  } catch {}
+  request = {
+    set,
+    host,
+    view: battle ? 'battle' : 'profile',
+    inspection: battle ? null : inspection,
+    foe: battle ? opponent('sentinel') : null,
+    location: catalog.arenas[locationId],
+  };
+  stage.mount(request).catch(fail);
+}
+
+function dressing() {
+  const names = {
+    head: 'Голова',
+    armor: 'Торс',
+    legs: 'Ноги',
+    hands: 'Кисти',
+    feet: 'Обувь',
+    backpack: 'Спина',
+    accessory: 'Аксессуар',
+    weapon: 'Оружие',
+  };
+  const labels = {
+    tacticalArmor: 'Полевой бронежилет',
+    arcBlade: 'Походный тесак',
+    p01_cape: 'Рваный плащ',
+    b214_optic: 'Оптика',
+    lightArmor: 'Кожаная портупея',
+  };
+  function sync() {
+    document
+      .querySelectorAll('[data-sex]')
+      .forEach((n) => n.setAttribute('aria-pressed', look.sex === n.dataset.sex));
+    $('#slots').replaceChildren();
+    const slots = catalog.wardrobes[catalog.heroes[look.sex].wardrobe];
+    for (const [slot, name] of Object.entries(names)) {
+      const row = document.createElement('label');
+      row.textContent = name;
+      const select = document.createElement('select');
+      select.name = slot;
+      for (const id of Object.keys(slots[slot])) {
+        select.add(
+          new Option(
+            id === 'default' ? 'Снято' : labels[id] || E.GEAR[id]?.name || id,
+            id === 'default' ? '' : id,
+          ),
+        );
+      }
+      select.value = look.equipment[slot] || '';
+      select.onchange = () => {
+        look.equipment[slot] = select.value || null;
+        update();
+      };
+      row.append(select);
+      $('#slots').append(row);
+    }
+    update();
+  }
+  for (const button of document.querySelectorAll('[data-sex]'))
+    button.onclick = () => {
+      look.sex = button.dataset.sex;
+      sync();
+    };
+  $('#clear').onclick = () => {
+    look.equipment = {};
+    sync();
+  };
+  $('#reset').onclick = () => {
+    look.equipment = { ...initial };
+    sync();
+  };
+  $('#copy').onclick = () => {
+    const profile = read('distortion.mvp.profile.v1.b11dev');
+    if (!profile?.equipment || !wardrobe(profile)) {
+      $('#notice').textContent = 'Нужен игровой профиль с поддерживаемыми вещами.';
+      return;
+    }
+    Object.assign(look, { sex: profile.sex, equipment: { ...profile.equipment } });
+    sync();
+    $('#notice').textContent = 'Скопировано из игры. Игровое сохранение не изменено.';
+  };
+  function rotate(v) {
+    v = ((v + 540) % 360) - 180;
+    inspection.yaw = (v * Math.PI) / 180;
+    $('#yaw').value = v;
+  }
+  for (const btn of document.querySelectorAll('[data-view]'))
+    btn.onclick = () => {
+      for (const el of document.querySelectorAll('[data-view]'))
+        el.setAttribute('aria-pressed', btn === el);
+      const k = btn.dataset.view;
+      Object.assign(inspection, { bone: null }, views[k]);
+      rotate(k === 'back' ? 180 : k === 'hand' ? -44 : 15);
+    };
+  $('#yaw').oninput = (e) => rotate(+e.target.value);
+  $('#front').onclick = () => $('[data-view=full]').click();
+  $('#pause').onclick = (e) => {
+    paused = !paused;
+    e.target.textContent = paused ? '▶' : '❚❚';
+    e.target.setAttribute('aria-pressed', paused);
+    e.target.setAttribute('aria-label', paused ? 'Продолжить движение' : 'Приостановить движение');
+  };
+  let drag;
+  host.onpointerdown = (e) => {
+    drag = { x: e.clientX, angle: +$('#yaw').value };
+    host.setPointerCapture(e.pointerId);
+  };
+  host.onpointermove = (e) => {
+    if (drag) rotate(drag.angle + (e.clientX - drag.x) * 0.64);
+  };
+  host.onlostpointercapture = () => (drag = null);
+  sync();
+}
+
+let state,
+  playing,
+  last,
+  outcome,
+  enemyAt,
+  canPlay = false;
+const now = () => Math.round(performance.now());
+function start() {
+  const foe = C.enemyById('sentinel');
+  const equipment = Object.fromEntries(
+    Object.entries(look.equipment).filter(
+      ([slot, id]) => E.ACTIVE_GEAR.includes(id) && E.GEAR[id]?.slot === slot,
+    ),
+  );
+  state = C.startBattle({
+    id: 'lab',
+    hero: { id: 'outlaw', ...E.equippedStats({ level: 1, equipment }) },
+    enemy: foe.stats,
+    now: now(),
+    turnMs: 12000,
+    patterns: C.patternsForEnemy(foe.id),
+    enemyPolicy: foe.policy,
+    rules: C.labRules,
+  });
+  last = playing = outcome = null;
+  enemyAt = 0;
+  $('#damage').textContent = $('#log').textContent = '';
+  health();
+  controls();
+}
+function health() {
+  for (const side of ['hero', 'enemy']) {
+    const f = state.fighters[side];
+    $('#' + side + ' strong').textContent = f.hp + ' / ' + f.maxHp;
+    $('#' + side + ' i').style.transform = 'scaleX(' + f.hp / f.maxHp + ')';
+  }
+}
+function controls() {
+  canPlay = !!state && !state.winner && !playing && state.actor === 'hero' && request.ready;
+  host.dataset.ready = String(canPlay);
+  $('#turn').textContent = 'Ход ' + state.turn;
+  $('#state').textContent = playing?.replay
+    ? 'Повтор удара'
+    : playing
+      ? 'Удар'
+      : state.winner
+        ? state.winner === 'hero'
+          ? 'Победа'
+          : 'Поражение'
+        : canPlay
+          ? 'Твой ход'
+          : 'Ход противника';
+  $('#replay').disabled = !last || !!playing || (!state.winner && !canPlay);
+  document.querySelectorAll('[data-hit]').forEach((btn) => (btn.disabled = !canPlay));
+}
+function command(action) {
+  if (playing || state.winner) return;
+  const time = now();
+  const result = C.applyAction(state, action, time);
+  if (!result.ok) return;
+  state = result.state;
+  const event = result.events[0];
+  if (event.kind !== 'timeout') {
+    const visual = { ...event, enemyId: 'sentinel' };
+    if (event.actor === 'hero') last = visual;
+    playing = { event: visual, start: time, m: art.motionTiming(visual) };
+  } else $('#log').textContent = 'Ход пропущен';
+  enemyAt = time + (playing?.m.total || 0) + (state.actor === 'enemy' ? AI.delay(state) : 0);
+  controls();
+}
+function fight() {
+  for (const [id, arena] of Object.entries(catalog.arenas)) $('#location').add(new Option(arena.label, id));
+  $('#location').onchange = (e) => {
+    locationId = e.target.value;
+    canPlay = false;
+    update();
+  };
+  $('#new').onclick = () => {
+    if (request.ready) start();
+  };
+  $('#replay').onclick = () => {
+    if (!last || playing) return;
+    playing = { event: last, start: now(), m: art.motionTiming(last), replay: true };
+    controls();
+  };
+  function swipe(direction) {
+    if (direction && canPlay) command(C.command(state.id, state.turn, 'hero', 'attack', direction));
+  }
+  document.querySelectorAll('[data-hit]').forEach((b) => (b.onclick = () => swipe(b.dataset.hit)));
+  let finger;
+  host.onpointerdown = (e) => {
+    if (!e.isPrimary || !canPlay) return;
+    finger = { x: e.clientX, y: e.clientY, turn: state.turn };
+    host.setPointerCapture(e.pointerId);
+  };
+  host.onpointercancel = () => (finger = null);
+  host.onpointerup = (e) => {
+    if (state && finger?.turn === state.turn)
+      swipe(C.swipeDirection(e.clientX - finger.x, e.clientY - finger.y));
+    finger = null;
+  };
+  update();
+}
+function step(time) {
+  if (!state) return;
+  if (playing) {
+    const { event, m, start, replay } = playing;
+    const elapsed = Math.max(0, time - start) * (replay ? 0.3 : 1);
+    const t = art.motionProgress(elapsed, m);
+    stage.paint(time, event, t, m.contact);
+    if (!playing.sent && t >= m.contact) {
+      playing.sent = true;
+      health();
+      const n = $('#damage');
+      n.style.left = event.actor === 'hero' ? '74%' : '26%';
+      n.style.top = host.clientWidth > host.clientHeight ? '16%' : '33%';
+      n.textContent = event.hit ? '−' + event.damage : 'Промах';
+      n.classList.remove('pop');
+      void n.offsetWidth;
+      n.classList.add('pop');
+      $('#log').textContent =
+        (event.actor === 'hero' ? 'Герой' : 'Искажённый') +
+        ' · ' +
+        n.textContent +
+        (event.combo ? ' · комбо' : '');
+    }
+    if (elapsed >= m.total) {
+      if (replay) state.deadline += Math.max(0, now() - start);
+      if (state.winner) outcome = { winner: state.winner, start: time };
+      playing = null;
+      controls();
+    }
+  } else {
+    stage.paint(time, null, 0, 0.5, outcome && { winner: outcome.winner, elapsed: time - outcome.start });
+    if (state.winner) return;
+    if (time >= state.deadline) command(C.command(state.id, state.turn, state.actor, 'timeout'));
+    else if (state.actor === 'enemy' && time >= enemyAt) command(C.chooseEnemyAction(state));
+    else if (canPlay) {
+      const value = 'Твой ход · ' + Math.ceil((state.deadline - time) / 1000) + ' с';
+      if ($('#state').textContent !== value) $('#state').textContent = value;
+    }
+  }
+}
+function frame(time) {
+  if (request?.ready && !document.hidden && (playing || time - previous > 32)) {
+    if (!paused) clock += Math.min(80, time - previous);
+    previous = time;
+    if (battle) step(time);
+    else stage.paint(clock);
+  }
+  requestAnimationFrame(frame);
+}
+try {
+  stage = await prepare(() => request, mount, fail);
+  if (battle) fight();
+  else dressing();
+  requestAnimationFrame(frame);
+} catch (error) {
+  fail(error);
+}
