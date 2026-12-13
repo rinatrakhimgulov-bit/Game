@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "iskazhenie-astra",
+  "scripts": {
+    "build": "python3 build.py"
+  },
+  "dependencies": {
+    "three": "0.175.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

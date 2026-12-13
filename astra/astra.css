@@ -1,0 +1,129 @@
+.astra-model {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+#hero-screen #hero-preview[data-astra] {
+  background:
+    linear-gradient(#07141965, #17181828 48%, #070d10b8),
+    var(--art-shelter) center/cover !important;
+}
+#hero-preview[data-astra] .front-fitting,
+#shelter-screen .sc-banner[data-astra] img {
+  visibility: hidden;
+}
+#shelter-screen .sc-banner[data-astra] {
+  background:
+    linear-gradient(90deg, #090f13a6, #171f2522 40%, #0e1114b0),
+    var(--art-shelter) center 60% / cover;
+}
+#arena[data-astra] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--location) 50% 69% / cover no-repeat;
+}
+[data-cinematic='true'] #arena[data-astra] {
+  position: absolute;
+}
+#arena[data-astra] > svg {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+#arena[data-astra] [data-zone-background],
+#arena[data-astra] [data-b213-camera],
+#arena[data-astra] [data-contact-shadows] {
+  display: none !important;
+}
+#arena[data-astra] .floating-feedback {
+  paint-order: stroke;
+  stroke: #0c1419;
+  stroke-width: 5px;
+}
+[data-screen='battle'][data-cinematic='true']:has([data-astra]) #battle-stage:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(#050c13c9, transparent 21%, transparent 73%, #04090cf0);
+}
+#arena[data-astra] [data-feedback-layer] {
+  transform: translateY(var(--numbers-y));
+}
+#arena[data-astra] [data-contact-fx] {
+  transform: translateY(var(--hit-y));
+}
+[data-screen='battle'][data-cinematic='true']:has([data-astra]) {
+  --gold: #f3c383;
+  --line: #b3dfdb4a;
+  --glass: #0b141bc9;
+}
+[data-screen='battle'][data-cinematic='true']:has([data-astra]) .fighters article {
+  color: white;
+  background: linear-gradient(100deg, #071118bf, #07111830);
+  padding: 7px;
+  border-left: 2px solid #85e2d7;
+}
+[data-screen='battle'][data-cinematic='true']:has([data-astra]) .fighters article + article {
+  border-right: 2px solid #ff8565;
+  border-left: 0;
+  text-align: right;
+  background: linear-gradient(270deg, #150f0cc7, #150f0c36);
+}
+[data-screen='battle'][data-cinematic='true']:has([data-astra]) .fighters b {
+  color: #dcfffa;
+}
+[data-screen='battle'][data-cinematic='true']:has([data-astra]) .fighters article + article b {
+  color: #ffb296;
+}
+[data-screen='battle'][data-cinematic='true']:has([data-astra]) .swipe-guide {
+  display: flex;
+  opacity: 1;
+  justify-content: space-between;
+  color: #ebe3cc;
+  font-weight: 600;
+}
+@media (min-height: 660px) {
+  [data-screen='battle'][data-cinematic='true']:has([data-astra]) .statusline {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 99px);
+    padding: 8px 10px;
+    background: var(--glass);
+    border-top: 1px solid var(--line);
+    color: var(--gold);
+  }
+  [data-screen='battle'][data-cinematic='true']:has([data-astra]) .swipe-guide {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 155px) !important;
+  }
+  [data-screen='battle'][data-cinematic='true']:has([data-astra]) .b213-combo {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 50px);
+  }
+  [data-screen='battle'][data-cinematic='true']:has([data-astra]) #backpack-open,
+  [data-screen='battle'][data-cinematic='true']:has([data-astra]) > details {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: #e4efef;
+    padding: 10px 12px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 7px);
+  }
+}
+[data-screen='battle'][data-cinematic='true']:has([data-astra]) .fighters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+[data-screen='battle'][data-cinematic='true']:has([data-astra]) .fighters article {
+  min-width: 0;
+  flex: 1;
+}
+[data-screen='battle'][data-cinematic='true']:has([data-astra]) .fighters p {
+  font-size: clamp(8px, 2.4vw, 11px);
+  letter-spacing: -0.12px;
+}
+[data-screen='battle'][data-cinematic='true']:has([data-astra]) .swipe-guide {
+  z-index: 3;
+}
