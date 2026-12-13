@@ -3,7 +3,8 @@
   "type": "module",
   "name": "iskazhenie-astra",
   "scripts": {
-    "build": "python3 build.py"
+    "build": "python3 build.py",
+    "test": "python3 validate.py && node tools/check-motion.mjs && node tools/check-outfits.mjs"
   },
   "dependencies": {
     "three": "0.175.0"

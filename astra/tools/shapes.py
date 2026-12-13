@@ -100,6 +100,32 @@ def costume(f, base):
                 corner=0.45,
             )
     belt.finish("Belt", metal=0.21)
+    # Light expedition harness and worn asymmetric shoulder cover.
+    z = 0.173 if female else 0.157
+    # Carry the strap behind the lower pouch and around the far side of the torso.
+    p.band([-0.119, y - 0.303, 0.029], [0.048, 0.043, 0.144], leather, chest, (0, -9, -28), corner=0.57)
+    p.band([-0.005, y - 0.129, -0.081], [0.033, 0.213, 0.015], leather, chest, (0, 0, -34), corner=0.32)
+    p.band([0.013, y - 0.131, z], [0.034, 0.23, 0.015], leather, chest, (-6, 0, -34), corner=0.25)
+    p.band([0.019, y - 0.119, z + 0.013], [0.028, 0.208, 0.005], carbon, chest, (-6, 0, -34), corner=0.34)
+    p.band([0.068, y - 0.055, z + 0.01], [0.039, 0.028, 0.012], trim, chest, (-6, 0, -34), corner=0.22)
+    p.band(
+        [0.068, y - 0.055, z + 0.024], [0.027, 0.017, 0.004], leather, chest, (-6, 0, -34), corner=0.28
+    )
+    p.band(
+        [-0.081, y - 0.252, z + 0.029], [0.062, 0.059, 0.023], leather, chest, (-4, 0, -24), corner=0.24
+    )
+    p.band([-0.075, y - 0.24, z + 0.052], [0.062, 0.025, 0.009], iron, chest, (-4, 0, -24), corner=0.24)
+    p.band([0.12, y - 0.023, 0.027], [0.033, 0.088, 0.131], leather, chest, (0, 0, -8), corner=0.4)
+    for i in range(2):
+        p.band(
+            j["upperarm_r"] + [-0.021 - i * 0.032, 0.017 - 0.046 * i, 0],
+            [0.095, 0.043, 0.115],
+            [carbon, leather, iron, trim] if i == 0 else leather,
+            "upperarm_r",
+            (0, 0, -36),
+            corner=0.7,
+        )
+    p.finish("Harness", metal=0.22, rough=0.65)
     # Tapered layered carrier, front buckles, collar and utility belt.
     for sign, side in [(1, "l"), (-1, "r")]:
         p.band(
@@ -175,9 +201,11 @@ def costume(f, base):
     ):
         radius = r + 0.008 * np.sin(a * 3 + i * 0.3) + 0.007 * np.cos(a * 4 - i * 0.2)
         drop = (
-            (0.069 - 0.004 * i) * np.cos(a) ** 3 + 0.01 * np.sin(3 * a + i * 0.47) + 0.009 * np.sin(a * 2)
+            (0.065 - 0.006 * i) * np.cos(a) ** 3 + 0.01 * np.sin(3 * a + i * 0.47) + 0.009 * np.sin(a * 2)
         )
-        rings.append(np.stack([radius * np.sin(a), y + h - drop, 0.03 + radius * np.cos(a)], axis=1))
+        rings.append(
+            np.stack([radius * np.sin(a), y + h + 0.027 - drop, 0.03 + radius * np.cos(a)], axis=1)
+        )
     p.add(
         rings,
         chest,
@@ -199,9 +227,9 @@ def costume(f, base):
     for sign, side in [(1, "l"), (-1, "r")]:
         thigh = "thigh_" + side
         leg = "calf_" + side
-        p.band(j[thigh] + [sign * 0.024, -0.201, 0.02], [0.111, 0.036, 0.105], leather, thigh)
+        p.band(j[thigh] + [sign * 0.01, -0.201, 0.043], [0.121, 0.027, 0.122], leather, thigh)
         p.band(j[thigh] + [sign * 0.12, -0.212, 0.019], [0.035, 0.097, 0.068], carbon, thigh, corner=0.37)
-        p.band(j[leg] + [0, -0.015, 0.002], [0.087, 0.04, 0.096], leather, leg)
+        p.band(j[leg] + [0, -0.015, 0.002], [0.092, 0.04, 0.099], leather, leg)
         p.band(j[leg] + [0, -0.02, 0.079], [0.085, 0.098, 0.039], iron, leg, corner=0.58)
         p.band(j[leg] + [0, -0.014, 0.107], [0.066, 0.071, 0.02], carbon, leg, corner=0.56)
     p.finish("Greaves", metal=0.22, rough=0.55)

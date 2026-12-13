@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import catalog from '../assets/catalog.json';
-import sockets from '../assets/equipment/sockets.json';
+import catalog from '../assets/catalog.json' with { type: 'json' };
+import sockets from '../assets/equipment/sockets.json' with { type: 'json' };
 import { fighter } from './actors.js';
 
 export function wardrobe({ sex, equipment }) {
@@ -19,11 +19,12 @@ export function wardrobe({ sex, equipment }) {
   };
   for (const [slot, items] of Object.entries(slots)) {
     const item = items[equipment[slot] || 'default'];
+    if (item.hide) set.parts = set.parts.filter((name) => !item.hide.includes(name));
     set.parts.push(...(item.parts || []));
     if (item.hair) set.parts.push(...spec.hair);
     if (item.pack) set.packs.add(spec.packs[item.pack]);
     if (item.mantle) set.mantle = true;
-    if (item.prop) Object.assign(set, { prop: item.prop, style: item.style });
+    if (item.prop) Object.assign(set, { prop: item.prop, style: item.style, travel: item.travel });
   }
   set.key = [sex, ...set.parts, equipment.weapon, set.mantle ? 'cape' : ''].filter(Boolean).join(' ');
   return set;
@@ -179,10 +180,13 @@ export function library() {
   return async (set) => {
     const lane = set.enemy ? 'enemy' : 'hero';
     const old = active.get(lane);
-    if (old?.spec !== set.spec) {
+    const assets = new Set([...set.packs, set.prop].filter(Boolean));
+    const cached = new Set([...(old?.assets || []), ...assets]);
+    // Bound lifetime even when a very large catalog is browsed in one session.
+    if (old?.spec !== set.spec || cached.size > Math.max(6, assets.size)) {
       if (old) old.actor.then((a) => a.dispose()).catch(console.warn);
-      active.set(lane, { spec: set.spec, actor: load(set.spec, set.enemy) });
-    }
+      active.set(lane, { spec: set.spec, actor: load(set.spec, set.enemy), assets });
+    } else old.assets = cached;
     return (await active.get(lane).actor).prepare(set);
   };
 }

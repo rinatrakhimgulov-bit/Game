@@ -164,6 +164,10 @@ def validate_actor(actor, spec):
             require("default" in items, slot + " missing default")
             sizes = []
             for key, entry in items.items():
+                require(
+                    set(entry.get("hide", [])) <= set(spec["base"]), actor + " unknown base layer " + key
+                )
+                require(0 <= entry.get("travel", 0) <= 1, actor + " visual travel " + key)
                 source = packs[entry["pack"]] if entry.get("pack") else counts
                 require(set(entry.get("parts", [])) <= source.keys(), actor + " missing mesh for " + key)
                 size = sum(source[n] for n in entry.get("parts", []))

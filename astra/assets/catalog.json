@@ -28,7 +28,8 @@
       "motion": "assets/animations/sentinel.glb",
       "rig": "mpfb55",
       "base": ["Face", "Arms", "Eyes", "Shroud", "Pants", "Boots", "Skull", "Growths", "Embers"],
-      "label": "Искажённый"
+      "label": "Искажённый",
+      "travel": 0.335
     }
   },
   "wardrobes": {
@@ -42,7 +43,7 @@
       },
       "armor": {
         "default": {},
-        "lightArmor": { "pack": "kit", "parts": ["Cowl"] },
+        "lightArmor": { "pack": "kit", "parts": ["Cowl", "Harness"] },
         "tacticalArmor": { "pack": "kit", "parts": ["Carrier"] },
         "b214_vest": { "pack": "kit", "parts": ["Carrier", "Cowl"] },
         "aegisArmor": { "pack": "kit", "parts": ["Carrier", "Pauldrons", "Cowl"], "mantle": true }
@@ -61,8 +62,8 @@
       },
       "weapon": {
         "default": {},
-        "basicBlade": { "prop": "assets/weapons/relic.glb", "style": "Blade" },
-        "pulseBlade": { "prop": "assets/weapons/pulse.glb", "style": "Blade" }
+        "basicBlade": { "prop": "assets/weapons/relic.glb", "style": "Blade", "travel": 0.14 },
+        "pulseBlade": { "prop": "assets/weapons/pulse.glb", "style": "Blade", "travel": 0.055 }
       }
     }
   },

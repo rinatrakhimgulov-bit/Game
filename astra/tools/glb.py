@@ -83,6 +83,7 @@ class File:
             w = np.maximum(0, np.asarray(weights)[ids])
             joints = np.argsort(-w, axis=1)[:, :4]
             w = np.take_along_axis(w, joints, axis=1)
+            joints[w == 0] = 0
             assert np.min(w.sum(axis=1)) > 0, name
             attr.update(
                 JOINTS_0=self.access(joints, "B"), WEIGHTS_0=self.access(w / w.sum(1, keepdims=True))

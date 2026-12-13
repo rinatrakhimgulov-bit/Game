@@ -7,7 +7,9 @@ function mantle(root, bone) {
   const colors = [];
   for (let i = 0; i < pos.count; i++) {
     const trim = i % 19 === 1 || i % 19 === 17 || Math.floor(i / 19) === 13;
-    colors.push(...new T.Color(trim ? 0x996c49 : 0x652921).toArray());
+    const color = new T.Color(trim ? 0x996c49 : 0x652921);
+    const fold = 0.68 + 0.28 * Math.sin((i % 19) * 1.72) + 0.08 * Math.sin(i * 3.58);
+    colors.push(...color.multiplyScalar(fold).toArray());
   }
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
   const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide }));
@@ -77,7 +79,11 @@ export function fighter(model, clips, enemy, spec) {
   const root = new T.Group();
   root.add(model);
   const shadow = shadows(root);
-  const bone = (name) => model.getObjectByName(name);
+  const joints = new Map();
+  model.traverse((node) => {
+    if (node.isBone) joints.set(node.name, node);
+  });
+  const bone = (name) => joints.get(name);
   const cape = enemy ? null : mantle(model, bone);
   const mixer = new T.AnimationMixer(model);
   const actions = new Map();
@@ -87,10 +93,12 @@ export function fighter(model, clips, enemy, spec) {
     action.weight = 0;
     actions.set(clip.name, action);
   }
-  let style = '';
+  let style = '',
+    travel;
   const socket = new T.Group();
   function dress(set, prop) {
     style = set.style;
+    travel = set.travel ?? spec.travel ?? 0.53;
     for (const node of model.children) if (node.isSkinnedMesh) node.visible = set.parts.includes(node.name);
     if (cape) cape.mesh.visible = !!set.mantle;
     socket.clear();
@@ -149,7 +157,7 @@ export function fighter(model, clips, enemy, spec) {
     mixer.update(0);
     model.rotation.y = arena ? sign * (enemy ? 1.26 : 1.32) : 0.245;
     model.rotation.y -= sign * (0.7 * fall + (outcome && !fallen ? 0.48 * mix : 0));
-    model.position.x = arena ? sign * (-0.79 + rush * (style ? 0.29 : enemy ? 0.445 : 0.607)) : 0;
+    model.position.x = arena ? sign * (-0.79 + rush * travel) : 0;
     model.position.z = arena ? -0.13 * rush : 0;
     shadow.position.set(model.position.x + sign * (0.21 * fall + 0.13 * rush), 0.003, 0);
     shadow.scale.set(1.16 + 0.2 * fall, 0.74 + 0.24 * fall, 0.8);

@@ -33,6 +33,8 @@ def test(browser, url, heavy):
     page = context.new_page()
     page.set_default_timeout(12000)
     errors = []
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url[:100]) if r.status >= 400 else None)
     page.on(
@@ -73,12 +75,14 @@ def test(browser, url, heavy):
         click("label:has(input[value=female])")
     click("#create-confirm")
     assert loadout("hub").startswith("male " if heavy else "female ")
+    assert not any("/enemies/" in path or "/equipment/" in path or "/weapons/" in path for path in requests)
     click("#hud-settings")
     click("#dev-gear")
     click("[data-nav=hub]")
     click("[data-nav=profile]")
     dress("lightArmor", "basicBlade")
     assert "basicBlade" in loadout("profile")
+    capture("light")
     if heavy:
         dress("nailBat")
         assert page.locator("canvas.astra-model").count() == 0
@@ -107,6 +111,9 @@ def test(browser, url, heavy):
     click("#start-battle")
     assert loadout("battle") == fitted
     assert state()["activeEnemy"] == "sentinel"
+    unused = "/female.glb" if heavy else "/male.glb"
+    assert not any(path.endswith(unused) for path in requests)
+    assert sum(path.endswith("/enemies/sentinel.glb") for path in requests) == 1
     capture("arena", 550)
     click("#backpack-open")
     click("#backpack-close")
