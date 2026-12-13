@@ -234,7 +234,7 @@ function command(action) {
   if (event.kind !== 'timeout') {
     const visual = { ...event, enemyId: 'sentinel' };
     if (event.actor === 'hero') last = visual;
-    playing = { event: visual, start: time, m: art.motionTiming(last) };
+    playing = { event: visual, start: time, m: art.motionTiming(visual) };
   } else $('#log').textContent = 'Ход пропущен';
   enemyAt = time + (playing?.m.total || 0) + (state.actor === 'enemy' ? AI.delay(state) : 0);
   controls();

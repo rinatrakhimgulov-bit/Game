@@ -93,7 +93,9 @@ def exercise(browser, url):
             page.wait_for_selector("#replay:enabled")
             prev = turn.inner_text(), page.locator(".health").inner_text()
             click("#replay")
-            capture("strike")
+            page.wait_for_function(
+                "() => document.querySelector('#log').textContent.startsWith('Герой')"
+            )
             page.wait_for_selector("#replay:enabled")
             assert prev == (turn.inner_text(), page.locator(".health").inner_text())
         page.wait_for_function(
@@ -106,9 +108,17 @@ def exercise(browser, url):
         "()=>document.querySelector('#stage').style.getPropertyValue('--location').includes('street.webp')"
     )
     assert page.evaluate("localStorage.getItem('distortion.mvp.profile.v1.b11dev')") == None
+    # A timeout before the first attack has no preceding hero clip to borrow.
+    page.wait_for_selector("#stage[data-ready=true]")
+    page.wait_for_function(
+        """() => document.querySelector('#turn').textContent === 'Ход 3'
+              && document.querySelector('#stage').dataset.ready === 'true'""",
+        timeout=25000,
+    )
+    assert page.locator("#log").inner_text().startswith("Искажённый")
     assert not errors, errors
     print(
-        "Labs PASS: shared dressed/stripped hero, 4 views, masks, swipes, replay, restart, arena, isolated save.",
+        "Labs PASS: shared dressed/stripped hero, 4 views, masks, swipes, replay, restart, arena, first turn timeout, isolated save.",
         flush=True,
     )
 
