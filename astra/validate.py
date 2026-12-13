@@ -174,6 +174,7 @@ def validate_actor(actor, spec):
                 if entry.get("hair"):
                     size += sum(counts[n] for n in spec["hair"])
                 if entry.get("prop"):
+                    require(0 < entry["length"] < 2, key + " missing edge point")
                     options[entry["style"]] = 1
                     size += sum(model(entry["prop"], False)[1].values())
                 if entry.get("mantle"):
@@ -225,6 +226,12 @@ def validate_actor(actor, spec):
 
 def validate():
     require(catalog["version"] == 2, "catalog version")
+    for key, arena in catalog["arenas"].items():
+        require(file(arena["map"]).suffix in {".jpg", ".webp", ".jpeg", ".png"}, key + " arena")
+        require(arena["label"] and 0.5 <= arena["floor"] <= 0.8, key + " floor")
+        for k in ("key", "rim"):
+            require(re.fullmatch(r"#[a-fA-F0-9]{6}", arena[k]), key + " light")
+    require(0.17 < catalog["effects"]["blade"]["duration"] <= 1, "arc duration")
     for surface in catalog["surfaces"].values():
         require(surface.get("effect") in (None, "rift", "wear", "weave", "face"), "unknown effect")
         for k, v in surface.items():

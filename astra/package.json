@@ -4,7 +4,7 @@
   "name": "iskazhenie-astra",
   "scripts": {
     "build": "python3 build.py",
-    "test": "python3 validate.py && node tools/check-motion.mjs && node tools/check-outfits.mjs"
+    "test": "python3 validate.py && node tools/check-motion.mjs && node tools/check-outfits.mjs && python3 tools/import_asset.py packs/salvage/package.json --verify"
   },
   "dependencies": {
     "three": "0.175.0"

@@ -1,0 +1,53 @@
+{
+  "source": "ISKAZHENIE / Astra, tools/salvage.py, original meshes fitted to MPFB",
+  "license": "Project assets, MPFB rig CC0. See tools/credits/README.md",
+  "files": {
+    "assets/equipment/dust_male.glb": {
+      "file": "dust_male.glb",
+      "sha256": "0e65a26f322985a8279e67a1a00c01d1df2baf35453332b43bd48b672d92e760"
+    },
+    "assets/equipment/dust_female.glb": {
+      "file": "dust_female.glb",
+      "sha256": "98c80e0ecf3db491e7dc616e730745b3cb4b9d25db0929593651c8be42f3a1a5"
+    },
+    "assets/weapons/scrapper.glb": {
+      "file": "scrapper.glb",
+      "sha256": "55fa12106519f56eb70fe5938de5b752c3f7ac49b22cf8ab81ff9160a6e187d8"
+    }
+  },
+  "patch": {
+    "heroes": {
+      "male": {
+        "packs": {
+          "dust": "assets/equipment/dust_male.glb"
+        }
+      },
+      "female": {
+        "packs": {
+          "dust": "assets/equipment/dust_female.glb"
+        }
+      }
+    },
+    "wardrobes": {
+      "field": {
+        "weapon": {
+          "nailBat": {
+            "prop": "assets/weapons/scrapper.glb",
+            "style": "Blade",
+            "length": 0.516,
+            "travel": 0.079
+          }
+        },
+        "head": {
+          "hunger_head": {
+            "pack": "dust",
+            "parts": [
+              "Dust"
+            ],
+            "hair": true
+          }
+        }
+      }
+    }
+  }
+}

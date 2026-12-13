@@ -86,9 +86,10 @@ def test(browser, url, heavy):
     assert "basicBlade" in loadout("profile")
     capture("light")
     if heavy:
-        dress("nailBat")
-        assert page.locator("canvas.astra-model").count() == 0
-        page.locator("#hero-preview canvas.front-fitting").wait_for(state="visible")
+        dress("nailBat", "hunger_head")
+        variant = loadout("profile")
+        assert "nailBat" in variant and "Dust" in variant
+        capture("salvage")
         dress(
             "pulseBlade",
             "aegisArmor",
