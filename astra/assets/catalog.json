@@ -7,13 +7,9 @@
       "rig": "mpfb55",
       "socket": "male",
       "base": [
-        "Face",
+        "Body",
         "Eyes",
-        "Lashes",
-        "Belt",
-        "Pants",
-        "Shirt",
-        "Forearms"
+        "Lashes"
       ],
       "hair": [
         "Undercut",
@@ -23,7 +19,33 @@
         "kit": "assets/equipment/male.glb",
         "dust": "assets/equipment/dust_male.glb"
       },
-      "wardrobe": "field"
+      "wardrobe": "field",
+      "layers": {
+        "shirt": {
+          "on": [
+            "Shirt"
+          ],
+          "off": [
+            "BaseTop"
+          ]
+        },
+        "pants": {
+          "on": [
+            "Pants",
+            "Belt"
+          ],
+          "off": [
+            "BaseShorts"
+          ]
+        },
+        "shoes": {
+          "on": [
+            "Boots"
+          ],
+          "off": [],
+          "replacedBy": "feet"
+        }
+      }
     },
     "female": {
       "model": "assets/characters/female.glb",
@@ -31,14 +53,10 @@
       "rig": "mpfb55",
       "socket": "female",
       "base": [
-        "Face",
+        "Body",
         "Eyes",
         "Brows",
-        "Lashes",
-        "Belt",
-        "Pants",
-        "Shirt",
-        "Forearms"
+        "Lashes"
       ],
       "hair": [
         "Pony"
@@ -47,7 +65,33 @@
         "kit": "assets/equipment/female.glb",
         "dust": "assets/equipment/dust_female.glb"
       },
-      "wardrobe": "field"
+      "wardrobe": "field",
+      "layers": {
+        "shirt": {
+          "on": [
+            "Shirt"
+          ],
+          "off": [
+            "BaseTop"
+          ]
+        },
+        "pants": {
+          "on": [
+            "Pants",
+            "Belt"
+          ],
+          "off": [
+            "BaseShorts"
+          ]
+        },
+        "shoes": {
+          "on": [
+            "Boots"
+          ],
+          "off": [],
+          "replacedBy": "feet"
+        }
+      }
     }
   },
   "enemies": {
@@ -164,11 +208,7 @@
         }
       },
       "hands": {
-        "default": {
-          "parts": [
-            "Hands"
-          ]
-        },
+        "default": {},
         "survivor_hands": {
           "pack": "kit",
           "parts": [
@@ -178,11 +218,7 @@
         }
       },
       "feet": {
-        "default": {
-          "parts": [
-            "Boots"
-          ]
-        },
+        "default": {},
         "survivor_feet": {
           "pack": "kit",
           "parts": [
@@ -389,6 +425,9 @@
       "map": "assets/textures/iron_diffuse.webp",
       "normalMap": "assets/textures/iron_nor_gl.webp",
       "roughnessMap": "assets/textures/iron_rough.webp"
+    },
+    "RibKnit": {
+      "effect": "knit"
     }
   },
   "arenas": {

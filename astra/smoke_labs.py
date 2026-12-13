@@ -63,7 +63,10 @@ def exercise(browser, url):
     expect("female")
     capture("female")
     click("#clear")
-    bare = expect("Hands")
+    bare = expect("BaseShorts")
+    assert "Body" in bare and "BaseTop" in bare
+    assert not set(bare.split()).intersection({"Shirt", "Pants", "Boots", "Belt"})
+    capture("female-base")
     assert all(
         k not in bare.split() for k in ["Gloves", "Greaves", "cape", "arcBlade", "Hauberk", "Breather"]
     )

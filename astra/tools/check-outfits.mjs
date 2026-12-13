@@ -18,7 +18,8 @@ for (const [sex, spec] of Object.entries(config.heroes)) {
     const set = wardrobe({ sex, equipment });
     assert(set && set.spec === spec);
     assert.equal(new Set(set.parts).size, set.parts.length, set.key);
-    assert.equal(set.parts.includes('Hands'), !equipment.hands);
+    assert(set.parts.includes('Body'));
+    assert.equal(set.parts.includes('Gloves'), !!equipment.hands);
     assert.equal(set.parts.includes('Boots'), !equipment.feet);
     assert.equal(!!set.mantle, !!slots.backpack[equipment.backpack || 'default'].mantle);
     assert.equal(!!set.prop, !!equipment.weapon);

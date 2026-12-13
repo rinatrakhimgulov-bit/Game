@@ -4,7 +4,7 @@ import catalog from '../assets/catalog.json' with { type: 'json' };
 import sockets from '../assets/equipment/sockets.json' with { type: 'json' };
 import { fighter } from './actors.js';
 
-export function wardrobe({ sex, equipment }) {
+export function wardrobe({ sex, equipment, layers = {} }) {
   const spec = catalog.heroes[sex];
   if (!spec) return;
   const slots = catalog.wardrobes[spec.wardrobe];
@@ -17,6 +17,10 @@ export function wardrobe({ sex, equipment }) {
     style: '',
     socket: sockets[spec.socket],
   };
+  for (const [name, layer] of Object.entries(spec.layers || {})) {
+    if (layer.replacedBy && equipment[layer.replacedBy]) continue;
+    set.parts.push(...(layers[name] === false ? layer.off : layer.on));
+  }
   for (const [slot, items] of Object.entries(slots)) {
     const item = items[equipment[slot] || 'default'];
     if (item.hide) set.parts = set.parts.filter((name) => !item.hide.includes(name));
@@ -43,6 +47,12 @@ function finish(material, effect) {
     shader.vertexShader =
       'varying vec3 rest;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrest=position;');
+    if (effect === 'knit') {
+      shader.vertexShader =
+        'varying float binding;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nbinding=uv.x;');
+      shader.fragmentShader = 'varying float binding;\n' + shader.fragmentShader;
+    }
     if (effect === 'face') {
       shader.uniforms.detailMap = { value: material.userData.detailMap };
       shader.fragmentShader = 'uniform sampler2D detailMap;\n' + shader.fragmentShader;
@@ -72,6 +82,13 @@ function finish(material, effect) {
    float patina=fract(sin(dot(floor(rest*440.),vec3(41.1,289.3,154.6)))*14242.);
    diffuseColor.rgb*=(.86+.28*patina)*7.;
    roughnessFactor=clamp(roughnessFactor+.3*(patina-.5),.09,1.);`,
+      knit: `
+        float hem = 1.-smoothstep(.007,.009,binding);
+        float thread = (1.-smoothstep(.0007,.0017,abs(binding-.005)));
+        float panel = smoothstep(.120,.15,abs(rest.x))*.26;
+        diffuseColor.rgb *= (.97+.04*sin(rest.x*1300.)*sin(rest.y*920.))*(1.-hem*.58-panel);
+        diffuseColor.rgb += vec3(.16,.118,.074)*thread*(.66+.34*sin(680.*(rest.x+rest.y+rest.z)));
+      `,
       weave: `diffuseColor.rgb*=.94+.06*sin(rest.y*930.)*sin(rest.x*840.);`,
     }[effect];
     shader.fragmentShader =

@@ -114,7 +114,25 @@ export function fighter(model, clips, enemy, spec) {
   let style = '',
     travel;
   const socket = new T.Group();
+  const body = model.getObjectByName('Body');
+  const coverage = body?.userData.regions;
+  const complete = coverage && body.geometry.index.array.slice();
   function dress(set, prop) {
+    if (coverage) {
+      // Only compact the live index buffer. Keep shared vertices, UV seams,
+      // normals and skin weights untouched, including beneath every garment.
+      const { index } = body.geometry;
+      let used = 0;
+      for (const [, covers, start, count] of coverage) {
+        if (covers.some(name => set.parts.includes(name))) continue;
+        index.array.set(complete.subarray(start, start + count), used);
+        used += count;
+      }
+      index.needsUpdate = true;
+      body.geometry.setDrawRange(0, used);
+      model.position.y = set.parts.some(p => p === 'Treads' || p === 'Boots')
+        ? 0 : -body.userData.soleOffset;
+    }
     style = set.style;
     length = set.length || 0;
     travel = set.travel ?? spec.travel ?? 0.53;

@@ -224,8 +224,18 @@ h1 {
   font-size: 14px;
   padding: 7px 10px;
 }
+.foundation {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+.foundation button {
+  flex: 1;
+  font-size: 13px;
+  padding: 6px;
+}
 #slots {
-  margin: 20px 0 16px;
+  margin: 12px 0;
 }
 #slots label {
   display: grid;

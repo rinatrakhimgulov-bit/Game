@@ -28,6 +28,7 @@ function read(key) {
 }
 const saved = read(key);
 const look = saved?.equipment && wardrobe(saved) ? saved : { sex: 'male', equipment: { ...initial } };
+look.layers ??= {};
 let request,
   stage,
   paused = false,
@@ -80,6 +81,7 @@ function dressing() {
   const labels = {
     tacticalArmor: 'Полевой бронежилет',
     arcBlade: 'Походный тесак',
+    field_cleaver: 'Полевой тесак',
     p01_cape: 'Рваный плащ',
     b214_optic: 'Оптика',
     lightArmor: 'Кожаная портупея',
@@ -88,6 +90,16 @@ function dressing() {
     document
       .querySelectorAll('[data-sex]')
       .forEach((n) => n.setAttribute('aria-pressed', look.sex === n.dataset.sex));
+    for (const btn of document.querySelectorAll('[data-layer]')) {
+      const field = btn.dataset.layer;
+      const blocked = field === 'shoes' && !!look.equipment.feet;
+      btn.disabled = blocked;
+      btn.setAttribute('aria-pressed', !blocked && look.layers[field] !== false);
+      btn.onclick = () => {
+        look.layers[field] = look.layers[field] === false;
+        sync();
+      };
+    }
     $('#slots').replaceChildren();
     const slots = catalog.wardrobes[catalog.heroes[look.sex].wardrobe];
     for (const [slot, name] of Object.entries(names)) {
@@ -106,7 +118,7 @@ function dressing() {
       select.value = look.equipment[slot] || '';
       select.onchange = () => {
         look.equipment[slot] = select.value || null;
-        update();
+        sync();
       };
       row.append(select);
       $('#slots').append(row);
@@ -119,10 +131,12 @@ function dressing() {
       sync();
     };
   $('#clear').onclick = () => {
+    look.layers = { shirt: false, pants: false, shoes: false };
     look.equipment = {};
     sync();
   };
   $('#reset').onclick = () => {
+    look.layers = {};
     look.equipment = { ...initial };
     sync();
   };
@@ -132,7 +146,7 @@ function dressing() {
       $('#notice').textContent = 'Нужен игровой профиль с поддерживаемыми вещами.';
       return;
     }
-    Object.assign(look, { sex: profile.sex, equipment: { ...profile.equipment } });
+    Object.assign(look, { layers: {}, sex: profile.sex, equipment: { ...profile.equipment } });
     sync();
     $('#notice').textContent = 'Скопировано из игры. Игровое сохранение не изменено.';
   };

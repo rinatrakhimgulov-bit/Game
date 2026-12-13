@@ -142,6 +142,12 @@ def validate_actor(actor, spec):
     options = {"": 0}
     total = sum(counts[k] for k in spec["base"])
     if "wardrobe" in spec:
+        for key, layer in spec.get("layers", {}).items():
+            for mode in ("on", "off"):
+                require(set(layer[mode]) <= counts.keys(), actor + " invalid layer " + key)
+            if "replacedBy" in layer:
+                require(layer["replacedBy"] in catalog["wardrobes"][spec["wardrobe"]], key)
+            total += max(sum(counts[p] for p in layer[mode]) for mode in ("on", "off"))
         socket = sockets[spec["socket"]]
         require(
             socket["bone"] in names
@@ -221,7 +227,9 @@ def validate_actor(actor, spec):
                         and (target["path"] == "translation" or abs(math.hypot(*value) - 1) < 0.001),
                         motion + " non-unit quaternion",
                     )
-    print(f"{actor}: {len(names)} joints, {len(clips)} clips, <= {total:,} visible triangles")
+    print(
+        f"{actor}: {len(names)} joints, {len(clips)} clips, <= {total:,} triangles before coverage masks"
+    )
 
 
 def validate():
@@ -233,7 +241,9 @@ def validate():
             require(re.fullmatch(r"#[a-fA-F0-9]{6}", arena[k]), key + " light")
     require(0.17 < catalog["effects"]["blade"]["duration"] <= 1, "arc duration")
     for surface in catalog["surfaces"].values():
-        require(surface.get("effect") in (None, "rift", "wear", "weave", "face"), "unknown effect")
+        require(
+            surface.get("effect") in (None, "rift", "wear", "weave", "face", "knit"), "unknown effect"
+        )
         for k, v in surface.items():
             if k.lower().endswith("map"):
                 file(v)

@@ -19,27 +19,17 @@ def pack(b):
     gear = File(b)
     j = b.j
     pos, tri, source, uv, skin = b.mesh()
-    centers = pos[source[tri]].mean(axis=1)
-    x, y, z = centers.T
-    head = (y > j["neck_01"][1] - 0.085) & (abs(x) < 0.117)
-    wrist = j["hand_l"]
-    direction = wrist - j["lowerarm_l"]
-    hands = (np.stack([abs(x), y, z], axis=1) - wrist) @ direction > -0.033 * np.linalg.norm(direction)
-    arms = abs(x) > abs(j["lowerarm_r"][0]) * 0.72
-    hands &= abs(x) > abs(wrist[0]) * 0.77
-    f.mesh("Face", "outlaw" if b.id == "male" else b.id, pos, tri[head], source, uv, skin, rough=0.63)
     if b.foe:
+        centers = pos[source[tri]].mean(axis=1)
+        x, y, z = centers.T
+        head = (y > j["neck_01"][1] - 0.085) & (abs(x) < 0.117)
+        arms = abs(x) > abs(j["lowerarm_r"][0]) * 0.72
+        f.mesh("Face", b.id, pos, tri[head], source, uv, skin, rough=0.63)
         f.mesh("Arms", b.id, pos, tri[arms], source, uv, skin, rough=0.56)
     else:
-        f.mesh("Forearms", b.id, pos, tri[arms & ~hands], source, uv, skin, rough=0.69)
-        f.mesh("Hands", b.id, pos, tri[hands], source, uv, skin)
-        # Reuse the finger topology for close-fitting articulated gloves.
-        gp = pos.copy()
-        for side, sign in [("r", -1), ("l", 1)]:
-            center = j["middle_01_" + side]
-            take = sign * pos[:, 0] > 0.3
-            gp[take] = center + (pos[take] - center) * 1.045
-        gear.mesh("Gloves", "hide", gp, tri[hands], source, uv, skin, rough=0.48)
+        from anatomy import build
+
+        build(f, gear, b)
 
     def item(name, id, mat=None, folder=f, rigid=None, **opts):
         p, t, s, u, w = b.mesh(id)
@@ -77,9 +67,13 @@ def pack(b):
                     v = p[take]
                     y = v[:, 1]
                     hip, knee, foot = (j[k + "_" + side] for k in ("thigh", "calf", "foot"))
-                    t = np.clip((y - knee[1]) / (hip[1] - knee[1]), 0, 1)
-                    u = np.clip((y - foot[1]) / (knee[1] - foot[1]), 0, 1)
-                    center = np.where((y >= knee[1])[:, None], knee + t[:, None] * (hip - knee), foot + u[:, None] * (knee - foot))
+                    hip_phase = np.clip((y - knee[1]) / (hip[1] - knee[1]), 0, 1)
+                    ankle_phase = np.clip((y - foot[1]) / (knee[1] - foot[1]), 0, 1)
+                    center = np.where(
+                        (y >= knee[1])[:, None],
+                        knee + hip_phase[:, None] * (hip - knee),
+                        foot + ankle_phase[:, None] * (knee - foot),
+                    )
                     gain = np.clip((0.93 - y) / 0.19, 0, 1) * np.clip((y - 0.17) / 0.15, 0, 1)
                     v[:, 0] = center[:, 0] + (v[:, 0] - center[:, 0]) * (1 - 0.19 * gain)
                     v[:, 2] = center[:, 2] + (v[:, 2] - center[:, 2]) * (1 - 0.15 * gain)
@@ -104,9 +98,13 @@ def pack(b):
                 v = p[take]
                 y = v[:, 1]
                 hip, knee, foot = (j[k + "_" + side] for k in ("thigh", "calf", "foot"))
-                t = np.clip((y - knee[1]) / (hip[1] - knee[1]), 0, 1)
-                u = np.clip((y - foot[1]) / (knee[1] - foot[1]), 0, 1)
-                center = np.where((y >= knee[1])[:, None], knee + t[:, None] * (hip - knee), foot + u[:, None] * (knee - foot))
+                hip_phase = np.clip((y - knee[1]) / (hip[1] - knee[1]), 0, 1)
+                ankle_phase = np.clip((y - foot[1]) / (knee[1] - foot[1]), 0, 1)
+                center = np.where(
+                    (y >= knee[1])[:, None],
+                    knee + hip_phase[:, None] * (hip - knee),
+                    foot + ankle_phase[:, None] * (knee - foot),
+                )
                 gain = np.clip((0.89 - y) / 0.13, 0, 1) * np.clip((y - 0.17) / 0.18, 0, 1)
                 v[:, 0] = center[:, 0] + (v[:, 0] - center[:, 0]) * (1 - 0.12 * gain)
                 v[:, 2] = center[:, 2] + (v[:, 2] - center[:, 2]) * (1 - 0.10 * gain)
