@@ -45,6 +45,10 @@ def compose(job, work, out):
         withered_skull(parts)
     elif r.sculpt_profile == "withered_skull_v2":
         carved_skull(parts)
+    if job.get('fusionProfile') == 'rigid_jaw_v1':
+        ensure(r.sculpt_profile == 'withered_skull_v2', 'Jaw fusion requires carved skull profile')
+        from .module_fusion import fuse_group
+        write(out / 'fusion_report.json', fuse_group(parts, 'Mandible'))
     for name, mat, bind, points, data, ridge in optional:
         if ridge is None:
             parts.add(name, mat, points, data, bind)
