@@ -1,0 +1,66 @@
+{
+  "baselineAngleDeg": 17.09107951416959,
+  "candidates": [
+    {
+      "backend": "scipy_taubin",
+      "valid": [
+        {
+          "angleDeg": 18.2495483552476,
+          "maxMoveMm": 0.7000000000000703,
+          "strength": 1.0
+        },
+        {
+          "angleDeg": 17.71129118179459,
+          "maxMoveMm": 0.3500000000000857,
+          "strength": 0.5
+        },
+        {
+          "angleDeg": 17.406310497796902,
+          "maxMoveMm": 0.1750000000000606,
+          "strength": 0.25
+        }
+      ]
+    },
+    {
+      "backend": "vtk_sinc",
+      "rejected": [
+        {
+          "reason": "Face rotation >60 degrees",
+          "strength": 1.0
+        }
+      ],
+      "valid": [
+        {
+          "angleDeg": 17.633527746981926,
+          "maxMoveMm": 0.35000000000006043,
+          "strength": 0.5
+        },
+        {
+          "angleDeg": 17.393734100243975,
+          "maxMoveMm": 0.17500000000005023,
+          "strength": 0.25
+        }
+      ]
+    }
+  ],
+  "fusion": {
+    "backend": "manifold3d",
+    "boundary": 0,
+    "components": 1,
+    "joint": "jaw",
+    "material": "bone",
+    "module": "Mandible",
+    "nonManifold": 0,
+    "removedInternalVolumeM3": 4.202608017644287e-06,
+    "resultTriangles": 304,
+    "sourceSolids": 2,
+    "sourceTriangles": 252,
+    "sourceVolumeM3": 0.0003271520680166329,
+    "unionVolumeM3": 0.0003229494599989886
+  },
+  "maxMoveMm": 0.0,
+  "movableVertices": 72,
+  "resultAngleDeg": 17.09107951416959,
+  "seamVertices": 32,
+  "selected": "exact_manifold"
+}

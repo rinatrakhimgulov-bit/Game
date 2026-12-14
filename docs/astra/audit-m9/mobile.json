@@ -1,0 +1,65 @@
+{
+  "chromium": "156.0.8078.79",
+  "samples": [
+    [
+      {
+        "cache": "cold",
+        "firstDrawMs": 1538,
+        "ready": "battle",
+        "width": 585,
+        "height": 1190,
+        "fps": 3.76,
+        "frames": 18,
+        "triangles": 74198,
+        "drawCalls": 29,
+        "heapMiB": 26.6,
+        "resources": 29,
+        "transferBytes": 6694638
+      },
+      {
+        "cache": "reload",
+        "firstDrawMs": 857,
+        "ready": "battle",
+        "width": 585,
+        "height": 1190,
+        "fps": 4.53,
+        "frames": 18,
+        "triangles": 74198,
+        "drawCalls": 29,
+        "heapMiB": 14.1,
+        "resources": 29,
+        "transferBytes": 3300
+      }
+    ],
+    [
+      {
+        "cache": "cold",
+        "firstDrawMs": 762,
+        "ready": "battle",
+        "width": 585,
+        "height": 1190,
+        "fps": 4.22,
+        "frames": 19,
+        "triangles": 74198,
+        "drawCalls": 29,
+        "heapMiB": 28.9,
+        "resources": 29,
+        "transferBytes": 6694638
+      },
+      {
+        "cache": "reload",
+        "firstDrawMs": 1107,
+        "ready": "battle",
+        "width": 585,
+        "height": 1190,
+        "fps": 3.52,
+        "frames": 13,
+        "triangles": 74198,
+        "drawCalls": 29,
+        "heapMiB": 21.4,
+        "resources": 29,
+        "transferBytes": 0
+      }
+    ]
+  ]
+}

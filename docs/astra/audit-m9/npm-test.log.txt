@@ -1,0 +1,28 @@
+
+> test
+> python3 validate.py && node tools/check-motion.mjs && node tools/check-anatomy.mjs && node tools/check-outfits.mjs && node tools/check-recipes.mjs && python3 tools/import_asset.py packs/salvage/package.json --verify && python3 tools/import_asset.py packs/field_cleaver/package.json --verify
+
+male: 55 joints, 26 clips, <= 62,137 triangles before coverage masks
+female: 55 joints, 26 clips, <= 65,094 triangles before coverage masks
+sentinel: 55 joints, 13 clips, <= 35,838 triangles before coverage masks
+male strike heights at contact (m) 1.47 1.26 1.03 1.47 1.26 1.03
+female strike heights at contact (m) 1.39 1.20 1.00 1.39 1.20 1.00
+sentinel strike heights at contact (m) 1.60 1.34 1.05
+male 13380 unique vertices, 40134 closed edges, 1137 UV pairs, 132 poses, max seam gap 0 m
+female 13380 unique vertices, 40134 closed edges, 1137 UV pairs, 132 poses, max seam gap 0 m
+male 7680 outfit combinations
+female 7680 outfit combinations
+male restored all meshes after min/max lab deformation
+female restored all meshes after min/max lab deformation
+male: 55 joints, 26 clips, <= 62,137 triangles before coverage masks
+female: 55 joints, 26 clips, <= 65,094 triangles before coverage masks
+sentinel: 55 joints, 13 clips, <= 35,838 triangles before coverage masks
+Verified
+male: 55 joints, 26 clips, <= 62,137 triangles before coverage masks
+female: 55 joints, 26 clips, <= 65,094 triangles before coverage masks
+sentinel: 55 joints, 13 clips, <= 35,838 triangles before coverage masks
+Verified
+
+real	0m2.237s
+user	0m2.193s
+sys	0m0.501s
