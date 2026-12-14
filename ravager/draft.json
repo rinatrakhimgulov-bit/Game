@@ -1,0 +1,110 @@
+{
+  "package": {
+    "files": {
+      "assets/animations/ravager_motion.glb": {
+        "file": "animations_ravager_motion.glb",
+        "sha256": "c786cbd70ebd7e0b577b184d1684388a21ec2a47321d10ea2398b14fe3a30105"
+      },
+      "assets/enemies/ravager.glb": {
+        "file": "enemies_ravager.glb",
+        "sha256": "621ff91b3c0d9c9d15debcb172519c9afbb8abcc18468297ba1c07bcc6ddda23"
+      },
+      "assets/textures/ravager_map.webp": {
+        "file": "textures_ravager_map.webp",
+        "sha256": "99416b7612244260f5bd8d6427af8aa566f7f7a08bfc24131a6b41479c429d28"
+      },
+      "assets/textures/ravager_normalmap.webp": {
+        "file": "textures_ravager_normalmap.webp",
+        "sha256": "45f8c1096d974de9fbeb6b325f1493017777feffd01127f6ab36a77a2349a670"
+      },
+      "assets/textures/ravager_roughnessmap.webp": {
+        "file": "textures_ravager_roughnessmap.webp",
+        "sha256": "267b97560c3c5aac23f0c16deb1ccf5c5935c7c476ea0dcf3d98a5824c7cc5e5"
+      }
+    },
+    "license": "Original parameterized project content. External inputs listed in credits.json",
+    "patch": {
+      "enemies": {
+        "ravager": {
+          "anatomy": {
+            "arenaWidth": 3.55,
+            "center": 1.02,
+            "family": "rift_biped",
+            "pace": 1.04,
+            "span": 2.56,
+            "strike": "hand_r",
+            "support": [
+              "foot_r",
+              "foot_l"
+            ],
+            "width": 2.38
+          },
+          "base": [
+            "Organic",
+            "Visage",
+            "Brow",
+            "Orbit",
+            "Eyes",
+            "JawRidge",
+            "Mandible",
+            "Gums",
+            "Teeth",
+            "Paws",
+            "Claws",
+            "Digits",
+            "Spurs",
+            "Carapace",
+            "Sinew",
+            "Scutes",
+            "Ribs",
+            "Fissure",
+            "Mouth",
+            "Vertebrae",
+            "Tail",
+            "crown_hooks_0",
+            "crown_hooks_1",
+            "scapular_blades_0",
+            "scapular_blades_1",
+            "scapular_blades_2",
+            "whips_0"
+          ],
+          "label": "Потрошитель",
+          "model": "assets/enemies/ravager.glb",
+          "motion": "assets/animations/ravager_motion.glb",
+          "rig": "creature_v2",
+          "travel": 0.37
+        }
+      },
+      "surfaces": {
+        "ravager_bone": {
+          "map": "assets/textures/ravager_map.webp",
+          "normalMap": "assets/textures/ravager_normalmap.webp",
+          "roughnessMap": "assets/textures/ravager_roughnessmap.webp",
+          "tile": true
+        },
+        "ravager_cavity": {},
+        "ravager_chitin": {
+          "map": "assets/textures/ravager_map.webp",
+          "normalMap": "assets/textures/ravager_normalmap.webp",
+          "roughnessMap": "assets/textures/ravager_roughnessmap.webp",
+          "tile": true
+        },
+        "ravager_glow": {},
+        "ravager_muscle": {
+          "map": "assets/textures/ravager_map.webp",
+          "normalMap": "assets/textures/ravager_normalmap.webp",
+          "roughnessMap": "assets/textures/ravager_roughnessmap.webp",
+          "tile": true
+        },
+        "ravager_skin": {
+          "map": "assets/textures/ravager_map.webp",
+          "normalMap": "assets/textures/ravager_normalmap.webp",
+          "roughnessMap": "assets/textures/ravager_roughnessmap.webp",
+          "tile": true
+        }
+      }
+    },
+    "source": "ISKAZHENIE Creature Factory v2 / ravager"
+  },
+  "version": 1
+}
