@@ -47,6 +47,22 @@ Use arbitrary parent-first joint trees (4–96 joints, one root) and authored mu
 
 Optional `"remesh":{"voxel":0.008,"triangles":6000}` runs Blender OpenVDB voxel remeshing, decimation and closest-source-triangle barycentric weight transfer, followed by native export. It is allowed only on newly authored creature geometry: remeshing an existing human body would destroy clothing coverage and UV topology. A remesh is rejected for disconnected/open topology, excessive volume change or transfer distance.
 
+## S1.1: connect authoring to the existing pipeline
+
+Inspection without building: recipe `{"operation":"inspect","family":"human","source":"male"}`, then `python factory/studio.py inspect.json`. Returns actual joint coordinates and part bounds, not a long source listing. Creature inspection uses a native creature GLB path.
+
+All sculpt strokes may specify an `anchor` bone. Then center is an offset in meters from that joint, in the bind-space axes (not local rotation axes).
+
+In the existing Creature Factory v2 recipe, optional `studioSculpt` accepts the same stroke list. The operation runs on Organic before garment fitting, paint and atlas creation. The original skeleton and motion are unchanged; the existing factory quality gate is still required. Example:
+
+```json
+"studioSculpt": [
+  {"op":"push","anchor":"chest","center":[0,0.12,0],"radius":[0.09,0.09,0.09],"delta":[0,0.004,0]}
+]
+```
+
+This optional field does not change any legacy recipe. The regression uses the real gravehound recipe to prove the new operation changes the exported Organic mesh without altering its animation or rig, and verifies its native package. New arbitrary skeletons are still exported as isolated modules until their movement semantics are implemented.
+
 ## Regression / reusable examples
 
 ```sh
