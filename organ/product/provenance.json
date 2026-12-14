@@ -1,0 +1,83 @@
+{
+  "environment": {
+    "blender": "Blender 4.0.2",
+    "jsonschema": "4.26.0",
+    "machine": "x86_64",
+    "manifold3d": "3.5.3",
+    "node": "v22.23.5",
+    "numpy": "2.3.5",
+    "pillow": "11.3.0",
+    "playwright": "1.51.0",
+    "python": "3.12.16",
+    "scipy": "1.17.0",
+    "vtk": "9.3.1",
+    "xatlas": "0.0.11"
+  },
+  "recipe": "3b32ad0875bdb92c3620129d0dc14664ede95e95da6b900ed05cf1ced75939bc",
+  "request": {
+    "base": "organ",
+    "branches": [
+      {
+        "at": "Root",
+        "name": "tendon",
+        "part": "tendril",
+        "start": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "mesh": {
+      "backend": "blender",
+      "triangles": 3600,
+      "voxelMm": 6
+    },
+    "muscles": [
+      {
+        "at": "tendon_0",
+        "end": [
+          -15,
+          70,
+          -20
+        ],
+        "radii": [
+          45,
+          41
+        ],
+        "start": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "tracks": [
+      {
+        "bone": "tendon_1",
+        "clip": "Pulse",
+        "keys": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.5,
+            -18,
+            8,
+            4
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "sources": "8ace6860a67f0be446f51a87137bf0cb6b20e52709ed00c1a336577eba8cb9c6"
+}

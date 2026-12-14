@@ -1,0 +1,70 @@
+{
+  "environment": {
+    "jsonschema": "4.26.0",
+    "machine": "x86_64",
+    "manifold3d": "3.5.3",
+    "node": "v22.23.5",
+    "numpy": "2.3.5",
+    "pillow": "11.3.0",
+    "playwright": "1.51.0",
+    "python": "3.12.16",
+    "scipy": "1.17.0",
+    "vtk": "9.3.1",
+    "xatlas": "0.0.11"
+  },
+  "recipe": "ec51bafbe510e1b3e457a45c418b219a1b4e59c59eb282513205a6c690b8655b",
+  "request": {
+    "base": "raider",
+    "brush": [
+      {
+        "at": "pelvis",
+        "offset": [
+          0,
+          70,
+          0
+        ],
+        "push": [
+          0,
+          0,
+          3
+        ],
+        "radius": 220
+      }
+    ],
+    "patch": {
+      "family": "human_female",
+      "shape": {
+        "build": 0,
+        "hair": "native",
+        "jaw": -1
+      }
+    },
+    "tracks": [
+      {
+        "bone": "head",
+        "clip": "GuardBlade",
+        "keys": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.5,
+            2,
+            6,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "sources": "8ace6860a67f0be446f51a87137bf0cb6b20e52709ed00c1a336577eba8cb9c6"
+}

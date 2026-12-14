@@ -1,0 +1,29 @@
+{
+  "animation": "blade",
+  "brief": "Человек из уличной банды. Короткая стрижка, шрам и выцветшая рабочая одежда.",
+  "equipment": {
+    "weapon": "field_cleaver"
+  },
+  "family": "human_female",
+  "id": "raider",
+  "label": "Хищник",
+  "layers": {
+    "pants": true,
+    "shirt": true,
+    "shoes": true
+  },
+  "materials": {
+    "Shirt": {
+      "color": "#866754",
+      "roughness": 0.93
+    }
+  },
+  "modules": [],
+  "shape": {
+    "build": 0,
+    "hair": "native",
+    "jaw": -1,
+    "scar": true
+  },
+  "version": 1
+}

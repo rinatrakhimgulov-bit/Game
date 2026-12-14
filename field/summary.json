@@ -1,0 +1,16 @@
+{
+  "assetBytes": 2848576,
+  "cached": [],
+  "clipCount": 13,
+  "first": [
+    "LowBlade skin contact Shirt",
+    "DownBlade skin contact Pants"
+  ],
+  "issues": 4,
+  "model": "enemies_raider.glb",
+  "name": "field",
+  "path": "products/field/ec51bafbe510e1b3e457a45c418b219a1b4e59c59eb282513205a6c690b8655b-proof",
+  "seconds": 74.263,
+  "status": "manual_review",
+  "triangles": 43976
+}
