@@ -66,7 +66,7 @@ def layer(fields,profile,spec,salt):
         v=.9+.12*coarse+.06*fine
         tint=np.stack([1-.10*veins,1-.28*veins,1-.17*veins],axis=-1)
     elif profile=="fabric":
-        threads=int(bounded(spec.get("threads",48),8,fields.size//5))
+        threads=int(bounded(spec.get("threads",min(48,fields.size//5)),8,fields.size//5))
         warp=np.cos(2*np.pi*threads*x);weft=np.cos(2*np.pi*threads*y)
         interleave=np.cos(np.pi*2*(threads//2)*x)*np.cos(np.pi*2*(threads//2)*y)
         weave=.5*(warp+weft)+.22*interleave
@@ -123,7 +123,7 @@ def synthesize(recipe):
     f=Fields(size,seed)
     base,r,m,h=layer(f,recipe["base"]["profile"],recipe["base"],10)
     layers=recipe.get("layers",[]);ensure(len(layers)<=8,"Eight overlay maximum")
-    coverage=[]
+    coverage=[];f.cache.clear()
     for i,spec in enumerate(layers):
         a=mask(f,spec.get("mask",{}),110+i*19)
         b,rr,mm,hh=layer(f,spec["profile"],spec,200+i*31)
@@ -132,6 +132,7 @@ def synthesize(recipe):
         r=r*(1-a)+rr*a;m=m*(1-a)+mm*a
         h=h*(1-a)+hh*a+a*bounded(spec.get("heightOffsetMm",0),-1,1)
         coverage.append({"profile":spec["profile"],"meanOpacity":float(a.mean()),"maxOpacity":float(a.max())})
+        f.cache.clear()
     normal=normal_from_height(h,span)
     ensure(np.isfinite(normal).all() and (normal[:,:,2]>0).all(),"Invalid normals")
     # Encode scalar data as RGB for Astra's current separate map slots.
