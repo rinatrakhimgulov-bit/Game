@@ -12,6 +12,7 @@ from PIL import Image
 from compile_asset import ensure
 from .materials import color
 from .surface_paint import surface_paint, noise3
+from .normal_atlas import bake_normal, source_normals
 
 def position_map(p, t, uv, size, conflict_faces=None):
     pos = np.full((size,size,3), np.nan, np.float32)
@@ -218,6 +219,12 @@ def bake_skin(p,t,job,rig,out,size=2048):
         albedo[y,x]=np.uint8(np.clip(rgb,0,1)*255+.5)
         rough[y,x]=np.uint8(np.clip(.82+.18*(fine-.5)+.07*(pores-.5),.55,.97)*255+.5)
     del pos
+    normal=None
+    if job['materials'].get('normalProfile')=='bind_microrelief_v1':
+        normal,normal_stats=bake_normal(p[src],faces,uv*[1,-1]+[0,1],
+                                        source_normals(p,src,faces),size,valid,seed)
+        stats.update(normal_stats)
+        ensure(normal_stats['normalDegenerateUV']==0,'Degenerate UV in normal atlas')
     distance,indices=distance_transform_edt(~valid,return_indices=True)
     rim=(~valid)&(distance<=6)
     albedo[rim]=albedo[indices[0][rim],indices[1][rim]]
@@ -227,6 +234,16 @@ def bake_skin(p,t,job,rig,out,size=2048):
         leaf=job["id"]+"_atlas_"+slot.lower()+".webp"
         Image.fromarray(pixels).convert("RGB").save(out/("textures_"+leaf),"WEBP",quality=94,method=5)
         maps[slot]="assets/textures/"+leaf
+    if normal is not None:
+        normal[rim]=normal[indices[0][rim],indices[1][rim]]
+        leaf=job['id']+'_atlas_normalmap.webp'
+        normal_path=out/('textures_'+leaf)
+        Image.fromarray(normal).save(normal_path,'WEBP',lossless=True,method=4)
+        with Image.open(normal_path) as check:
+            ensure(np.array_equal(np.asarray(check.convert('RGB')),normal),'Normal map roundtrip')
+        maps['normalMap']='assets/textures/'+leaf
+        stats.update(normalProfile='bind_microrelief_v1',normalBytes=normal_path.stat().st_size,
+                     normalSha256=hashlib.sha256(normal_path.read_bytes()).hexdigest())
     stats.update(size=size,covered=int(valid.sum()),coverage=float(valid.mean()),
                  conflicts=int(conflict.sum()),paddingTexels=int(rim.sum()),
                  triangles=len(t),sourceGeometry=hashlib.sha256(
