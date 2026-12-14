@@ -265,7 +265,8 @@
     "handProfile": {
       "enum": [
         "standard",
-        "articulated_v1"
+        "articulated_v1",
+        "articulated_v2"
       ]
     }
   },
