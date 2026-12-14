@@ -67,7 +67,9 @@ def capture(dist, job, out):
                 def shot(name, element):
                     page.wait_for_timeout(400)
                     file = name + ".jpg"
-                    page.locator(element).screenshot(path=out / file, quality=94, timeout=45000)
+                    page.locator(element).screenshot(
+                        type="jpeg", path=out / file, quality=94, timeout=45000
+                    )
                     with Image.open(out / file) as im:
                         ensure(max(ImageStat.Stat(im).stddev) > 8, "Blank shot " + name)
                     shots.append(file)
