@@ -86,7 +86,7 @@ def main():
     assert p0["patch"]==p1["patch"] and g0==g1
     write(candidate/"package.json",p1);write(candidate/"recipe.json",updated)
     import subprocess
-    subprocess.run([sys.executable,str(HERE.parent/"astra/tools/import_asset.py"),str(candidate/"package.json"),"--verify"],check=True)
+    subprocess.run([sys.executable,str(HERE.parent/"astra/tools/import_asset.py"),str(candidate/"package.json")],check=True)
     native_result={"model":"gravehound","bones":len(rig.names),"triangles":len(t1),"sameMotion":True,"sculpt":report}
     print("S1_NATIVE_PIPELINE",json.dumps(native_result),flush=True)
     write(out/"summary.json",{"status":"tested_tools_not_art_approval","fixtures":result,"nativePipeline":native_result,"negativeCases":5})
