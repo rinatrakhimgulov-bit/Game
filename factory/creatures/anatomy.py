@@ -14,6 +14,8 @@ class Rig:
         self.parents = []
         self.chains = []
         self.quad = q = job["family"] == "grave_quadruped"
+        self.sculpt_profile = job.get("sculptProfile", "standard")
+        ensure(self.sculpt_profile == "standard" or not q, "Withered skull requires biped")
         self.shape = a = {
             **dict.fromkeys(
                 "spine chest shoulders pelvis legs arms bulk palm paw skull jaw".split(), 1.0
@@ -125,14 +127,23 @@ def body(r):
     m("neck", c, n, [0.149, 0.136], 0.042)
     m("neck", n, b, [0.102, 0.108], 0.045)
     sz = a["skull"]
-    m("head", b + [0, 0.037, -0.056], b + [0, 0.009, 0.081], [0.102 * sz, 0.113 * sz], 0.016)
-    m(
-        "head",
-        b + [0, 0.018, 0.046],
-        b + [0, -0.014, (0.205 if q else 0.118) * a["jaw"]],
-        [0.068 * sz, 0.044],
-        0.016,
-    )
+    if r.sculpt_profile == "withered_skull_v1":
+        # Separate cranium, temporal region and short facial bridge.
+        m("head", b + [0, 0.045, -0.061], b + [0, 0.079, 0.025], [0.100 * sz, 0.105], 0.016)
+        m("head", b + [0, 0.025, -0.027], b + [0, -0.034, 0.064], [0.078 * sz, 0.071], 0.024)
+        m("head", b + [0, 0.035, 0.063], b + [0, -0.018, 0.098], [0.031, 0.026], 0.010)
+        for side in (-1, 1):
+            m("head", b + [side * 0.064, 0.012, 0.008], b + [side * 0.052, -0.027, 0.079], [0.027, 0.031], 0.014)
+    else:
+        m("head", b + [0, 0.037, -0.056], b + [0, 0.009, 0.081], [0.102 * sz, 0.113 * sz], 0.016)
+        m(
+            "head",
+            b + [0, 0.018, 0.046],
+            b + [0, -0.014, (0.205 if q else 0.118) * a["jaw"]],
+            [0.068 * sz, 0.044],
+            0.016,
+        )
+
     for s, f in SIDES:
         side = 1 - s * a["asymmetry"]
         rad = a["bulk"] * side

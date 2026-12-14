@@ -12,6 +12,7 @@ import compile_asset as f
 from creatures.build import checked
 from creatures.anatomy import accessories, appendages, Parts
 from creatures.motion import pose, ATTACK
+from creatures.sculpt_profiles import withered_skull
 
 
 def fixture(quad=False):
@@ -61,6 +62,20 @@ class Contracts(unittest.TestCase):
                 for name in support:
                     np.testing.assert_allclose(frame.world(name)[0], b.j[name], atol=0.012)
             self.assertGreater(pose(b, "Walk", 0.25, {}).world("foot_l")[0][1], 0.13)
+
+    def test_withered_profile_is_opt_in(self):
+        normal = Parts(checked(fixture()))
+        appendages(normal)
+        custom = Parts(checked(dict(fixture(), sculptProfile="withered_skull_v1")))
+        appendages(custom)
+        withered_skull(custom)
+        self.assertIn("Carapace", normal.groups)
+        self.assertNotIn("Carapace", custom.groups)
+        self.assertIn("SkullArch", custom.groups)
+        self.assertIn("Mandible", custom.groups)
+        self.assertIn("Claws", custom.groups)
+        with self.assertRaisesRegex(ValueError, "requires biped"):
+            checked(dict(fixture(True), sculptProfile="withered_skull_v1"))
 
     def test_new_part_from_external_glb(self):
         # Exercise the adapter without depending on an outside model provider.

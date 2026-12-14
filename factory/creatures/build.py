@@ -7,6 +7,7 @@ from .anatomy import Rig, body, Parts, appendages, accessories
 from .geometry import unwrap
 from .materials import tissue, color, paint, PALETTE
 from .motion import bake
+from .sculpt_profiles import withered_skull
 
 
 def checked(job):
@@ -33,6 +34,8 @@ def compose(job, work, out):
     points, tri, weights = volume.sculpt(r)
     parts.add("Organic", "skin", points, tri, weights)
     appendages(parts)
+    if r.sculpt_profile == "withered_skull_v1":
+        withered_skull(parts)
     for name, mat, bind, points, data, ridge in optional:
         if ridge is None:
             parts.add(name, mat, points, data, bind)

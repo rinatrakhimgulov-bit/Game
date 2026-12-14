@@ -216,6 +216,12 @@
       },
       "maxItems": 8,
       "uniqueItems": true
+    },
+    "sculptProfile": {
+      "enum": [
+        "standard",
+        "withered_skull_v1"
+      ]
     }
   },
   "required": [
