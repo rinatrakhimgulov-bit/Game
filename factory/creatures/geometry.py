@@ -37,6 +37,7 @@ class Volume:
 
     def __init__(self):
         self.forms = []
+        self.cuts = []
 
     def muscle(self, bone, a, b, radius, k=0.022, axis=(1, 0, 0)):
         a, b = np.asarray(a), np.asarray(b)
@@ -53,6 +54,13 @@ class Volume:
         extent = np.linalg.norm(frame * radii**2, axis=1) + k + 0.03
         self.forms.append((bone, mid, frame, min(radii), extent, k))
 
+    def carve(self, center, radii, softness=0.004):
+        """Subtract an ellipsoid from the continuous solid before triangulation."""
+        c, r = np.asarray(center, float), np.asarray(radii, float)
+        ensure(c.shape == r.shape == (3,) and np.isfinite(c).all() and
+               np.isfinite(r).all() and min(r) > 0 and softness > 0, "Invalid sculpt cut")
+        self.cuts.append((c, r, softness))
+
     def sculpt(self, rig, target=22000, step=0.011):
         low = np.min([c - e for _, c, _, _, e, _ in self.forms], 0)
         high = np.max([c + e for _, c, _, _, e, _ in self.forms], 0)
@@ -68,6 +76,18 @@ class Volume:
             dist = (np.linalg.norm(q, axis=-1) - 1) * s
             old = grid[region]
             old[:] = np.minimum(old, dist) - np.maximum(k - abs(old - dist), 0) ** 2 / (4 * k)
+        for c, r, k in self.cuts:
+            extent = r + k + 0.025
+            lo = np.maximum(0, np.floor((c - extent - low) / step).astype(int))
+            hi = np.minimum(shape, np.ceil((c + extent - low) / step).astype(int) + 1)
+            if np.any(hi <= lo):
+                continue
+            region = tuple(map(slice, lo, hi))
+            p = np.moveaxis(np.indices(hi - lo, dtype=np.float32), 0, -1)
+            q = ((p + lo) * step + low - c) / r
+            inverse = (1 - np.linalg.norm(q, axis=-1)) * min(r)
+            old = grid[region]
+            old[:] = np.maximum(old, inverse) + np.maximum(k - abs(old - inverse), 0) ** 2 / (4 * k)
         data = vtkImageData()
         data.SetDimensions(*map(int, shape))
         data.SetSpacing(step, step, step)
@@ -114,6 +134,8 @@ class Volume:
                 np.add.at(ave, t[:, i], w[t[:, (i + 1) % 3]])
             w = w * 0.38 + 0.62 * ave / ave.sum(1, keepdims=True)
         self.stats = dict(sourceFaces=initial, finalFaces=len(t), voxelMm=step * 1000, **topology(p, t))
+        if self.cuts:
+            self.stats["subtractiveCuts"] = len(self.cuts)
         ensure(
             self.stats["components"] == 1 and not (self.stats["boundary"] or self.stats["nonManifold"]),
             "Disconnected or open organic surface. Adjust joint spacing or radii.",

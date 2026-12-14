@@ -46,3 +46,27 @@ def withered_skull(parts):
                     [.007,.006,.002],sides=7)
     add("Mouth", "cavity", "jaw",
         [b+[0,-.081,.037], b+[0,-.084,.092]], [.038,.028],flat=.65)
+
+def carved_skull(parts):
+    """Use a continuous carved skull, retaining only the articulated jaw and teeth."""
+    withered_skull(parts)
+    for name in ("SkullArch", "SkullCheek", "Orbit", "Eyes", "NasalCavity"):
+        parts.groups.pop(name, None)
+        parts.mats.pop(name, None)
+
+def shade_recesses(colors, p, rig):
+    """Bake subdued inner-socket coloration into the continuous skin vertices."""
+    import numpy as np
+    local = p - rig.j["head"]
+    tint = np.ones(len(p))
+    for cx, cy, cz, rx, ry, rz in (
+        (-.046,.036,.107,.041,.035,.075),
+        (.046,.036,.107,.041,.035,.075),
+        (0,-.013,.115,.023,.032,.055),
+        (-.068,-.017,.088,.024,.025,.045),
+        (.068,-.017,.088,.024,.025,.045),
+    ):
+        q = (local - [cx,cy,cz]) / [rx,ry,rz]
+        d = np.linalg.norm(q, axis=1)
+        tint = np.minimum(tint, .26+.74*np.clip((d-.55)/.75,0,1))
+    return colors * tint[:,None]

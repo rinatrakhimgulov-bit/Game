@@ -12,7 +12,8 @@ import compile_asset as f
 from creatures.build import checked
 from creatures.anatomy import accessories, appendages, Parts
 from creatures.motion import pose, ATTACK
-from creatures.sculpt_profiles import withered_skull
+from creatures.sculpt_profiles import withered_skull, carved_skull
+from creatures.anatomy import body
 
 
 def fixture(quad=False):
@@ -76,6 +77,19 @@ class Contracts(unittest.TestCase):
         self.assertIn("Claws", custom.groups)
         with self.assertRaisesRegex(ValueError, "requires biped"):
             checked(dict(fixture(True), sculptProfile="withered_skull_v1"))
+
+    def test_carved_skull_profile(self):
+        r = checked(dict(fixture(), sculptProfile="withered_skull_v2"))
+        volume = body(r)
+        self.assertEqual(len(volume.cuts), 5)
+        self.assertEqual(len(body(checked(fixture())).cuts), 0)
+        parts = Parts(r)
+        appendages(parts)
+        carved_skull(parts)
+        for name in ("Orbit", "Eyes", "NasalCavity", "SkullArch", "SkullCheek"):
+            self.assertNotIn(name, parts.groups)
+        self.assertIn("Mandible", parts.groups)
+        self.assertIn("Teeth", parts.groups)
 
     def test_new_part_from_external_glb(self):
         # Exercise the adapter without depending on an outside model provider.

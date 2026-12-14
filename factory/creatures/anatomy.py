@@ -127,7 +127,7 @@ def body(r):
     m("neck", c, n, [0.149, 0.136], 0.042)
     m("neck", n, b, [0.102, 0.108], 0.045)
     sz = a["skull"]
-    if r.sculpt_profile == "withered_skull_v1":
+    if r.sculpt_profile in ("withered_skull_v1", "withered_skull_v2"):
         # Separate cranium, temporal region and short facial bridge.
         m("head", b + [0, 0.045, -0.061], b + [0, 0.079, 0.025], [0.100 * sz, 0.105], 0.016)
         m("head", b + [0, 0.025, -0.027], b + [0, -0.034, 0.064], [0.078 * sz, 0.071], 0.024)
@@ -144,6 +144,14 @@ def body(r):
             0.016,
         )
 
+    if r.sculpt_profile == "withered_skull_v2":
+        # Integral brow and cheek volumes, instead of hard attached brow pieces.
+        for side in (-1, 1):
+            m("head", b + [side*.018,.060,.077], b + [side*.075,.053,.054], [.018,.025], .014)
+            m("head", b + [side*.070,-.004,.045], b + [side*.046,-.030,.083], [.020,.025], .012)
+            v.carve(b + [side*.046,.036,.107], [.032,.025,.061], .004)
+            v.carve(b + [side*.068,-.017,.088], [.017,.018,.036], .004)
+        v.carve(b + [0,-.013,.115], [.016,.024,.044], .004)
     for s, f in SIDES:
         side = 1 - s * a["asymmetry"]
         rad = a["bulk"] * side

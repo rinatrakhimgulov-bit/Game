@@ -7,7 +7,7 @@ from .anatomy import Rig, body, Parts, appendages, accessories
 from .geometry import unwrap
 from .materials import tissue, color, paint, PALETTE
 from .motion import bake
-from .sculpt_profiles import withered_skull
+from .sculpt_profiles import withered_skull, carved_skull, shade_recesses
 
 
 def checked(job):
@@ -31,11 +31,14 @@ def compose(job, work, out):
     optional = list(accessories(r, job, credits))
     parts = Parts(r)
     volume = body(r)
-    points, tri, weights = volume.sculpt(r)
+    points, tri, weights = (volume.sculpt(r, target=28000, step=0.0085)
+                            if r.sculpt_profile == "withered_skull_v2" else volume.sculpt(r))
     parts.add("Organic", "skin", points, tri, weights)
     appendages(parts)
     if r.sculpt_profile == "withered_skull_v1":
         withered_skull(parts)
+    elif r.sculpt_profile == "withered_skull_v2":
+        carved_skull(parts)
     for name, mat, bind, points, data, ridge in optional:
         if ridge is None:
             parts.add(name, mat, points, data, bind)
@@ -54,6 +57,8 @@ def compose(job, work, out):
         p, t, w = parts.mesh(name)
         src, faces, uv = unwrap(p, t)
         colors = paint(p, t, job, mat)
+        if name == "Organic" and r.sculpt_profile == "withered_skull_v2":
+            colors = shade_recesses(colors, p, r)
         shade = color(job["materials"], mat)
         surfaces[alias] = {**maps, "tile": True} if mat not in ("glow", "cavity") else {}
         single = File(r)

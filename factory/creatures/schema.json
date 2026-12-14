@@ -220,7 +220,8 @@
     "sculptProfile": {
       "enum": [
         "standard",
-        "withered_skull_v1"
+        "withered_skull_v1",
+        "withered_skull_v2"
       ]
     }
   },
