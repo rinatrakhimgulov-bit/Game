@@ -1,0 +1,36 @@
+name: Modular anatomy M6 thumb opposition
+on:
+  push:
+    branches: [astra/external-character-pipeline]
+    paths:
+      - '.github/workflows/grip-opposition.yml'
+      - 'factory/creatures/grip_opposition.py'
+      - 'factory/tests/grip_opposition.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q -r factory/requirements.txt
+      - name: Compare static contact with and without opposition
+        env:
+          M6_OUT: m6-output
+        run: |
+          set -o pipefail
+          python factory/tests/grip_opposition.py -v 2>&1 | tee m6-test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: astra-grip-opposition-m6
+          path: |
+            m6-output/
+            m6-test.log
+            factory/creatures/grip_opposition.py
+            factory/tests/grip_opposition.py
+            .github/workflows/grip-opposition.yml
