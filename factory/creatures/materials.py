@@ -12,6 +12,7 @@ PALETTE = {
     "cavity": "#200e14",
     "glow": "#ff480e",
     "chitin": "#51403e",
+    "cloth": "#70614d",
 }
 
 
@@ -81,3 +82,27 @@ def paint(p, t, job, mat):
         tint = np.clip(0.18 - 0.28 * marbling, 0, 0.4)
         return np.clip(value[:, None] * (1 - tint[:, None] * [0.1, 0.85, 0.77]), 0.03, 1)
     return np.clip(np.repeat(value[:, None], 3, 1), 0.05, 1)
+
+def cloth_maps(job,out):
+    """Matte woven fabric, distinct from the existing organic maps."""
+    size=512
+    rng=np.random.default_rng(job["seed"]+330)
+    y,x=np.indices((size,size))*2*np.pi/size
+    n=gaussian_filter(rng.normal(size=(size,size)),9,mode="wrap")
+    n=n/max(n.std(),1e-8)
+    warp=np.cos(64*x)
+    weft=np.cos(64*y)
+    weave=.5*warp+.5*weft
+    shade=np.clip(.69+.085*n+.045*weave,.32,.94)
+    h=.15*weave+.035*n
+    dx=(np.roll(h,1,1)-np.roll(h,-1,1))*.45
+    dy=(np.roll(h,1,0)-np.roll(h,-1,0))*.45
+    normal=np.stack([dx,-dy,np.ones_like(h)],axis=2)
+    normal=.5+.5*normal/np.linalg.norm(normal,axis=2,keepdims=True)
+    rough=np.clip(.94+.025*n,.82,1)
+    maps={}
+    for name,pixels in (("map",shade),("normalMap",normal),("roughnessMap",rough)):
+        leaf=job["id"]+"_cloth_"+name.lower()+".webp"
+        Image.fromarray(np.uint8(pixels*255)).convert("RGB").save(out/("textures_"+leaf),"WEBP",quality=90,method=5)
+        maps[name]="assets/textures/"+leaf
+    return maps

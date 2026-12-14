@@ -91,6 +91,20 @@ class Contracts(unittest.TestCase):
         self.assertIn("Mandible", parts.groups)
         self.assertIn("Teeth", parts.groups)
 
+    def test_scavenger_cloth_meshes(self):
+        from creatures.garments import fit_scavenger
+        r = checked(dict(fixture(), garmentProfile="scavenger_rags_v1"))
+        parts = Parts(r)
+        fit_scavenger(parts)
+        self.assertEqual(set(parts.groups), {"ScavengerHood", "ScavengerMantle", "ScavengerLappets", "ScavengerBelt"})
+        for name in parts.groups:
+            p,t,w = parts.mesh(name)
+            self.assertTrue(np.isfinite(p).all())
+            self.assertTrue((np.linalg.norm(np.cross(p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]]),axis=1)>1e-10).all())
+            np.testing.assert_allclose(w.sum(axis=1),1)
+        with self.assertRaisesRegex(ValueError, "requires biped"):
+            checked(dict(fixture(True), garmentProfile="scavenger_rags_v1"))
+
     def test_new_part_from_external_glb(self):
         # Exercise the adapter without depending on an outside model provider.
         with tempfile.TemporaryDirectory() as d:

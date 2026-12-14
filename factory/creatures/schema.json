@@ -173,6 +173,10 @@
             }
           },
           "required": []
+        },
+        "cloth": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
         }
       },
       "required": []
@@ -222,6 +226,12 @@
         "standard",
         "withered_skull_v1",
         "withered_skull_v2"
+      ]
+    },
+    "garmentProfile": {
+      "enum": [
+        "none",
+        "scavenger_rags_v1"
       ]
     }
   },

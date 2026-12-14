@@ -5,7 +5,8 @@ import numpy as np
 from compile_asset import load, HERE, CATALOG, ensure, digest, write, File, external
 from .anatomy import Rig, body, Parts, appendages, accessories
 from .geometry import unwrap
-from .materials import tissue, color, paint, PALETTE
+from .materials import tissue, color, paint, PALETTE, cloth_maps
+from .garments import fit_scavenger
 from .motion import bake
 from .sculpt_profiles import withered_skull, carved_skull, shade_recesses
 
@@ -44,8 +45,11 @@ def compose(job, work, out):
             parts.add(name, mat, points, data, bind)
         else:
             parts.curve(name, mat, bind, points, data, ridge=ridge)
+    if r.garment_profile == "scavenger_rags_v1":
+        fit_scavenger(parts)
     ensure(len(parts.groups) <= 42, "More than 42 mesh groups")
     maps = tissue(job, out, credits)
+    fabric = cloth_maps(job, out) if r.garment_profile != "none" else {}
     actor = File(r)
     groups = {}
     surfaces = {}
@@ -60,7 +64,7 @@ def compose(job, work, out):
         if name == "Organic" and r.sculpt_profile == "withered_skull_v2":
             colors = shade_recesses(colors, p, r)
         shade = color(job["materials"], mat)
-        surfaces[alias] = {**maps, "tile": True} if mat not in ("glow", "cavity") else {}
+        surfaces[alias] = {**(fabric if mat == "cloth" else maps), "tile": True} if mat not in ("glow", "cavity") else {}
         single = File(r)
         for dest in [actor, single]:
             dest.mesh(
@@ -72,13 +76,13 @@ def compose(job, work, out):
                 uv=uv,
                 weights=w,
                 colors=colors,
-                rough={"muscle": 0.54, "chitin": 0.48, "bone": 0.78}.get(mat, 0.84),
+                rough={"muscle": 0.54, "chitin": 0.48, "bone": 0.78, "cloth": 0.96}.get(mat, 0.84),
             )
             material = dest.doc["materials"][-1]
             material["pbrMetallicRoughness"]["baseColorFactor"] = [*shade, 1.0]
             if mat == "glow":
                 material["emissiveFactor"] = shade.tolist()
-            if name == "WingMembrane":
+            if name == "WingMembrane" or mat == "cloth":
                 material["doubleSided"] = True
         keep = np.argsort(-w, axis=1)[:, :4]
         influences = np.unique(keep[np.take_along_axis(w, keep, axis=1) > 0])
@@ -94,7 +98,7 @@ def compose(job, work, out):
     else:
         bake(r, job["animation"], path)
     files = {}
-    for dest in [model, motion, *maps.values()]:
+    for dest in [model, motion, *maps.values(), *fabric.values()]:
         name = dest[7:].replace("/", "_")
         files[dest] = {"file": name, "sha256": digest(out / name)}
     support = ["foot_r", "foot_l"] + (["hand_r", "hand_l"] if r.quad else [])

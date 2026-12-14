@@ -15,6 +15,8 @@ class Rig:
         self.chains = []
         self.quad = q = job["family"] == "grave_quadruped"
         self.sculpt_profile = job.get("sculptProfile", "standard")
+        self.garment_profile = job.get("garmentProfile", "none")
+        ensure(self.garment_profile == "none" or not q, "Garment profile requires biped")
         ensure(self.sculpt_profile == "standard" or not q, "Withered skull requires biped")
         self.shape = a = {
             **dict.fromkeys(
@@ -124,8 +126,12 @@ def body(r):
     m("pelvis", h + [0, -0.046, 0], h + 0.35 * (w - h), [0.158 * a["pelvis"], 0.136])
     m("waist", h + 0.19 * (w - h), w + 0.42 * (c - w), [0.127 * a["bulk"], 0.122], 0.047)
     m("chest", w + 0.29 * (c - w), c, [0.22 * a["chest"], 0.21 if q else 0.161], 0.059)
-    m("neck", c, n, [0.149, 0.136], 0.042)
-    m("neck", n, b, [0.102, 0.108], 0.045)
+    if r.garment_profile == "scavenger_rags_v1":
+        m("neck", c, n, [0.118, 0.106], 0.037)
+        m("neck", n, b, [0.083, 0.089], 0.037)
+    else:
+        m("neck", c, n, [0.149, 0.136], 0.042)
+        m("neck", n, b, [0.102, 0.108], 0.045)
     sz = a["skull"]
     if r.sculpt_profile in ("withered_skull_v1", "withered_skull_v2"):
         # Separate cranium, temporal region and short facial bridge.
@@ -384,7 +390,8 @@ def appendages(parts):
                 off = i - (a["digits"] - 1) * 0.5
                 p = j[name]
                 size = a["palm"] * (1 - 0.5 * s * a["asymmetry"])
-                tip = p + np.array([s * 0.052 * off, -0.154 + 0.018 * abs(off), 0.047]) * size
+                short = 0.78 if r.garment_profile == "scavenger_rags_v1" else 1.0
+                tip = p + np.array([s * 0.052 * off, -0.154 + 0.018 * abs(off), 0.047]) * size * short
                 add(
                     "Digits",
                     "muscle",
@@ -398,9 +405,9 @@ def appendages(parts):
                     name,
                     [
                         tip + [0, 0.014, -0.007],
-                        tip + [0, -0.046, 0.012],
-                        tip + [-s * 0.014, -0.091, 0.067],
-                        tip + [-s * 0.039, -0.093, 0.125],
+                        tip + np.array([0, -0.046, 0.012]) * short,
+                        tip + np.array([-s * 0.014, -0.091, 0.067]) * short,
+                        tip + np.array([-s * 0.039, -0.093, 0.125]) * short,
                     ],
                     [0.023, 0.019, 0.011, 0.0015],
                     ridge=0.13,

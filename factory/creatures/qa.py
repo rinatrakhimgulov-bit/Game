@@ -111,10 +111,13 @@ def inspect(job, root, r, package, volume, modules, report):
                 )
                 organic = poly(pose[spans["Organic"]], faces["Organic"])
                 rec["contactTriangles"] = {}
-                for name in ["Claws", "Teeth", "Ribs", "Tail", "WingSpars"]:
+                cloth = [name for name in spans if modules[name]["material"].endswith("_cloth")]
+                for name in ["Claws", "Teeth", "Ribs", "Tail", "WingSpars", *cloth]:
                     if name in spans:
                         hits = contacts(poly(pose[spans[name]], faces[name]), organic)
                         rec["contactTriangles"][name] = len(np.unique(hits[:, 0]))
+                        if name in cloth and rec["contactTriangles"][name] > max(3, len(faces[name])*.02):
+                            flags.append(f"{role} clothing contact {name}")
         rec.update(
             maxPlantDriftMm=round(1000 * max(gaps), 2),
             minPadOffsetMm=round(1000 * min(sink), 2),
