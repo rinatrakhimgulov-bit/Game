@@ -100,6 +100,14 @@ def repair_sparse_conflicts(p,src,faces,uv,size):
     scale=.875
     base_uv=np.asarray(uv,dtype=float)*scale
     affected=set()
+    # Record conflicts before rescaling; a disappearing sampled pixel must
+    # not be mistaken for an actual repair of the original triangles.
+    original_pos,original_valid,original_conflict=position_map(
+        p[src],faces,uv*[1,-1]+[0,1],size,affected)
+    has_conflicts=bool(original_conflict.any())
+    del original_pos,original_valid,original_conflict
+    if not has_conflicts or len(affected)<2 or len(affected)>cap:
+        return None
     # The final atlas is always re-rasterized, including after any face move.
     for _ in range(4):
         if not affected:
