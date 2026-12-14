@@ -1,0 +1,46 @@
+name: Standalone Iskazhenie game backup
+on:
+  push:
+    branches: [archive/game-client-s4-1]
+    paths: ['.github/workflows/game-client-backup.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm ci --prefix astra
+          npm test --prefix astra
+          npm run build --prefix astra
+      - name: Archive independently runnable game
+        run: |
+          mkdir -p backup
+          python - <<'PY'
+          import hashlib,json,zipfile
+          from pathlib import Path
+          dist=Path('astra/dist')
+          path=Path('backup/ISKAZHENIE_Game_R12_S4_1.zip')
+          assert (dist/'index.html').is_file() and (dist/'astra.js').is_file()
+          names=[p for p in dist.rglob('*') if p.is_file()]
+          with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+              for p in sorted(names):z.write(p,p.relative_to(dist))
+              z.writestr('START.txt','Run from extracted directory: python -m http.server 8000\nOpen http://localhost:8000/ in a browser.\nNative desktop/mobile installer is not included.\nSource snapshot: 4c61d522a776c71ab286efac26b98b89986a8573\n')
+          with zipfile.ZipFile(path) as z:
+              assert z.testzip() is None
+              for p in names:assert p.read_bytes()==z.read(p.relative_to(dist).as_posix())
+          print('GAME_BACKUP',json.dumps({'source':'4c61d522a776c71ab286efac26b98b89986a8573','files':len(names)+1,'bytes':path.stat().st_size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ISKAZHENIE_Game_R12_S4_1
+          path: backup/
+          compression-level: 0
