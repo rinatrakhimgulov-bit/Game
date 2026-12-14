@@ -186,10 +186,10 @@ class Contracts(unittest.TestCase):
 
     def test_sparse_uv_repair_preserves_source_geometry(self):
         from creatures.unique_atlas import repair_sparse_conflicts, position_map
-        uv=np.array([[(x+.06)/20,(y+.06)/20],
+        uv=np.array([[[(x+.06)/20,(y+.06)/20],
                      [(x+.94)/20,(y+.06)/20],
                      [(x+.06)/20,(y+.94)/20]]
-                    for y in range(20) for x in range(20)).reshape(-1,2)
+                    for y in range(20) for x in range(20)]).reshape(-1,2)
         p=np.column_stack([uv,np.repeat(np.arange(400)*.01,3)])
         faces=np.arange(len(p)).reshape(-1,3)
         src=np.arange(len(p))
