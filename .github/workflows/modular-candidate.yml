@@ -23,10 +23,10 @@ jobs:
           python -m playwright install --with-deps chromium
           npm ci --prefix astra
       - name: Run isolated full candidate
-        run: python factory/run.py --out factory/out-m2 --job scavenger_fusion
+        run: python factory/run.py --out factory/out-m3 --job scavenger_hands
       - name: Archive actual candidate and reports
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: scavenger-m2-full-candidate
-          path: factory/out-m2/
+          name: scavenger-m3-full-candidate
+          path: factory/out-m3/
