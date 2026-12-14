@@ -1,5 +1,6 @@
 import catalog from '../assets/catalog.json' with { type: 'json' };
 import { impact } from './impact.js';
+import { createAtmosphere, atmosphereOptions } from './atmosphere.js';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { library, wardrobe, opponent } from './content.js';
@@ -38,6 +39,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
   async function mount(request) {
     const [main, rival] = await warm(request.set, request.foe);
     if (request !== getRequest()) return;
+    atmosphere.reset();
     hero?.root.removeFromParent();
     enemy?.root.removeFromParent();
     hero = main();
@@ -48,9 +50,13 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     request.ready = true;
     key.color.set(request.location?.key ?? '#ffe2cc');
     rim.color.set(request.location?.rim ?? '#91ceff');
+    if (request.view === 'battle' && !request.hybrid && !request.inspection) {
+      atmosphere.apply(atmosphereOptions(window.location.search), [hero.root, enemy?.root]);
+    }
     onMount(request, canvas);
   }
-  scene.add(new T.HemisphereLight(0xd8efff, 0x897468, 1.16));
+  const hemi = new T.HemisphereLight(0xd8efff, 0x897468, 1.16);
+  scene.add(hemi);
   function light(color, power, x, y, z) {
     const lamp = new T.DirectionalLight(color, power);
     lamp.position.set(x, y, z);
@@ -58,8 +64,9 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     return lamp;
   }
   const key = light(0xffddb5, 1.86, -3, 5, 3);
-  light(0xffb35f, 3.8, -2, 3, -4);
+  const back = light(0xffb35f, 3.8, -2, 3, -4);
   const rim = light(0x91ceff, 2.8, 4, 2, -3);
+  const atmosphere = createAtmosphere(renderer, scene, { hemi, key, back, rim });
   function paint(now, event, t = 0, c = 0.5, outcome = null) {
     const request = getRequest();
     const { host, view, inspection } = request;
