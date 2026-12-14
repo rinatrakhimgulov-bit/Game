@@ -163,6 +163,26 @@ class Contracts(unittest.TestCase):
         self.assertFalse(conflict.any())
         np.testing.assert_allclose(linear_to_srgb(np.array([0.,1.])),[0.,1.])
 
+    def test_atlas_retries_without_weakening_overlap_gate(self):
+        from creatures.unique_atlas import checked_layout
+        p=np.array([[0.,0.,0.],[1.,0.,0.],[0.,1.,0.],
+                    [0.,0.,1.],[1.,0.,1.],[0.,1.,1.]])
+        t=np.array([[0,1,2],[3,4,5]])
+        bad=np.array([[.05,.05],[.45,.05],[.05,.85]]*2)
+        good=bad.copy()
+        good[3:,0]+=.5
+        fake=lambda uv:(np.arange(6),t,uv,{"charts":2})
+        with patch("creatures.unique_atlas.unwrap_unique",side_effect=[fake(bad),fake(good)]):
+            _,_,_,stats,_,valid,conflict=checked_layout(p,t,128)
+            self.assertEqual(len(stats["attempts"]),2)
+            self.assertGreater(stats["attempts"][0]["conflicts"],0)
+            self.assertEqual(stats["attempts"][1]["conflicts"],0)
+            self.assertFalse(conflict.any())
+            self.assertGreater(valid.mean(),.2)
+        with patch("creatures.unique_atlas.unwrap_unique",return_value=fake(bad)):
+            with self.assertRaisesRegex(ValueError,"No UV layout meets original gates"):
+                checked_layout(p,t,128)
+
     def test_new_part_from_external_glb(self):
         # Exercise the adapter without depending on an outside model provider.
         with tempfile.TemporaryDirectory() as d:

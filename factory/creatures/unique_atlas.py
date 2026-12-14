@@ -40,15 +40,20 @@ def position_map(p, t, uv, size):
 
 
 
-def unwrap_unique(p,t,size=2048):
+def unwrap_unique(p,t,size=2048,chart_cost=2.0,padding=12,iterations=1):
     import xatlas
     atlas=xatlas.Atlas()
     atlas.add_mesh(np.ascontiguousarray(p,dtype=np.float32),
                    np.ascontiguousarray(t,dtype=np.uint32))
     opt=xatlas.PackOptions()
     opt.resolution=size
-    opt.padding=12
-    atlas.generate(pack_options=opt)
+    opt.padding=padding
+    opt.bilinear=True
+    chart=xatlas.ChartOptions()
+    chart.max_cost=chart_cost
+    chart.max_iterations=iterations
+    atlas.generate(chart_options=chart,pack_options=opt)
+    ensure(atlas.atlas_count == 1, "Expected one atlas page")
     src,faces,uv=atlas[0]
     src=np.asarray(src,dtype=int)
     faces=np.asarray(faces,dtype=int).reshape(-1,3)
@@ -67,19 +72,35 @@ def unwrap_unique(p,t,size=2048):
     # Reserve an explicit border; GLB writer later flips V.
     uv=uv*(1-16/size)+8/size
     return src,faces,uv,dict(charts=int(atlas.get_mesh_chart_count(0)),packed=[w,h],
-                             sourceVertices=len(p),uvVertices=len(src))
+                             sourceVertices=len(p),uvVertices=len(src),
+                             chartCost=chart_cost,packPadding=padding,chartIterations=iterations)
 
 
 def linear_to_srgb(x):
     return np.where(x<=.0031308,12.92*x,1.055*np.maximum(x,0)**(1/2.4)-.055)
 
 
+def checked_layout(p,t,size=2048):
+    """Retry chart segmentation/packing, never discard conflicting texels.
+    Keep the original overlap and utilization gates on every candidate.
+    """
+    attempts=[]
+    for cost,pad,iters in ((2.,12,1),(1.,12,4),(.5,12,4),(.25,8,2)):
+        src,faces,uv,stats=unwrap_unique(p,t,size,cost,pad,iters)
+        # File.mesh writes (u,1-v); runtime TextureLoader uses flipY=False.
+        pos,valid,conflict=position_map(p[src],faces,uv*[1,-1]+[0,1],size)
+        attempt=dict(**stats,conflicts=int(conflict.sum()),coverage=float(valid.mean()))
+        attempts.append(attempt)
+        print("UV candidate",attempt,flush=True)
+        if not conflict.any() and valid.mean()>.20:
+            stats["attempts"]=attempts
+            return src,faces,uv,stats,pos,valid,conflict
+        del pos,valid,conflict
+    raise ValueError("No UV layout meets original gates: "+str(attempts))
+
+
 def bake_skin(p,t,job,rig,out,size=2048):
-    src,faces,uv,stats=unwrap_unique(p,t,size)
-    # File.mesh writes (u,1-v), and runtime TextureLoader uses flipY=False.
-    pos,valid,conflict=position_map(p[src],faces,uv*[1,-1]+[0,1],size)
-    ensure(not conflict.any(),"Atlas overlap: "+str(int(conflict.sum())))
-    ensure(valid.mean()>.20,"Atlas utilization too low")
+    src,faces,uv,stats,pos,valid,conflict=checked_layout(p,t,size)
     yy,xx=np.where(valid)
     albedo=np.zeros((size,size,3),np.uint8)
     rough=np.zeros((size,size),np.uint8)
