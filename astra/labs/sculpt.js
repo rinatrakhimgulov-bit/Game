@@ -7,7 +7,7 @@ const smooth = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-function reshape(mesh, d, joints) {
+export function reshape(mesh, d, joints) {
   const geo = mesh.geometry;
   let state = original.get(geo);
   const position = geo.attributes.position;

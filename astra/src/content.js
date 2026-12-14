@@ -37,7 +37,17 @@ export function wardrobe({ sex, equipment, layers = {} }) {
 
 export function opponent(id) {
   const spec = catalog.enemies[id];
-  if (spec) return { id, spec, parts: spec.base, packs: [], style: '', enemy: true };
+  if (!spec) return;
+  const set = { id, spec, parts: spec.base, packs: [], style: '', enemy: true };
+  if (spec.held) {
+    // Factory actors use the exact same item, socket and grip style as a hero.
+    const { prop, socket, style, length } = wardrobe({
+      sex: spec.held.body,
+      equipment: { weapon: spec.held.item },
+    });
+    Object.assign(set, { prop, socket, style, length });
+  }
+  return set;
 }
 
 function finish(material, effect) {

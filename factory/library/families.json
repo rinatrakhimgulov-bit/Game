@@ -1,0 +1,8 @@
+{
+  "human_male": {"rig":"mpfb55","body":"male","mutation":false},
+  "human_female": {"rig":"mpfb55","body":"female","mutation":false},
+  "humanoid_mutant": {"rig":"mpfb55","body":"male","mutation":true},
+  "demonic_humanoid": {"rig":"mpfb55","body":"male","mutation":true},
+  "massive": {"rig":null,"status":"adapter-required"},
+  "quadruped": {"rig":null,"status":"adapter-required"}
+}

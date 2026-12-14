@@ -1,0 +1,4 @@
+-r ../astra/tools/requirements.txt
+jsonschema==4.26.0
+playwright==1.51.0
+Pillow==11.3.0

@@ -1,0 +1,20 @@
+{
+  "crown": {
+    "node":"Skull","type":"horns","families":["humanoid_mutant","demonic_humanoid"],
+    "source":"sentinel","binding":"retarget","anchor":"head","conflicts":["head","accessory"],
+    "scale":[0.86,0.90,0.80],"offsetMm":[0,0,-12]
+  },
+  "chitin": {
+    "node":"Growths","type":"spikes","families":["humanoid_mutant","demonic_humanoid"],
+    "source":"sentinel","binding":"retarget","anchor":"spine_03","conflicts":["hands","armor"]
+  },
+  "tendrils": {
+    "node":"Filaments","type":"tentacles","families":["humanoid_mutant","demonic_humanoid"],
+    "source":"sentinel","binding":"retarget","anchor":"spine_03","conflicts":["backpack"],
+    "offsetMm":[0,0,45]
+  },
+  "ocular": {
+    "node":"Optic","type":"implant","families":["human_male","human_female"],
+    "source":"kit","binding":"native","anchor":"head","conflicts":["head","accessory"]
+  }
+}

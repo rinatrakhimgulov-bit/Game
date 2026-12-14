@@ -188,6 +188,14 @@ def validate_actor(actor, spec):
                     size += 504
                 sizes.append(size)
             total += max(sizes)
+    if "held" in spec:
+        holder = catalog["heroes"][spec["held"]["body"]]
+        prop = catalog["wardrobes"][holder["wardrobe"]]["weapon"][spec["held"]["item"]]
+        require(
+            rig == model(holder["model"])[0] and spec["socket"] == holder["socket"], actor + " grip rig"
+        )
+        options[prop["style"]] = 1
+        total += sum(model(prop["prop"], False)[1].values())
     motion = spec["motion"]
     doc, _ = load(motion)
     require(hierarchy(doc) == rest, motion + " rest pose mismatch")
