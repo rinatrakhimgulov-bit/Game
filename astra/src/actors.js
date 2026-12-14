@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { correctiveDriver } from './correctives.js';
 // A short mantle suspended between shoulder joints. Rows trail behind the
 // moving chest with increasing lag and a ragged hem, in character space.
 function mantle(root, bone) {
@@ -103,6 +104,7 @@ export function fighter(model, clips, enemy, spec) {
   const bone = (name) => joints.get(name);
   const cape = enemy ? null : mantle(model, bone);
   const mixer = new T.AnimationMixer(model);
+  const correct = correctiveDriver(model);
   const actions = new Map();
   for (const clip of clips) {
     const action = mixer.clipAction(clip).play();
@@ -308,6 +310,7 @@ export function fighter(model, clips, enemy, spec) {
       if (clip) sample(clip, phase, mix);
     }
     mixer.update(0);
+    correct();
     model.rotation.y = arena ? sign * (enemy ? 1.26 : 1.32) : 0.245;
     model.rotation.y -= sign * (0.7 * fall + (outcome && !fallen ? 0.48 * mix : 0));
     model.position.x = arena
