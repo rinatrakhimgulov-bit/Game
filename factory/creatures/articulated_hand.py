@@ -13,18 +13,20 @@ def finger_layout(r,s,f):
     a=r.shape
     scale=a["palm"]*(1-.5*s*a["asymmetry"])
     short=.78 if r.garment_profile!="none" else 1.
+    refined=r.hand_profile=="articulated_v2"
+    pitch=min(.045,.15/max(1,a["digits"]-1))
     for i in range(a["digits"]):
         off=i-(a["digits"]-1)*.5
         name="talon"+str(i)+f
         root=r.j[name]
-        delta=np.array([s*.052*off,-.154+.018*abs(off),.047])*scale*short
+        delta=np.array([s*(.014 if refined else .052)*off,-.154+.018*abs(off),.047])*scale*short
         yield dict(names=[name,"talon"+str(i)+"_mid"+f,"talon"+str(i)+"_tip"+f],
                    root=root,delta=delta,breaks=[0.,.39,.72],
-                   radius=.024*scale,thumb=False)
-    root=r.j["hand"+f]+np.array([-s*.059,-.041,.019])*scale
-    delta=np.array([-s*.075,-.092,.074])*scale
+                   radius=(min(.018,.39*pitch) if refined else .024)*scale,thumb=False)
+    root=r.j["hand"+f]+np.array([-s*(.087 if refined else .059),-.041,.019])*scale
+    delta=np.array([-s*(.055 if refined else .075),-.092,.074])*scale
     yield dict(names=["thumb"+f,"thumb_tip"+f],root=root,delta=delta,
-               breaks=[0.,.54],radius=.029*scale,thumb=True)
+               breaks=[0.,.54],radius=(.020 if refined else .029)*scale,thumb=True)
 
 def add_hand_joints(r,s,f):
     for finger in finger_layout(r,s,f):
@@ -80,6 +82,8 @@ def animate_hand(r,m,s,f,guard,arc,brace,use,wave):
         direction=unit(finger["delta"])
         # Rotate the phalanges toward the local palm-facing direction.
         axis=unit(np.cross(direction,[0.,0.,1.]))
+        if r.hand_profile=="articulated_v2" and not finger["thumb"]:
+            axis=np.array([-1.,0.,0.]) # parallel curl planes preserve finger spacing
         curl=np.clip(.15+.40*guard+.35*brace+.24*use-.33*arc+.045*wave,0.,1.)
         limits=[30,48,35] if not finger["thumb"] else [23,34]
         for name,limit in zip(finger["names"],limits):
