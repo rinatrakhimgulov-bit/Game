@@ -1,0 +1,113 @@
+{
+  "package": {
+    "files": {
+      "assets/animations/gravehound_motion.glb": {
+        "file": "animations_gravehound_motion.glb",
+        "sha256": "9ace2fde55d15a527bf491b15026bbb2e126706a552e6bc2d8cd2bd52adb0a67"
+      },
+      "assets/enemies/gravehound.glb": {
+        "file": "enemies_gravehound.glb",
+        "sha256": "9ef36b94d819dd972f15065adb4b6a2fd5d4b0ad72d5594e667afdd45a6347d4"
+      },
+      "assets/textures/gravehound_map.webp": {
+        "file": "textures_gravehound_map.webp",
+        "sha256": "debf7fe1a6a7f714f8ba378ce95abe672c1e2c4586883860eba4506bc8f198bc"
+      },
+      "assets/textures/gravehound_normalmap.webp": {
+        "file": "textures_gravehound_normalmap.webp",
+        "sha256": "4b70f462bed6a4af89d7937912fc57e5f4fbf45d4f31d09dab454202180179e0"
+      },
+      "assets/textures/gravehound_roughnessmap.webp": {
+        "file": "textures_gravehound_roughnessmap.webp",
+        "sha256": "f57d200bc5d8bc0de57ead56f71b9be02a5744dd6a2943be9f9a0441235b4ede"
+      }
+    },
+    "license": "Original parameterized project content. External inputs listed in credits.json",
+    "patch": {
+      "enemies": {
+        "gravehound": {
+          "anatomy": {
+            "arenaWidth": 4.34,
+            "center": 0.66,
+            "family": "grave_quadruped",
+            "pace": 1.24,
+            "span": 2.18,
+            "strike": "head",
+            "support": [
+              "foot_r",
+              "foot_l",
+              "hand_r",
+              "hand_l"
+            ],
+            "width": 2.78
+          },
+          "base": [
+            "Organic",
+            "Visage",
+            "Brow",
+            "Orbit",
+            "Eyes",
+            "JawRidge",
+            "Mandible",
+            "Gums",
+            "Teeth",
+            "Paws",
+            "Claws",
+            "Spurs",
+            "Carapace",
+            "Sinew",
+            "Scutes",
+            "Ribs",
+            "Fissure",
+            "Mouth",
+            "Vertebrae",
+            "Tail",
+            "mane_0",
+            "mane_1",
+            "mane_2",
+            "mane_3",
+            "mane_4",
+            "split_tail_0",
+            "barbs_0",
+            "barbs_1"
+          ],
+          "label": "Могильный гончий",
+          "model": "assets/enemies/gravehound.glb",
+          "motion": "assets/animations/gravehound_motion.glb",
+          "rig": "creature_v2",
+          "travel": 0.42
+        }
+      },
+      "surfaces": {
+        "gravehound_bone": {
+          "map": "assets/textures/gravehound_map.webp",
+          "normalMap": "assets/textures/gravehound_normalmap.webp",
+          "roughnessMap": "assets/textures/gravehound_roughnessmap.webp",
+          "tile": true
+        },
+        "gravehound_cavity": {},
+        "gravehound_chitin": {
+          "map": "assets/textures/gravehound_map.webp",
+          "normalMap": "assets/textures/gravehound_normalmap.webp",
+          "roughnessMap": "assets/textures/gravehound_roughnessmap.webp",
+          "tile": true
+        },
+        "gravehound_glow": {},
+        "gravehound_muscle": {
+          "map": "assets/textures/gravehound_map.webp",
+          "normalMap": "assets/textures/gravehound_normalmap.webp",
+          "roughnessMap": "assets/textures/gravehound_roughnessmap.webp",
+          "tile": true
+        },
+        "gravehound_skin": {
+          "map": "assets/textures/gravehound_map.webp",
+          "normalMap": "assets/textures/gravehound_normalmap.webp",
+          "roughnessMap": "assets/textures/gravehound_roughnessmap.webp",
+          "tile": true
+        }
+      }
+    },
+    "source": "ISKAZHENIE Creature Factory v2 / gravehound"
+  },
+  "version": 1
+}

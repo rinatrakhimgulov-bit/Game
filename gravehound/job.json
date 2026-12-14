@@ -1,0 +1,37 @@
+{
+  "animation": {
+    "ferocity": 1.12,
+    "pace": 1.24,
+    "sway": 1.2
+  },
+  "brief": "Приземистый четвероногий падальщик. Гребень из бледных костей, вытянутая пасть, волочащиеся за спиной отростки. Атакует броском.",
+  "family": "grave_quadruped",
+  "id": "gravehound",
+  "label": "Могильный гончий",
+  "materials": {
+    "bone": "#b6aa89",
+    "chitin": "#585565",
+    "finish": "scales",
+    "glow": "#58dcff",
+    "scar": 0.4,
+    "skin": "#756665"
+  },
+  "modules": [
+    "mane",
+    "split_tail",
+    "barbs"
+  ],
+  "seed": 37,
+  "shape": {
+    "bend": 0.035,
+    "bulk": 1.1,
+    "chest": 1.15,
+    "digits": 4,
+    "jaw": 1.16,
+    "paw": 1.15,
+    "skull": 1.08,
+    "spine": 1.08,
+    "tail": 6
+  },
+  "version": 2
+}
