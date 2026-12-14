@@ -16,13 +16,13 @@ jobs:
       - run: |
           set -e
           mkdir backup
-          git archive --format=zip --prefix=Game-S1-1/ 9e54aaa11786c86fed8b04a5ca40d2b64680cee5 > backup/ISKAZHENIE_ASTRA_S1_1_FULL.zip
+          git archive --format=zip --prefix=Game-S1-1/ abb78a70807c51b3b50d80c92960b5c2365c2ecc > backup/ISKAZHENIE_ASTRA_S1_1_FULL.zip
           python - <<'PY'
           import hashlib,json,subprocess,zipfile
           from pathlib import Path
           root=Path('backup')
           archive=root/'ISKAZHENIE_ASTRA_S1_1_FULL.zip'
-          ref='9e54aaa11786c86fed8b04a5ca40d2b64680cee5'
+          ref='abb78a70807c51b3b50d80c92960b5c2365c2ecc'
           with zipfile.ZipFile(archive) as z:
               assert z.testzip() is None
               names={n.removeprefix('Game-S1-1/') for n in z.namelist() if not n.endswith('/')}
