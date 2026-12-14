@@ -8,6 +8,8 @@ from .geometry import unwrap
 from .materials import tissue, color, paint, PALETTE, cloth_maps
 from .garments import fit_scavenger
 from .surface_garments import fit_surface_rags
+from .drape_garments import fit_drape
+from .surface_paint import surface_paint
 from .motion import bake
 from .sculpt_profiles import withered_skull, carved_skull, shade_recesses
 
@@ -50,6 +52,8 @@ def compose(job, work, out):
         fit_scavenger(parts)
     elif r.garment_profile == "scavenger_surface_v2":
         fit_surface_rags(parts)
+    elif r.garment_profile == "scavenger_drape_v3":
+        fit_drape(parts)
     ensure(len(parts.groups) <= 42, "More than 42 mesh groups")
     maps = tissue(job, out, credits)
     fabric = cloth_maps(job, out) if r.garment_profile != "none" else {}
@@ -64,7 +68,11 @@ def compose(job, work, out):
         p, t, w = parts.mesh(name)
         src, faces, uv = unwrap(p, t)
         colors = paint(p, t, job, mat)
-        if name == "Organic" and r.sculpt_profile == "withered_skull_v2":
+        if job["materials"].get("paintProfile") == "anatomical_v1":
+            painted = surface_paint(p, job, r, mat)
+            if painted is not None:
+                colors = painted
+        if name == "Organic" and r.sculpt_profile == "withered_skull_v2" and job["materials"].get("paintProfile") != "anatomical_v1":
             colors = shade_recesses(colors, p, r)
         shade = color(job["materials"], mat)
         surfaces[alias] = {**(fabric if mat == "cloth" else maps), "tile": True} if mat not in ("glow", "cavity") else {}

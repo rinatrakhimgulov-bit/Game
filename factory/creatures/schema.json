@@ -177,6 +177,12 @@
         "cloth": {
           "type": "string",
           "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "paintProfile": {
+          "enum": [
+            "standard",
+            "anatomical_v1"
+          ]
         }
       },
       "required": []
@@ -232,7 +238,8 @@
       "enum": [
         "none",
         "scavenger_rags_v1",
-        "scavenger_surface_v2"
+        "scavenger_surface_v2",
+        "scavenger_drape_v3"
       ]
     }
   },

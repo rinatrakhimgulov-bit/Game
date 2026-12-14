@@ -126,7 +126,7 @@ def body(r):
     m("pelvis", h + [0, -0.046, 0], h + 0.35 * (w - h), [0.158 * a["pelvis"], 0.136])
     m("waist", h + 0.19 * (w - h), w + 0.42 * (c - w), [0.127 * a["bulk"], 0.122], 0.047)
     m("chest", w + 0.29 * (c - w), c, [0.22 * a["chest"], 0.21 if q else 0.161], 0.059)
-    if r.garment_profile in ("scavenger_rags_v1", "scavenger_surface_v2"):
+    if r.garment_profile in ("scavenger_rags_v1", "scavenger_surface_v2", "scavenger_drape_v3"):
         m("neck", c, n, [0.118, 0.106], 0.037)
         m("neck", n, b, [0.083, 0.089], 0.037)
     else:
@@ -390,7 +390,7 @@ def appendages(parts):
                 off = i - (a["digits"] - 1) * 0.5
                 p = j[name]
                 size = a["palm"] * (1 - 0.5 * s * a["asymmetry"])
-                short = 0.78 if r.garment_profile in ("scavenger_rags_v1", "scavenger_surface_v2") else 1.0
+                short = 0.78 if r.garment_profile in ("scavenger_rags_v1", "scavenger_surface_v2", "scavenger_drape_v3") else 1.0
                 tip = p + np.array([s * 0.052 * off, -0.154 + 0.018 * abs(off), 0.047]) * size * short
                 add(
                     "Digits",

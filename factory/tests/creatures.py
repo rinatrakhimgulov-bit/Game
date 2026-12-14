@@ -119,6 +119,25 @@ class Contracts(unittest.TestCase):
         edges=np.sort(f[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1)
         self.assertTrue((np.unique(edges,axis=0,return_counts=True)[1]==2).all())
 
+    def test_anatomical_vertex_paint(self):
+        from creatures.surface_paint import surface_paint, noise3
+        job=fixture()
+        r=checked(job)
+        points=np.array([r.j["head"],r.j["foot_l"],r.j["head"],r.j["chest"]])
+        first=surface_paint(points,job,r,"skin")
+        np.testing.assert_array_equal(first,surface_paint(points,job,r,"skin"))
+        np.testing.assert_array_equal(first[0],first[2])
+        self.assertTrue(np.isfinite(first).all())
+        self.assertTrue(((first>=0)&(first<=1)).all())
+        self.assertFalse(np.array_equal(first[0],first[1]))
+        self.assertFalse(np.array_equal(noise3(points,14,5),noise3(points,14,6)))
+
+    def test_radial_envelope(self):
+        from creatures.drape_garments import radial_sampler
+        sampler=radial_sampler(np.array([[0.,0.,.2],[0.,0.,.25],[.3,.5,0.]]),np.zeros(3))
+        self.assertAlmostEqual(sampler(0,0,.1),.25)
+        self.assertAlmostEqual(sampler(3,0,.12),.12)
+
     def test_new_part_from_external_glb(self):
         # Exercise the adapter without depending on an outside model provider.
         with tempfile.TemporaryDirectory() as d:
