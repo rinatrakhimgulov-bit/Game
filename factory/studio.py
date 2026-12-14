@@ -86,11 +86,15 @@ def edit(job):
     node,a,t,mat=m.part(name(job["part"]));p=a["POSITION"].astype(float);w=weights(a,rig)
     uv=a.get("TEXCOORD_0");uv=None if uv is None else uv.astype(float)*[1,-1]+[0,1]
     return rig,p,t.astype(int),w,uv,node.get("extras"),mat,{"source":digest(source_path(job)),"colors":a.get("COLOR_0")}
-def sculpt(p,operations):
+def sculpt(p,operations,rig=None):
     q=p.copy()
     check(len(operations)<=128,"Too many sculpt strokes")
     for s in operations:
-        c=vec(s["center"]);r=vec(s["radius"]);check(np.min(r)>=.002 and np.max(r)<=2.0,"Bad sculpt radius")
+        c=vec(s["center"])
+        if "anchor" in s:
+            check(rig is not None and s["anchor"] in rig.names,"Unknown sculpt anchor")
+            c=c+rig.heads[rig.names.index(s["anchor"])]
+        r=vec(s["radius"]);check(np.min(r)>=.002 and np.max(r)<=2.0,"Bad sculpt radius")
         d=q-c;u=np.clip(np.linalg.norm(d/r,axis=1),0,1)
         f=(1-u*u)**3
         op=s["op"]
@@ -116,6 +120,21 @@ def shape_check(p,q,t):
     check(stats["minAreaRatio"]>.5 and stats["maxAreaRatio"]<2 and stats["minNormalDot"]>.5 and not stats["newDegenerate"],
           "Sculpt rejected: "+json.dumps(stats))
     return stats
+def describe(job):
+    path=source_path(job);m=Mesh(path);rig=rig_from_mesh(m)
+    if job["family"]=="creature":
+        check(rig.names not in (Reference("male").names,Reference("female").names),"Human rig cannot be creature source")
+    parts=[]
+    for node in m.doc["nodes"]:
+        if "mesh" not in node:continue
+        n,a,t,mat=m.part(node["name"]);p=a["POSITION"]
+        parts.append({"name":node["name"],"triangles":len(t),"bounds":np.round([p.min(0),p.max(0)],4).tolist(),
+                      "material":mat["name"],"uv":"TEXCOORD_0" in a,"skinned":"JOINTS_0" in a})
+    return {"sourceSha256":digest(path),"units":"m","axes":"Y up, Z forward","parts":parts,
+            "bones":[{"name":n,"parent":None if k<0 else rig.names[k],"head":rig.heads[i].round(5).tolist()}
+                     for i,(n,k) in enumerate(zip(rig.names,rig.parents))]}
+def apply_native_sculpt(p,t,rig,strokes):
+    q=sculpt(p,strokes,rig);return q,shape_check(p,q,t)
 def fingerprint(job,blender):
     import scipy,vtk
     deps=[Path(__file__),HERE/"studio_blender.py",HERE/"creatures/geometry.py",ROOT/"astra/tools/glb.py",ROOT/"astra/tools/patterns.py",HERE/"compile_asset.py"]
@@ -127,7 +146,7 @@ def fingerprint(job,blender):
 def process(job,out,blender):
     operation=job["operation"];check(operation in ("create","edit"),"Unknown operation")
     rig,p,t,w,uv,extras,mat,meta=(build(job) if operation=="create" else edit(job))
-    colors=meta.pop("colors",None);q=sculpt(p,job.get("sculpt",[]))
+    colors=meta.pop("colors",None);q=sculpt(p,job.get("sculpt",[]),rig)
     report={"operation":operation,"family":job["family"],"source":meta,"sculpt":shape_check(p,q,t)}
     p=q
     if job.get("remesh"):
@@ -186,6 +205,10 @@ def run(job,root,blender="blender"):
         shutil.rmtree(temp,ignore_errors=True);raise
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("recipe",type=Path);ap.add_argument("--out",type=Path,required=True);ap.add_argument("--blender",default="blender")
-    a=ap.parse_args();dest,hit,r=run(load(a.recipe),a.out,a.blender)
+    ap.add_argument("recipe",type=Path);ap.add_argument("--out",type=Path);ap.add_argument("--blender",default="blender")
+    a=ap.parse_args();job=load(a.recipe)
+    if job["operation"]=="inspect":
+        print(json.dumps(describe(job),ensure_ascii=False,allow_nan=False));sys.exit(0)
+    check(a.out is not None,"--out is required for production jobs")
+    dest,hit,r=run(job,a.out,a.blender)
     print(json.dumps({"directory":str(dest),"cacheHit":hit,"report":r},ensure_ascii=False,allow_nan=False))
