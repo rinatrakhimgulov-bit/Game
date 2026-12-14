@@ -93,6 +93,8 @@ def pose(r, role, t, params):
         [0.069 * evade, -drop, 0.067 * hit - 0.053 * load - 0.07 * evade - 0.052 * recoil]
     )
     frame.shift[1] -= fall * (r.j["pelvis"][1] - (0.38 if q else 0.442))
+    # Opt-in Down correction before leg IK; calibrate per character.
+    frame.shift[1] += fall * params.get("downLift", 0.0)
     if q:
         m["waist"] = euler(
             1 + wave * 0.9 + hit * (2 - level * 3) + brace * 3 + fall * 2, 2 * wave + evade * 8
