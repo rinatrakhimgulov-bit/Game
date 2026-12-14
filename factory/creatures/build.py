@@ -9,6 +9,7 @@ from .materials import tissue, color, paint, PALETTE, cloth_maps
 from .garments import fit_scavenger
 from .surface_garments import fit_surface_rags
 from .drape_garments import fit_drape
+from .pose_garments import fit_pose_rags
 from .surface_paint import surface_paint
 from .motion import bake
 from .sculpt_profiles import withered_skull, carved_skull, shade_recesses
@@ -54,6 +55,8 @@ def compose(job, work, out):
         fit_surface_rags(parts)
     elif r.garment_profile == "scavenger_drape_v3":
         fit_drape(parts)
+    elif r.garment_profile == "scavenger_posefit_v4":
+        fit_pose_rags(parts, job["animation"])
     ensure(len(parts.groups) <= 42, "More than 42 mesh groups")
     maps = tissue(job, out, credits)
     fabric = cloth_maps(job, out) if r.garment_profile != "none" else {}

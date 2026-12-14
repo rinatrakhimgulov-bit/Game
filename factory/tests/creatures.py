@@ -138,6 +138,19 @@ class Contracts(unittest.TestCase):
         self.assertAlmostEqual(sampler(0,0,.1),.25)
         self.assertAlmostEqual(sampler(3,0,.12),.12)
 
+    def test_pose_fit_math(self):
+        from creatures.pose_garments import top_four, blended, skin, limited, transforms
+        r=checked(fixture())
+        w=np.ones((2,len(r.names)))
+        w=top_four(w)
+        np.testing.assert_allclose(w.sum(axis=1),1)
+        self.assertTrue((np.count_nonzero(w,axis=1)==4).all())
+        rot,off=transforms(r,None)
+        mat,shift=blended(w,rot,off)
+        p=np.array([[.1,.2,.3],[.4,.5,.6]])
+        np.testing.assert_allclose(skin(p,mat,shift),p)
+        self.assertAlmostEqual(np.linalg.norm(limited(np.array([[3.,4.,0.]]),.05)),.05)
+
     def test_new_part_from_external_glb(self):
         # Exercise the adapter without depending on an outside model provider.
         with tempfile.TemporaryDirectory() as d:
