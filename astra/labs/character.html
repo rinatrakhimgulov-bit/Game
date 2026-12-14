@@ -44,6 +44,26 @@
           <button data-layer="pants">Брюки</button>
           <button data-layer="shoes">Ботинки</button>
         </div>
+        <details id="design">
+          <summary>Конструктор персонажей</summary>
+          <div class="tools">
+            <label
+              >Участник
+              <select id="subject">
+                <option value="hero">Выживший</option>
+                <option value="foe">Противник</option>
+              </select></label
+            >
+            <div class="tools" id="studio"></div>
+            <div class="row">
+              <button id="save-project">Экспорт</button>
+              <button id="import-project">Импорт</button>
+              <button id="defaults">Сброс облика</button>
+            </div>
+            <input id="project" type="file" accept=".json,application/json" hidden />
+            <output id="design-info" role="status"></output>
+          </div>
+        </details>
         <details id="workbench">
           <summary>Анатомия, лекала и посадка</summary>
           <div class="tools">

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "sex": "male",
+  "layers": {},
+  "equipment": {
+    "armor": "tacticalArmor",
+    "weapon": "arcBlade",
+    "legs": "survivor_legs",
+    "hands": "survivor_hands",
+    "feet": "survivor_feet",
+    "backpack": "p01_cape"
+  },
+  "design": {
+    "jaw": 2,
+    "build": 2,
+    "age": 57,
+    "complexion": "bronze",
+    "hair": "short",
+    "scar": true,
+    "implant": true,
+    "stance": "Stand",
+    "enemy": "sentinel",
+    "form": "mutant",
+    "spines": true,
+    "tendrils": false
+  }
+}

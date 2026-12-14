@@ -237,6 +237,7 @@ export function fighter(model, clips, enemy, spec) {
     length = set.length || 0;
     travel = set.travel ?? spec.travel ?? 0.53;
     for (const node of model.children) if (node.isSkinnedMesh) node.visible = set.parts.includes(node.name);
+    set.customize?.(model);
     if (cape) cape.mesh.visible = !!set.mantle;
     socket.clear();
     if (prop) {
@@ -299,7 +300,11 @@ export function fighter(model, clips, enemy, spec) {
       preview.time = (inspection.phase || 0) * preview.getClip().duration;
       if (inspection.clip.startsWith('Down')) fall = inspection.phase || 0;
     } else {
-      sample(arena ? 'Guard' : 'Stand', (clock / 3.18 + (enemy ? 0.42 : 0)) % 1, 1 - mix);
+      sample(
+        arena ? 'Guard' : inspection?.stance || 'Stand',
+        (clock / 3.18 + (enemy ? 0.42 : 0)) % 1,
+        1 - mix,
+      );
       if (clip) sample(clip, phase, mix);
     }
     mixer.update(0);

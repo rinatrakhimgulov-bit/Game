@@ -20,7 +20,7 @@ def exercise(browser, url):
     page.goto(url + "character.html")
     page.wait_for_selector("canvas.astra-model")
     page.click("#clear")
-    page.click("summary")
+    page.click("#workbench summary")
     page.wait_for_function("() => document.querySelector('#pattern').options.length===16")
     page.select_option("#region", "hands")
     page.wait_for_timeout(650)
@@ -83,7 +83,7 @@ def exercise(browser, url):
     assert page.get_attribute("#pause", "aria-pressed") == "true"
     page.wait_for_timeout(500)
     assert page.input_value("#timeline") == "720"
-    page.click("summary")
+    page.click("#workbench summary")
     assert not errors, errors
     print("PASS: 15 patterns, region view, 2 distinct profiles, exports.")
     page.close()

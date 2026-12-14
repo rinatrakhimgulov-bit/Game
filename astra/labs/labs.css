@@ -494,13 +494,13 @@ select {
   }
 }
 
-#workbench {
+#workbench, #design {
   color: var(--muted);
   border-block: 1px solid #9a8b7529;
   margin-top: 12px;
   font-size: 14px;
 }
-#workbench summary {
+#workbench summary, #design summary {
   padding: 12px 0;
   color: var(--gold);
   cursor: pointer;
@@ -520,8 +520,8 @@ select {
 .tools #motion-info { color:#d5c7b1; }
 @media (max-width:780px) and (min-height:640px) {
   /* Keep the moving subject in view while scrubbing a keyframe on a phone. */
-  html:has(#workbench[open]) { scroll-padding-top:44dvh; }
-  .workshop:has(#workbench[open]) .viewport {
+  html:has(#workbench[open], #design[open]) { scroll-padding-top:44dvh; }
+  .workshop:has(#workbench[open], #design[open]) .viewport {
     position:sticky;
     top:0;
     z-index:2;
@@ -531,3 +531,6 @@ select {
     border-bottom:1px solid var(--stroke);
   }
 }
+
+.workshop [hidden] {display:none !important;}
+#studio {padding-bottom:0;}

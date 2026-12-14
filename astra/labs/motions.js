@@ -39,7 +39,7 @@ export function motionPanel(inspection) {
     keyframe.replaceChildren();
     for (const [index, entry] of (sequence || []).entries())
       keyframe.add(new Option('Кадр ' + (index + 1) + ' · ' + Math.round(entry.phase * 100) + '%', index));
-    const valid = !!sequence && !actor.coverage;
+    const valid = !!sequence && !actor.coverage && !actor.reshaped;
     if (!valid) marked.checked = false;
     marked.disabled = !valid;
     keyframe.disabled = !marked.checked;
@@ -53,13 +53,16 @@ export function motionPanel(inspection) {
   function inspect() {
     if (!marked.checked || !sequence) {
       inspection.contacts = null;
-      label.textContent = actor?.coverage
-        ? 'Диагностика доступна для новой посадки.'
-        : selected
-          ? sequence
-            ? 'Остановите движение или включите проверку по ключевым кадрам.'
-            : 'Для этого клипа нет карты контактов.'
-          : '';
+      label.textContent =
+        actor?.reshaped || actor?.enemy
+          ? 'Для этой формы нет измерений. Выберите эталонную фигуру.'
+          : actor?.coverage
+            ? 'Диагностика доступна для новой посадки.'
+            : selected
+              ? sequence
+                ? 'Остановите движение или включите проверку по ключевым кадрам.'
+                : 'Для этого клипа нет карты контактов.'
+              : '';
       return;
     }
     const sample = sequence[Number(keyframe.value)];
@@ -92,9 +95,9 @@ export function motionPanel(inspection) {
       supported.length +
       '. Красный · ' +
       count +
-      ' граней пересекают тело. Янтарный · ' +
+      ' граней пересекают тело. Янтарный · пар слоёв в контакте ' +
       pairs +
-      ' пар слоёв. ' +
+      '. ' +
       (sample.digits ? 'До оси хвата · ' + sample.digits.join(' / ') + ' мм. ' : '') +
       'Проверены полное тело и выбранные пары полевого комплекта. Контакт может быть скрыт одеждой.';
   }

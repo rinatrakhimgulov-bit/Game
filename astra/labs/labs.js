@@ -1,4 +1,7 @@
-const { prepare, catalog, wardrobe, opponent } = window.Astra.lab;
+import { defaults, recipe, assemble } from './recipe.js';
+import { artist } from './sculpt.js';
+const { designer } = document.body.dataset.lab === 'battle' ? {} : await import('./designer.js');
+const { prepare, catalog, wardrobe } = window.Astra.lab;
 const { combat: C, economy: E, enemyai: AI, art } = window.LabR12;
 const $ = (q) => document.querySelector(q);
 const host = $('#stage');
@@ -28,8 +31,16 @@ function read(key) {
   }
 }
 const saved = read(key);
-const look = saved?.equipment && wardrobe(saved) ? saved : { sex: 'male', equipment: { ...initial } };
-look.layers ??= {};
+function restore() {
+  try {
+    if (saved) return recipe({ version: 1, layers: {}, design: {}, ...saved }, catalog);
+  } catch {}
+  return recipe({ version: 1, sex: 'male', equipment: { ...initial }, layers: {}, design: {} }, catalog);
+}
+const look = restore();
+function enemyView() {
+  return !battle && $('#subject').value === 'foe';
+}
 let request,
   stage,
   paused = false,
@@ -45,9 +56,13 @@ function fail(e) {
 function mount(req, canvas) {
   $('.loader').hidden = true;
   canvas.dataset.loadout = req.set.key;
+  if (req.foe) canvas.dataset.rival = req.foe.key;
   host.dataset.astra = req.view;
   host.style.setProperty('--location', 'url(' + req.location.map + ')');
-  canvas.setAttribute('aria-label', battle ? 'Боевая сцена' : 'Выживший');
+  canvas.setAttribute(
+    'aria-label',
+    battle ? 'Боевая сцена' : req.set.enemy ? req.set.spec.label : 'Выживший',
+  );
   host.prepend(canvas);
   motions?.mount(req.set, req.clips);
   if (battle) start();
@@ -57,6 +72,10 @@ const fitFiles = { male: 'assets/equipment/before_male.glb', female: 'assets/equ
 function compareFit(set) {
   const panel = $('#workbench');
   if (!panel?.open || !fitData) return;
+  if (set.reshaped || set.enemy) {
+    $('#fit-result').textContent = '';
+    return;
+  }
   const mode = $('#fitting').value;
   const { body, pairs } = fitData.figures[look.sex][mode];
   const present = Object.keys(body).filter((k) => set.parts.includes(k));
@@ -88,8 +107,11 @@ function compareFit(set) {
   }
 }
 function update() {
-  const set = wardrobe(look);
-  if (!set) return;
+  const { hero, foe } = assemble(window.Astra.lab, look);
+  const set = enemyView() ? foe : hero;
+  hero.customize = artist(look.design);
+  inspection.stance = set.enemy ? 'Guard' : look.design.stance;
+  if (battle) $('#enemy b').textContent = foe.spec.label || foe.id;
   if (!battle) compareFit(set);
   try {
     localStorage.setItem(key, JSON.stringify(look));
@@ -99,7 +121,7 @@ function update() {
     host,
     view: battle ? 'battle' : 'profile',
     inspection: battle ? null : inspection,
-    foe: battle ? opponent('sentinel') : null,
+    foe: battle ? foe : null,
     location: catalog.arenas[locationId],
   };
   stage.mount(request).catch(fail);
@@ -132,6 +154,11 @@ function dressing() {
     output = $('#measurements');
   let patterns;
   function showGuide() {
+    if (enemyView() || look.design.build || look.design.jaw) {
+      output.textContent = 'Лекала и замеры доступны только на эталонной фигуре.';
+      inspection.regions = '';
+      return;
+    }
     const guide = patterns?.[pattern.value];
     const part = regions[region.value];
     inspection.regions = guide?.profiles[look.sex] || (part ? [region.value] : '');
@@ -220,8 +247,11 @@ function dressing() {
     b214_optic: 'Оптика',
     lightArmor: 'Кожаная портупея',
   };
+  const renderDesign = designer(look, catalog, sync, download);
   function sync() {
-    if (pattern.value) showGuide();
+    if (look.sex === 'female' && look.design.hair === 'short') look.design.hair = 'native';
+    renderDesign();
+    if ($('#workbench').open) showGuide();
     document
       .querySelectorAll('[data-sex]')
       .forEach((n) => n.setAttribute('aria-pressed', look.sex === n.dataset.sex));
@@ -268,11 +298,13 @@ function dressing() {
   $('#clear').onclick = () => {
     look.layers = { shirt: false, pants: false, shoes: false };
     look.equipment = {};
+    look.design.implant = false;
     sync();
   };
   $('#reset').onclick = () => {
     look.layers = {};
     look.equipment = { ...initial };
+    look.design = { ...defaults };
     sync();
   };
   $('#copy').onclick = () => {
@@ -281,7 +313,8 @@ function dressing() {
       $('#notice').textContent = 'Нужен игровой профиль с поддерживаемыми вещами.';
       return;
     }
-    Object.assign(look, { layers: {}, sex: profile.sex, equipment: { ...profile.equipment } });
+    const equipment = Object.fromEntries(Object.entries(profile.equipment).filter(([, v]) => v));
+    Object.assign(look, { layers: {}, design: { ...defaults }, sex: profile.sex, equipment });
     sync();
     $('#notice').textContent = 'Скопировано из игры. Игровое сохранение не изменено.';
   };
@@ -328,7 +361,7 @@ let state,
   canPlay = false;
 const now = () => Math.round(performance.now());
 function start() {
-  const foe = C.enemyById('sentinel');
+  const foe = C.enemyById(look.design.enemy) || C.enemyById('sentinel');
   const equipment = Object.fromEntries(
     Object.entries(look.equipment).filter(
       ([slot, id]) => E.ACTIVE_GEAR.includes(id) && E.GEAR[id]?.slot === slot,
@@ -375,6 +408,9 @@ function controls() {
   $('#replay').disabled = !last || !!playing || (!state.winner && !canPlay);
   document.querySelectorAll('[data-hit]').forEach((btn) => (btn.disabled = !canPlay));
 }
+function foeId() {
+  return C.enemyById(look.design.enemy)?.id || 'sentinel';
+}
 function command(action) {
   if (playing || state.winner) return;
   const time = now();
@@ -383,7 +419,7 @@ function command(action) {
   state = result.state;
   const event = result.events[0];
   if (event.kind !== 'timeout') {
-    const visual = { ...event, enemyId: 'sentinel' };
+    const visual = { ...event, enemyId: foeId() };
     if (event.actor === 'hero') last = visual;
     playing = { event: visual, start: time, m: art.motionTiming(visual) };
   } else $('#log').textContent = 'Ход пропущен';
@@ -441,7 +477,7 @@ function step(time) {
       void n.offsetWidth;
       n.classList.add('pop');
       $('#log').textContent =
-        (event.actor === 'hero' ? 'Герой' : 'Искажённый') +
+        (event.actor === 'hero' ? 'Герой' : $('#enemy b').textContent) +
         ' · ' +
         n.textContent +
         (event.combo ? ' · комбо' : '');
