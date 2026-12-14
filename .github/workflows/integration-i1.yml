@@ -1,0 +1,52 @@
+name: Astra integration I1
+on:
+  push:
+    branches: [astra/modular-integration-i1]
+    paths:
+      - '.github/workflows/integration-i1.yml'
+      - 'factory/tests/integration_i1.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python -m pip install -q -r factory/requirements.txt
+          npm ci --prefix astra
+      - name: Combined factory regression
+        run: |
+          set -o pipefail
+          python factory/tests/integration_i1.py 2>&1 | tee integration.log
+      - name: Actual Astra runtime regression
+        run: |
+          set -o pipefail
+          npm test --prefix astra 2>&1 | tee runtime.log
+          npm run build --prefix astra 2>&1 | tee build.log
+      - name: Archive current application and integrated source checkpoint
+        if: success()
+        run: |
+          mkdir -p i1-release
+          cp -a astra/dist i1-release/app
+          git archive --format=zip --output=i1-release/factory-source.zip HEAD factory docs .github/workflows/integration-i1.yml
+          cp integration.log runtime.log build.log i1-release/
+          git rev-parse HEAD > i1-release/source-commit.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: astra-integrated-i1
+          path: |
+            i1-release/
+            integration.log
+            runtime.log
+            build.log
