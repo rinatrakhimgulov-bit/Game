@@ -258,7 +258,8 @@
     "fusionProfile": {
       "enum": [
         "none",
-        "rigid_jaw_v1"
+        "rigid_jaw_v1",
+        "rigid_jaw_finish_v2"
       ]
     }
   },
