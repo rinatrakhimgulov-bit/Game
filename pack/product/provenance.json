@@ -1,0 +1,82 @@
+{
+  "environment": {
+    "jsonschema": "4.26.0",
+    "machine": "x86_64",
+    "manifold3d": "3.5.3",
+    "node": "v22.23.5",
+    "numpy": "2.3.5",
+    "pillow": "11.3.0",
+    "playwright": "1.51.0",
+    "python": "3.12.16",
+    "scipy": "1.17.0",
+    "vtk": "9.3.1",
+    "xatlas": "0.0.11"
+  },
+  "recipe": "95e5840c895f98aa9cdb6e3957f4a33db613614427e095e8874a8f020d83cd44",
+  "request": {
+    "base": "gravehound",
+    "branches": [
+      {
+        "at": "neck",
+        "name": "feel_l",
+        "part": "tendril",
+        "start": [
+          55,
+          58,
+          0
+        ]
+      },
+      {
+        "at": "neck",
+        "mirror": true,
+        "name": "feel_r",
+        "part": "tendril",
+        "start": [
+          -55,
+          58,
+          0
+        ]
+      }
+    ],
+    "mesh": {
+      "triangles": 20000,
+      "voxelMm": 10
+    },
+    "patch": {
+      "label": "Проба W1",
+      "materials": {
+        "finish": "tendon"
+      },
+      "shape": {
+        "bulk": 1.07
+      }
+    },
+    "tracks": [
+      {
+        "bone": "feel_l_1",
+        "clip": "Guard",
+        "keys": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.5,
+            8,
+            2,
+            -9
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "sources": "8bce02528ae375a36c9a9da37c15cc1c8f9e83b52a47b99b6c2a076724485c23"
+}

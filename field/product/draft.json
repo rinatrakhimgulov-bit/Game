@@ -1,0 +1,98 @@
+{
+  "package": {
+    "files": {
+      "assets/animations/raider_motion.glb": {
+        "file": "animations_raider_motion.glb",
+        "sha256": "5775fe29f7931b0ba7ffeb64e27a017fb241d67e247704b7e3e44c63653aa72c"
+      },
+      "assets/enemies/raider.glb": {
+        "file": "enemies_raider.glb",
+        "sha256": "2a4590e4f31fe2e7065caaf282a6fde0047ef804a840e203a3b8924c7ea9ec2e"
+      },
+      "assets/textures/boots.webp": {
+        "file": "textures_boots.webp",
+        "sha256": "a3cfb9cb94ad291fe7f40226c5df83eb02e745034472608a2f3b32048eb1c11a"
+      },
+      "assets/textures/brows.webp": {
+        "file": "textures_brows.webp",
+        "sha256": "4641d545ab40b5e67c63e016e87c5e602c95b159d09206d46f86caa0f75df8e1"
+      },
+      "assets/textures/eyes.webp": {
+        "file": "textures_eyes.webp",
+        "sha256": "f2565efbcc39a686ff49063c6a1247c0573490a43f5b640b5fbea273abebbb26"
+      },
+      "assets/textures/female.webp": {
+        "file": "textures_female.webp",
+        "sha256": "5592995c7c37ebd5436a9dc12afe06dc8a7c4004645dd6a37c6f7e6ef3071fcc"
+      },
+      "assets/textures/femalepants.webp": {
+        "file": "textures_femalepants.webp",
+        "sha256": "ca17ca6650916b88dc795b71f0c25ab86442a3026e171f14928835eaf98dd4c5"
+      },
+      "assets/textures/femaleshirt.webp": {
+        "file": "textures_femaleshirt.webp",
+        "sha256": "456821665d56d06ace3d6e0015e2934a87e0d35c83ba35d17c6d6ca9bd2561c0"
+      },
+      "assets/textures/iron_diffuse.webp": {
+        "file": "textures_iron_diffuse.webp",
+        "sha256": "6e49571dcccc04a7e07274006e8afa8ab6196c0e63177580d4c94b0b86163b9a"
+      },
+      "assets/textures/iron_nor_gl.webp": {
+        "file": "textures_iron_nor_gl.webp",
+        "sha256": "23208105f52f1ddad9b1bd1ae8795f4f419b1d959d612a1931321c9a9804f603"
+      },
+      "assets/textures/iron_rough.webp": {
+        "file": "textures_iron_rough.webp",
+        "sha256": "6df10f008aad4d79c824468bbaa75acd4e275d2b5ea8a83cd4d55331d3ff9c41"
+      },
+      "assets/textures/lashes.webp": {
+        "file": "textures_lashes.webp",
+        "sha256": "29c3e24c70a16ea4612b8f7a1a51671ca4bbf9efe1ddee7fe7c32b23328ecbb0"
+      },
+      "assets/textures/pony.webp": {
+        "file": "textures_pony.webp",
+        "sha256": "d813f86a35e85335e180f06be8fc2a2eb5f5fb7a5311499380b06239eab51fd3"
+      },
+      "assets/weapons/field_cleaver.glb": {
+        "file": "weapons_field_cleaver.glb",
+        "sha256": "44fec8a0272c2897c3cde444cd7f7f266f66f1f51c930efed613bbee7f7dfaa0"
+      }
+    },
+    "license": "Project materials and CC0. See credits.json and astra/tools/credits",
+    "patch": {
+      "enemies": {
+        "raider": {
+          "base": [
+            "Body",
+            "Eyes",
+            "Brows",
+            "Lashes",
+            "Shirt",
+            "Pants",
+            "Belt",
+            "Boots",
+            "Pony"
+          ],
+          "held": {
+            "body": "female",
+            "item": "field_cleaver"
+          },
+          "label": "Хищник",
+          "model": "assets/enemies/raider.glb",
+          "motion": "assets/animations/raider_motion.glb",
+          "rig": "mpfb55",
+          "socket": "female"
+        }
+      },
+      "surfaces": {
+        "raider_Shirt": {
+          "color": "#866754",
+          "effect": "weave",
+          "map": "assets/textures/femaleshirt.webp"
+        }
+      }
+    },
+    "source": "ISKAZHENIE factory v1 / raider"
+  },
+  "version": 1
+}

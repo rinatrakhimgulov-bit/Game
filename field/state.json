@@ -1,0 +1,52 @@
+{
+  "action": "proof",
+  "environment": {
+    "jsonschema": "4.26.0",
+    "machine": "x86_64",
+    "manifold3d": "3.5.3",
+    "node": "v22.23.5",
+    "numpy": "2.3.5",
+    "pillow": "11.3.0",
+    "playwright": "1.51.0",
+    "python": "3.12.16",
+    "scipy": "1.17.0",
+    "vtk": "9.3.1",
+    "xatlas": "0.0.11"
+  },
+  "name": "field",
+  "recipe": "8c15d11203cde9885d0a04bb7d17d84436e6c9e2ce1048114407589db8b36266",
+  "runtimeModel": "assets/enemies/raider.glb",
+  "seal": "90d68aed12f8fd73027c1d2f15543d2badddd9e1ca0af36659fe88658a0a417c",
+  "sources": "8bce02528ae375a36c9a9da37c15cc1c8f9e83b52a47b99b6c2a076724485c23",
+  "stages": [
+    {
+      "key": "cb472e0d9266ab3a03912e5941ee7bbba3852e2e3e072f73ac2b67c5be186b13",
+      "seconds": 35.3653,
+      "stage": "proof",
+      "state": "built"
+    },
+    {
+      "key": "2816a60d30d1d214b3c7db77cf2b67c73a9506a084f89c38c9c08ae1fe0cb6f1",
+      "seconds": 0.2225,
+      "stage": "package",
+      "state": "built"
+    }
+  ],
+  "status": "manual_review",
+  "summary": {
+    "assetBytes": 2848576,
+    "cached": [],
+    "clipCount": 13,
+    "first": [
+      "LowBlade skin contact Shirt",
+      "DownBlade skin contact Pants"
+    ],
+    "issues": 4,
+    "model": "enemies_raider.glb",
+    "name": "field",
+    "path": "products/field/8c15d11203cde9885d0a04bb7d17d84436e6c9e2ce1048114407589db8b36266-proof",
+    "seconds": 35.376,
+    "status": "manual_review",
+    "triangles": 43976
+  }
+}

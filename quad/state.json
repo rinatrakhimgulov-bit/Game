@@ -1,0 +1,49 @@
+{
+  "action": "proof",
+  "environment": {
+    "blender": "Blender 4.0.2",
+    "jsonschema": "4.26.0",
+    "machine": "x86_64",
+    "manifold3d": "3.5.3",
+    "node": "v22.23.5",
+    "numpy": "2.3.5",
+    "pillow": "11.3.0",
+    "playwright": "1.51.0",
+    "python": "3.12.16",
+    "scipy": "1.17.0",
+    "vtk": "9.3.1",
+    "xatlas": "0.0.11"
+  },
+  "name": "quad",
+  "recipe": "0dc5a37f62622b95db08285557c77dfa67933d8d4dc0d916ad588d20b939f434",
+  "seal": "13117347a2f25b610fc2f5bc2f6777807b01d0070aa4ccae83a24f01959afd21",
+  "sources": "8bce02528ae375a36c9a9da37c15cc1c8f9e83b52a47b99b6c2a076724485c23",
+  "stages": [
+    {
+      "key": "12d568a22c7b929ffad7e5023377dbcb74cbee0ebf5a0e4f443514807f839ea8",
+      "seconds": 1.697,
+      "stage": "make",
+      "state": "built"
+    },
+    {
+      "key": "7b31497fb86c9d4edbc152b31f584b3a4ab5ca9d256409e4ded9f0a604a01fdd",
+      "seconds": 1.6907,
+      "stage": "body",
+      "state": "built"
+    }
+  ],
+  "status": "module_only",
+  "summary": {
+    "assetBytes": 90868,
+    "bones": 5,
+    "cached": [],
+    "first": [],
+    "issues": 0,
+    "model": "organ.glb",
+    "name": "quad",
+    "path": "products/quad/0dc5a37f62622b95db08285557c77dfa67933d8d4dc0d916ad588d20b939f434-make",
+    "seconds": 1.841,
+    "status": "module_only",
+    "triangles": 2078
+  }
+}

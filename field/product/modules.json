@@ -1,0 +1,96 @@
+{
+  "anchors": {},
+  "body": "female",
+  "fit": {},
+  "hand": {
+    "bone": "hand_r",
+    "position": [
+      -0.024558,
+      -0.067604,
+      0.063441
+    ],
+    "rotation": [
+      0.455589,
+      -0.154373,
+      -0.320745,
+      0.815923
+    ]
+  },
+  "surfaces": {
+    "Belt": {
+      "material": "patina",
+      "surface": {
+        "effect": "wear",
+        "map": "assets/textures/iron_diffuse.webp",
+        "normalMap": "assets/textures/iron_nor_gl.webp",
+        "roughnessMap": "assets/textures/iron_rough.webp",
+        "tile": true
+      },
+      "triangles": 2136
+    },
+    "Body": {
+      "material": "female",
+      "surface": {
+        "color": "#e7d4ca",
+        "map": "assets/textures/female.webp"
+      },
+      "triangles": 26756
+    },
+    "Boots": {
+      "material": "Boots",
+      "surface": {
+        "color": "#88796c",
+        "map": "assets/textures/boots.webp"
+      },
+      "triangles": 2544
+    },
+    "Brows": {
+      "material": "Brows",
+      "surface": {
+        "map": "assets/textures/brows.webp"
+      },
+      "triangles": 192
+    },
+    "Eyes": {
+      "material": "Eyes",
+      "surface": {
+        "color": "#b4a697",
+        "map": "assets/textures/eyes.webp"
+      },
+      "triangles": 172
+    },
+    "Lashes": {
+      "material": "Lashes",
+      "surface": {
+        "map": "assets/textures/lashes.webp"
+      },
+      "triangles": 368
+    },
+    "Pants": {
+      "material": "femaleweave",
+      "surface": {
+        "color": "#d5cec3",
+        "effect": "weave",
+        "map": "assets/textures/femalepants.webp"
+      },
+      "triangles": 1568
+    },
+    "Pony": {
+      "material": "Pony",
+      "surface": {
+        "color": "#c89b83",
+        "map": "assets/textures/pony.webp"
+      },
+      "triangles": 5352
+    },
+    "Shirt": {
+      "material": "raider_Shirt",
+      "surface": {
+        "color": "#866754",
+        "effect": "weave",
+        "map": "assets/textures/femaleshirt.webp"
+      },
+      "triangles": 2700
+    }
+  }
+}

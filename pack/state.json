@@ -1,0 +1,56 @@
+{
+  "action": "proof",
+  "environment": {
+    "jsonschema": "4.26.0",
+    "machine": "x86_64",
+    "manifold3d": "3.5.3",
+    "node": "v22.23.5",
+    "numpy": "2.3.5",
+    "pillow": "11.3.0",
+    "playwright": "1.51.0",
+    "python": "3.12.16",
+    "scipy": "1.17.0",
+    "vtk": "9.3.1",
+    "xatlas": "0.0.11"
+  },
+  "name": "pack",
+  "recipe": "95e5840c895f98aa9cdb6e3957f4a33db613614427e095e8874a8f020d83cd44",
+  "runtimeModel": "assets/enemies/gravehound.glb",
+  "seal": "0159f8318713413b48d1eb682f20d6b2b2b9c8366504d5d1b9ac81e76827ad11",
+  "sources": "8bce02528ae375a36c9a9da37c15cc1c8f9e83b52a47b99b6c2a076724485c23",
+  "stages": [
+    {
+      "key": "508f5899fcc60c6bc416ace0d3eedb3f2f7923ffeaf1997dd97aa2d44547ccac",
+      "seconds": 33.2168,
+      "stage": "proof",
+      "state": "built"
+    },
+    {
+      "key": "a4c04d620ca7debb5888d137f07588447a81d3aced02405d6f596b42f1552d71",
+      "seconds": 1.264,
+      "stage": "package",
+      "state": "built"
+    },
+    {
+      "key": "84fded13b449b8eb72f617a52e3d22c79451b36e9350e810f3e1dad1839b039c",
+      "seconds": 0.5689,
+      "stage": "body",
+      "state": "built"
+    }
+  ],
+  "status": "ready_for_review",
+  "summary": {
+    "assetBytes": 2461386,
+    "bones": 37,
+    "cached": [],
+    "clipCount": 13,
+    "first": [],
+    "issues": 0,
+    "model": "enemies_gravehound.glb",
+    "name": "pack",
+    "path": "products/pack/95e5840c895f98aa9cdb6e3957f4a33db613614427e095e8874a8f020d83cd44-proof",
+    "seconds": 33.229,
+    "status": "ready_for_review",
+    "triangles": 33578
+  }
+}

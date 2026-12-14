@@ -1,0 +1,59 @@
+{
+  "assetBytes": 90868,
+  "bones": 5,
+  "clips": [
+    "Pulse"
+  ],
+  "joints": [
+    "Root",
+    "tendon_0",
+    "tendon_1",
+    "tendon_2",
+    "tendon_3"
+  ],
+  "parents": [
+    -1,
+    0,
+    1,
+    2,
+    3
+  ],
+  "points": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.032,
+      0.105,
+      -0.035
+    ],
+    [
+      0.077,
+      0.201,
+      -0.108
+    ],
+    [
+      0.11599999999999999,
+      0.255,
+      -0.217
+    ]
+  ],
+  "review": [],
+  "status": "module_only",
+  "triangles": 2078,
+  "volume": {
+    "boundary": 0,
+    "components": 1,
+    "finalFaces": 2078,
+    "nonManifold": 0,
+    "sourceFaces": 2078,
+    "voxelMm": 6.0
+  }
+}
