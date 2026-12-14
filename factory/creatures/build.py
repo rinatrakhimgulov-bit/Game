@@ -28,17 +28,22 @@ def checked(job):
     return Rig(job)
 
 
-def compose(job, work, out):
+def compose(job, work, out, *, studio=None):
     r = checked(job)
     id = job["id"]
     credits = {}
     for k in job.get("references", []):
         external(k, credits)
+    if studio:
+        studio.extend(r)
     optional = list(accessories(r, job, credits))
     parts = Parts(r)
     volume = body(r)
-    points, tri, weights = (volume.sculpt(r, target=28000, step=0.0085)
-                            if r.sculpt_profile == "withered_skull_v2" else volume.sculpt(r))
+    detail = dict(target=28000, step=0.0085) if r.sculpt_profile == "withered_skull_v2" else {}
+    if studio:
+        points, tri, weights = studio.sculpt(volume, r, detail)
+    else:
+        points, tri, weights = volume.sculpt(r, **detail)
     parts.add("Organic", "skin", points, tri, weights)
     appendages(parts)
     if r.hand_profile in ("articulated_v1","articulated_v2"):
@@ -68,7 +73,10 @@ def compose(job, work, out):
     elif r.garment_profile == "scavenger_drape_v3":
         fit_drape(parts)
     elif r.garment_profile == "scavenger_posefit_v4":
-        fit_pose_rags(parts, job["animation"])
+        if studio:
+            studio.garments(parts, fit_pose_rags)
+        else:
+            fit_pose_rags(parts, job["animation"])
     ensure(len(parts.groups) <= 42, "More than 42 mesh groups")
     maps = tissue(job, out, credits)
     fabric = cloth_maps(job, out) if r.garment_profile != "none" else {}
@@ -93,7 +101,10 @@ def compose(job, work, out):
         shade = color(job["materials"], mat)
         surfaces[alias] = {**(fabric if mat == "cloth" else maps), "tile": True} if mat not in ("glow", "cavity") else {}
         if name == "Organic" and job["materials"].get("atlasProfile") == "skin_unique_v1":
-            src, faces, uv, atlas_maps, atlas_report = bake_skin(p,t,job,r,out)
+            if studio:
+                src, faces, uv, atlas_maps, atlas_report = studio.atlas(p, t, r, out, bake_skin)
+            else:
+                src, faces, uv, atlas_maps, atlas_report = bake_skin(p,t,job,r,out)
             alias = id + "_skin_atlas"
             surfaces[alias] = {**atlas_maps, "tile": False}
             # Atlas already contains absolute sRGB color, avoid double tinting.

@@ -61,7 +61,7 @@ class Volume:
                np.isfinite(r).all() and min(r) > 0 and softness > 0, "Invalid sculpt cut")
         self.cuts.append((c, r, softness))
 
-    def sculpt(self, rig, target=22000, step=0.011):
+    def sculpt(self, rig, target=22000, step=0.011, remesh=None):
         low = np.min([c - e for _, c, _, _, e, _ in self.forms], 0)
         high = np.max([c + e for _, c, _, _, e, _ in self.forms], 0)
         shape = np.ceil((high - low) / step).astype(int) + 1
@@ -101,7 +101,12 @@ class Volume:
         initial = contour.GetOutput().GetNumberOfCells()
         ensure(initial > 0, "Empty sculpt")
         reduce = vtkDecimatePro()
-        reduce.SetInputConnection(contour.GetOutputPort())
+        if remesh:
+            reduce.SetInputData(remesh(contour.GetOutput(), step))
+            initial = reduce.GetInput().GetNumberOfCells()
+            ensure(initial > 0, "Empty remesh")
+        else:
+            reduce.SetInputConnection(contour.GetOutputPort())
         reduce.SetTargetReduction(max(0, 1 - target / initial))
         reduce.PreserveTopologyOn()
         reduce.SplittingOff()

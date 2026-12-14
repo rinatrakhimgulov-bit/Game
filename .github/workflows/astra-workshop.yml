@@ -1,0 +1,108 @@
+name: Astra Workshop W1
+on:
+  push:
+    branches: ['astra/r12-mobile-graphics', 'astra/workshop-w1']
+    paths:
+      - 'factory/studio/**'
+      - 'factory/workshop.py'
+      - 'factory/tests/workshop.py'
+      - '.github/workflows/astra-workshop.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: workshop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  workshop:
+    if: github.ref == 'refs/heads/astra/r12-mobile-graphics' || github.ref == 'refs/heads/astra/workshop-w1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      VTK_SMP_MAX_THREADS: '2'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            factory/requirements.txt
+            astra/tools/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - name: Install offline dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender python3-numpy
+          npm ci --prefix astra
+          python -m pip install -q -r factory/requirements.txt
+          echo "FACTORY_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          python factory/workshop.py doctor
+      - name: Check both compiler contracts
+        run: |
+          python factory/tests/contracts.py
+          python factory/tests/creatures.py
+          python factory/tests/workshop.py
+          npm test --prefix astra
+          npm run build --prefix astra
+      - uses: actions/cache/restore@v4
+        id: restore
+        with:
+          path: .astra-workshop/cache
+          key: w1-${{ runner.os }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            w1-${{ runner.os }}-${{ github.ref_name }}-
+      - name: Run data-only queue
+        run: |
+          set -o pipefail
+          python factory/workshop.py batch | tee -a "$GITHUB_STEP_SUMMARY"
+          git diff --exit-code -- astra factory
+      - uses: actions/cache/save@v4
+        if: always() && steps.restore.outcome == 'success' && hashFiles('.astra-workshop/cache/**/seal.json') != ''
+        with:
+          path: .astra-workshop/cache
+          key: w1-${{ runner.os }}-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workshop-${{ github.sha }}
+          path: .astra-workshop/share/
+          retention-days: 21
+          if-no-files-found: warn
+
+  snapshot:
+    needs: workshop
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          name: workshop-${{ github.sha }}
+          path: workshop-results
+      - name: Archive only generated review files on a separate tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/workshop.index"
+          git -C workshop-results add --force --sparse --all .
+          tree=$(git write-tree --prefix=workshop-results/)
+          tag="workshop-$GITHUB_SHA"
+          if ! git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null; then
+            ref=$(git commit-tree "$tree" -m "Review only. Astra Workshop $GITHUB_SHA")
+            git push origin "$ref:refs/tags/$tag"
+          fi
+          echo "[Open results](https://github.com/$GITHUB_REPOSITORY/tree/$tag/workshop-results)" >> "$GITHUB_STEP_SUMMARY"

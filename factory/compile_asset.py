@@ -43,7 +43,12 @@ def digest(path):
 def bridge(work, mode, data):
     path = work / (mode + ".json")
     write(path, data)
-    result = subprocess.check_output(["node", HERE / "bridge.mjs", mode, path], cwd=ASTRA)
+    step = subprocess.run(["node", HERE / "bridge.mjs", mode, path], cwd=ASTRA, capture_output=True)
+    if step.returncode:
+        lines = step.stderr.decode(errors="replace").splitlines()
+        reason = next((line for line in lines if line.startswith("Error:")), "Invalid laboratory input")
+        raise ValueError(f"{mode}: {reason}")
+    result = step.stdout
     if result:
         return json.loads(result)
 
@@ -131,7 +136,7 @@ def skin(file, a, ref, positions, transform=None):
     return full
 
 
-def compose(job, work, output):
+def compose(job, work, output, *, studio=None):
     family, modules = checked_job(job)
     sex = family["body"]
     ref = Reference(sex)
@@ -195,6 +200,7 @@ def compose(job, work, output):
         else:
             path = external(source, credits)
         append(Mesh(path), m.get("mesh", m["node"]), m)
+    weaves = studio.human_fit(parts, ref, fit, replaced) if studio else {}
     ensure(job["materials"].keys() <= parts.keys(), "Material target not in this loadout")
     packed = work / "positions.f32"
     np.concatenate([v[0] for v in parts.values()]).astype("<f4").tofile(packed)
@@ -212,6 +218,8 @@ def compose(job, work, output):
         ),
     )
     changed = np.fromfile(packed, "<f4").reshape(-1, 3)
+    if studio:
+        changed = studio.human_shape(changed, parts, ref)
     actor = File(ref)
     files = {}
     surfaces = {}
@@ -264,7 +272,13 @@ def compose(job, work, output):
                 z > 0.075
             )
             a["COLOR_0"] = 1 - mark[:, None] * [0.28, 0.72, 0.74]
-        if edit:
+        if name in weaves:
+            ensure(not ("surface" in edit or "texture" in edit), "Choose a weave or an external texture")
+            folder, maps = weaves[name]
+            surface.update(maps)
+            for path in maps.values():
+                include(path, folder / ("textures_" + Path(path).name))
+        if edit or name in weaves:
             alias = id + "_" + name
             mat["name"] = alias
             surfaces[alias] = surface

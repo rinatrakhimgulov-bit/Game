@@ -188,6 +188,8 @@ def pose(r, role, t, params):
     if r.tail:
         first = r.tail[0]
         m[first] = euler(49 * fall if q else 54 * fall) @ m[first]
+    if hasattr(r, "corrections"):
+        r.corrections(role, t, frame)
     return frame
 
 
@@ -196,6 +198,8 @@ def bake(r, params, path):
     clips = out.doc["animations"] = []
     for role in ROLES:
         time = np.unique(np.r_[np.linspace(0, 1, 13), 0.46] if role in ATTACK else np.linspace(0, 1, 13))
+        for _, times in getattr(r, "edits", {}).get(role, {}).values():
+            time = np.unique(np.round(np.r_[time, times], 7))
         frames = [pose(r, role, t, params) for t in time]
         duration = {"Guard": 3.18, "Stand": 3.18, "Walk": 1.27, "Advance": 1.02, "Down": 1.7}.get(
             role, 0.94

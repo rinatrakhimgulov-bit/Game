@@ -1,0 +1,6 @@
+{
+  "base":"raider",
+  "patch":{"family":"human_female","equipment":{"weapon":null},"shape":{"build":0,"jaw":0}},
+  "fit":{"Pants":"male","Boots":"male"},
+  "fabric":{"seed":73,"parts":["Shirt","Pants"]}
+}

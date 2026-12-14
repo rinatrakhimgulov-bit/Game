@@ -7,12 +7,28 @@ from .geometry import Volume, Parts, unit
 SIDES = [(-1, "_r"), (1, "_l")]
 
 
-class Rig:
-    def __init__(self, job):
+class Armature:
+    def __init__(self):
         self.j = {}
         self.names = []
         self.parents = []
         self.chains = []
+
+    @property
+    def heads(self):
+        return np.array(list(self.j.values()))
+
+    def add(self, name, parent, p):
+        ensure(name not in self.j and len(self.j) < 96, "Duplicate bone or >96 joints")
+        self.j[name] = np.asarray(p, float)
+        self.names.append(name)
+        self.parents.append(self.names.index(parent) if parent else -1)
+        return self.j[name]
+
+
+class Rig(Armature):
+    def __init__(self, job):
+        super().__init__()
         self.quad = q = job["family"] == "grave_quadruped"
         self.sculpt_profile = job.get("sculptProfile", "standard")
         self.hand_profile = job.get("handProfile", "standard")
@@ -111,16 +127,6 @@ class Rig:
                 self.wings.append(["wing" + f, "wingtip" + f])
             self.chains.extend(self.wings)
 
-    @property
-    def heads(self):
-        return np.array(list(self.j.values()))
-
-    def add(self, name, parent, p):
-        ensure(name not in self.j and len(self.j) < 96, "Duplicate bone or >96 joints")
-        self.j[name] = np.asarray(p, float)
-        self.names.append(name)
-        self.parents.append(self.names.index(parent) if parent else -1)
-        return self.j[name]
 
 
 def body(r):
