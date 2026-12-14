@@ -1,0 +1,50 @@
+name: Full Studio S5.1 backup
+on:
+  push:
+    branches: [archive/full-studio-s5-1]
+    paths: ['.github/workflows/full-studio-s5-1-backup.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          set -e
+          mkdir backup
+          git archive --format=zip --prefix=Game-S5-1/ d062025b60bb5c878b9bc78cac8ddea2a5c63065 > backup/ISKAZHENIE_ASTRA_S5_1_FULL.zip
+          python - <<'PY'
+          import hashlib,json,subprocess,zipfile
+          from pathlib import Path
+          root=Path('backup')
+          archive=root/'ISKAZHENIE_ASTRA_S5_1_FULL.zip'
+          ref='d062025b60bb5c878b9bc78cac8ddea2a5c63065'
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              names={n.removeprefix('Game-S5-1/') for n in z.namelist() if not n.endswith('/')}
+              tracked=set(subprocess.check_output(['git','ls-tree','-r','--name-only','-z',ref]).decode().strip('\0').split('\0'))
+              assert names==tracked,(names-tracked,tracked-names)
+              for n in names:
+                  assert z.read('Game-S5-1/'+n)==subprocess.check_output(['git','show',ref+':'+n]),n
+          manifest={'commit':ref,'archive':archive.name,'bytes':archive.stat().st_size,'sha256':sha(archive),'files':len(names),'parts':[]}
+          with archive.open('rb') as f:
+              i=0
+              while data:=f.read(40000000):
+                  i+=1
+                  part=root/(archive.name+f'.part{i:02d}')
+                  part.write_bytes(data)
+                  manifest['parts'].append({'file':part.name,'bytes':len(data),'sha256':sha(part)})
+          (root/'ISKAZHENIE_ASTRA_S5_1_FULL_manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          print('STUDIO_BACKUP',json.dumps(manifest))
+          archive.unlink()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ASTRA_S5_1_FULL_backup
+          path: backup/
+          compression-level: 0
