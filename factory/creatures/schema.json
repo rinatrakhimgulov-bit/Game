@@ -184,6 +184,9 @@
             "anatomical_v1"
           ]
         },
+        "normalProfile": {
+          "enum": ["none", "bind_microrelief_v1"]
+        },
         "atlasProfile": {
           "enum": [
             "none",
