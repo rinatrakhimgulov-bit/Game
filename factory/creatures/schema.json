@@ -261,6 +261,12 @@
         "rigid_jaw_v1",
         "rigid_jaw_finish_v2"
       ]
+    },
+    "handProfile": {
+      "enum": [
+        "standard",
+        "articulated_v1"
+      ]
     }
   },
   "required": [
