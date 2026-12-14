@@ -1,0 +1,453 @@
+{
+  "assetBytes": 2514664,
+  "bones": 40,
+  "catalog": "ccf2607322f7b785ea71a4614d44d63d15009455f4631aa54eb2ef96f47e3a69",
+  "clipCount": 13,
+  "family": "rift_biped",
+  "geometry": "10f5666b5cc6253874aff32c0c91e9ec9c7bcd577838bd0146e78de64a053d30",
+  "id": "ravager",
+  "keys": 172,
+  "limits": {
+    "assetBytes": 12582912,
+    "pairFraction": 0.1,
+    "textureEdge": 2048,
+    "triangles": 70000,
+    "visibleFraction": 0.02
+  },
+  "parts": {
+    "Brow": {
+      "degenerate": 0,
+      "triangles": 252,
+      "vertices": 248
+    },
+    "Carapace": {
+      "degenerate": 0,
+      "triangles": 252,
+      "vertices": 243
+    },
+    "Claws": {
+      "degenerate": 0,
+      "triangles": 1176,
+      "vertices": 1179
+    },
+    "Digits": {
+      "degenerate": 0,
+      "triangles": 720,
+      "vertices": 711
+    },
+    "Eyes": {
+      "degenerate": 0,
+      "triangles": 220,
+      "vertices": 219
+    },
+    "Fissure": {
+      "degenerate": 0,
+      "triangles": 180,
+      "vertices": 182
+    },
+    "Gums": {
+      "degenerate": 0,
+      "triangles": 648,
+      "vertices": 584
+    },
+    "JawRidge": {
+      "degenerate": 0,
+      "triangles": 720,
+      "vertices": 763
+    },
+    "Mandible": {
+      "degenerate": 0,
+      "triangles": 252,
+      "vertices": 251
+    },
+    "Mouth": {
+      "degenerate": 0,
+      "triangles": 54,
+      "vertices": 59
+    },
+    "Orbit": {
+      "degenerate": 0,
+      "triangles": 372,
+      "vertices": 407
+    },
+    "Organic": {
+      "degenerate": 0,
+      "triangles": 22000,
+      "vertices": 14152
+    },
+    "Paws": {
+      "degenerate": 0,
+      "triangles": 540,
+      "vertices": 506
+    },
+    "Ribs": {
+      "degenerate": 0,
+      "triangles": 1260,
+      "vertices": 1265
+    },
+    "Scutes": {
+      "degenerate": 0,
+      "triangles": 1080,
+      "vertices": 1047
+    },
+    "Sinew": {
+      "degenerate": 0,
+      "triangles": 1080,
+      "vertices": 1121
+    },
+    "Spurs": {
+      "degenerate": 0,
+      "triangles": 360,
+      "vertices": 380
+    },
+    "Tail": {
+      "degenerate": 0,
+      "triangles": 196,
+      "vertices": 190
+    },
+    "Teeth": {
+      "degenerate": 0,
+      "triangles": 1440,
+      "vertices": 1552
+    },
+    "Vertebrae": {
+      "degenerate": 0,
+      "triangles": 540,
+      "vertices": 576
+    },
+    "Visage": {
+      "degenerate": 0,
+      "triangles": 504,
+      "vertices": 509
+    },
+    "crown_hooks_0": {
+      "degenerate": 0,
+      "triangles": 324,
+      "vertices": 316
+    },
+    "crown_hooks_1": {
+      "degenerate": 0,
+      "triangles": 180,
+      "vertices": 182
+    },
+    "scapular_blades_0": {
+      "degenerate": 0,
+      "triangles": 90,
+      "vertices": 93
+    },
+    "scapular_blades_1": {
+      "degenerate": 0,
+      "triangles": 90,
+      "vertices": 89
+    },
+    "scapular_blades_2": {
+      "degenerate": 0,
+      "triangles": 90,
+      "vertices": 95
+    },
+    "whips_0": {
+      "degenerate": 0,
+      "triangles": 324,
+      "vertices": 320
+    }
+  },
+  "poses": {
+    "Advance": {
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0
+    },
+    "Block": {
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0
+    },
+    "Down": {
+      "bounds": [
+        [
+          -0.9539,
+          0.0029,
+          -0.7924
+        ],
+        [
+          0.5049,
+          1.4421,
+          0.729
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 250,
+        "Tail": 28,
+        "Teeth": 215
+      },
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 1
+    },
+    "Evade": {
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0
+    },
+    "Guard": {
+      "bounds": [
+        [
+          -0.6794,
+          0.0029,
+          -0.4956
+        ],
+        [
+          0.667,
+          1.9654,
+          0.57
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 228,
+        "Tail": 28,
+        "Teeth": 222
+      },
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0.25
+    },
+    "High": {
+      "bounds": [
+        [
+          -0.6527,
+          0.0029,
+          -0.4541
+        ],
+        [
+          0.7174,
+          2.2869,
+          1.3254
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 238,
+        "Tail": 28,
+        "Teeth": 209
+      },
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0.46
+    },
+    "Low": {
+      "bounds": [
+        [
+          -0.6198,
+          0.0029,
+          -0.4541
+        ],
+        [
+          0.5626,
+          1.7586,
+          1.1754
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 228,
+        "Tail": 28,
+        "Teeth": 209
+      },
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0.46
+    },
+    "Mid": {
+      "bounds": [
+        [
+          -0.6389,
+          0.0029,
+          -0.4541
+        ],
+        [
+          0.6485,
+          1.8746,
+          1.5791
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 236,
+        "Tail": 28,
+        "Teeth": 209
+      },
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0.46
+    },
+    "Recoil": {
+      "bounds": [
+        [
+          -1.1004,
+          0.0029,
+          -0.6447
+        ],
+        [
+          0.7088,
+          2.0226,
+          0.8301
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 228,
+        "Tail": 28,
+        "Teeth": 215
+      },
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0.5
+    },
+    "Stand": {
+      "bounds": [
+        [
+          -0.7762,
+          0.0029,
+          -0.5102
+        ],
+        [
+          0.7102,
+          2.0016,
+          0.4599
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 220,
+        "Tail": 28,
+        "Teeth": 219
+      },
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0
+    },
+    "Use": {
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0
+    },
+    "Walk": {
+      "bounds": [
+        [
+          -0.6709,
+          0.0029,
+          -0.4956
+        ],
+        [
+          0.6333,
+          1.8974,
+          0.9131
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 228,
+        "Tail": 28,
+        "Teeth": 222
+      },
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0.25
+    },
+    "Win": {
+      "floorRangeMm": [
+        2.86,
+        2.86
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0
+    }
+  },
+  "review": [],
+  "rig": "creature_v2",
+  "screenshots": [
+    "front.jpg",
+    "back.jpg",
+    "side.jpg",
+    "face.jpg",
+    "high.jpg",
+    "stride.jpg",
+    "guard.jpg",
+    "contact.jpg",
+    "low.jpg",
+    "down.jpg",
+    "hand.jpg",
+    "battle.jpg"
+  ],
+  "stagedBuild": true,
+  "status": "ready_for_review",
+  "textures": {
+    "assets/textures/ravager_map.webp": [
+      512,
+      512
+    ],
+    "assets/textures/ravager_normalmap.webp": [
+      512,
+      512
+    ],
+    "assets/textures/ravager_roughnessmap.webp": [
+      512,
+      512
+    ]
+  },
+  "triangles": 34944,
+  "volume": {
+    "boundary": 0,
+    "components": 1,
+    "finalFaces": 22000,
+    "nonManifold": 0,
+    "sourceFaces": 83256,
+    "voxelMm": 11.0
+  }
+}
