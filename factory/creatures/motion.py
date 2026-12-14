@@ -174,6 +174,9 @@ def pose(r, role, t, params):
                 m["talon" + str(i) + f] = euler(
                     -10 + 8 * np.sin(cyc + 0.32 * i) - 23 * brace + 16 * arc, 0, s * (i - 1) * 3 * arc
                 )
+            if r.hand_profile == "articulated_v1":
+                from .articulated_hand import animate_hand
+                animate_hand(r,m,s,f,guard,arc,brace,use,wave)
     for i, chain in enumerate(r.chains):
         for k, name in enumerate(chain):
             amp = (4.5 if chain == r.tail else 7) * sway
