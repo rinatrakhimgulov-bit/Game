@@ -183,6 +183,12 @@
             "standard",
             "anatomical_v1"
           ]
+        },
+        "atlasProfile": {
+          "enum": [
+            "none",
+            "skin_unique_v1"
+          ]
         }
       },
       "required": []

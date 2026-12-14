@@ -2,7 +2,7 @@
   "version": 2,
   "id": "scavenger",
   "label": "Падальщик",
-  "brief": "R3.3: сохранить анатомию и покраску R3.2, заменить плечевой воротник узкой выкройкой по телу. Исправлять посадку одежды в исходной и восьми контрольных позах с ограниченным смещением вершин. Капюшон не менять. Сравнить независимый отчёт с R3.1/R3.2; не ослаблять QA.",
+  "brief": "R4.1: unique 2K skin UV atlas via xatlas, spatial anatomical color and roughness baked per texel. R3.3 body, clothing, skeleton and animations retained; no normal atlas yet. Compare geometry, QA and real screenshots with R3.3.",
   "family": "rift_biped",
   "shape": {
     "spine": 0.95,
@@ -35,7 +35,8 @@
     "finish": "tendon",
     "scar": 0.32,
     "cloth": "#78664f",
-    "paintProfile": "anatomical_v1"
+    "paintProfile": "anatomical_v1",
+    "atlasProfile": "skin_unique_v1"
   },
   "animation": {
     "pace": 1.08,

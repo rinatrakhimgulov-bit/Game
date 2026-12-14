@@ -11,6 +11,7 @@ from .surface_garments import fit_surface_rags
 from .drape_garments import fit_drape
 from .pose_garments import fit_pose_rags
 from .surface_paint import surface_paint
+from .unique_atlas import bake_skin
 from .motion import bake
 from .sculpt_profiles import withered_skull, carved_skull, shade_recesses
 
@@ -63,6 +64,7 @@ def compose(job, work, out):
     actor = File(r)
     groups = {}
     surfaces = {}
+    atlas_maps = {}
     (out / "modules").mkdir()
     for name in parts.groups:
         mat = parts.mats[name]
@@ -79,6 +81,14 @@ def compose(job, work, out):
             colors = shade_recesses(colors, p, r)
         shade = color(job["materials"], mat)
         surfaces[alias] = {**(fabric if mat == "cloth" else maps), "tile": True} if mat not in ("glow", "cavity") else {}
+        if name == "Organic" and job["materials"].get("atlasProfile") == "skin_unique_v1":
+            src, faces, uv, atlas_maps, atlas_report = bake_skin(p,t,job,r,out)
+            alias = id + "_skin_atlas"
+            surfaces[alias] = {**atlas_maps, "tile": False}
+            # Atlas already contains absolute sRGB color, avoid double tinting.
+            colors = None
+            shade = np.ones(3)
+            write(out / "atlas_report.json", atlas_report)
         single = File(r)
         for dest in [actor, single]:
             dest.mesh(
@@ -90,7 +100,7 @@ def compose(job, work, out):
                 uv=uv,
                 weights=w,
                 colors=colors,
-                rough={"muscle": 0.54, "chitin": 0.48, "bone": 0.78, "cloth": 0.96}.get(mat, 0.84),
+                rough=1.0 if alias == id + "_skin_atlas" else {"muscle": 0.54, "chitin": 0.48, "bone": 0.78, "cloth": 0.96}.get(mat, 0.84),
             )
             material = dest.doc["materials"][-1]
             material["pbrMetallicRoughness"]["baseColorFactor"] = [*shade, 1.0]
@@ -112,7 +122,7 @@ def compose(job, work, out):
     else:
         bake(r, job["animation"], path)
     files = {}
-    for dest in [model, motion, *maps.values(), *fabric.values()]:
+    for dest in [model, motion, *maps.values(), *fabric.values(), *atlas_maps.values()]:
         name = dest[7:].replace("/", "_")
         files[dest] = {"file": name, "sha256": digest(out / name)}
     support = ["foot_r", "foot_l"] + (["hand_r", "hand_l"] if r.quad else [])

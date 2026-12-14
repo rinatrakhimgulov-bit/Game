@@ -151,6 +151,18 @@ class Contracts(unittest.TestCase):
         np.testing.assert_allclose(skin(p,mat,shift),p)
         self.assertAlmostEqual(np.linalg.norm(limited(np.array([[3.,4.,0.]]),.05)),.05)
 
+    def test_unique_atlas_contract(self):
+        from creatures.unique_atlas import unwrap_unique, position_map, linear_to_srgb
+        p=np.array([[0.,0.,0.],[1.,0.,0.],[1.,1.,0.],[0.,1.,0.]])
+        t=np.array([[0,1,2],[0,2,3]])
+        src,faces,uv,stats=unwrap_unique(p,t,256)
+        self.assertEqual(len(faces),len(t))
+        self.assertGreater(stats["charts"],0)
+        _,valid,conflict=position_map(p[src],faces,uv*[1,-1]+[0,1],256)
+        self.assertTrue(valid.any())
+        self.assertFalse(conflict.any())
+        np.testing.assert_allclose(linear_to_srgb(np.array([0.,1.])),[0.,1.])
+
     def test_new_part_from_external_glb(self):
         # Exercise the adapter without depending on an outside model provider.
         with tempfile.TemporaryDirectory() as d:
