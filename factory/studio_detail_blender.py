@@ -50,6 +50,7 @@ def detail(p,t,brushes):
 
 def main():
     import json
+    bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
     a,settings,out=sys.argv[sys.argv.index("--")+1:]
     a=np.load(a,allow_pickle=False);cfg=json.load(open(settings))
     p,t=a["p"],a["t"]
