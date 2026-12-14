@@ -33,7 +33,7 @@ async function main(){
     model.updateMatrixWorld(true);
     const b=new Box3().setFromObject(mesh,true),size=b.getSize(new Vector3()),center=b.getCenter(new Vector3());
     if(!size.y||!Number.isFinite(size.y))throw Error('Invalid model bounds');
-    const group=new Group();group.add(model);model.position.copy(center).multiplyScalar(-1);group.scale.setScalar(2.85/size.y);group.position.set((i-1)*2.1,0,0);scene.add(group);actors.push(group);
+    const group=new Group();group.add(model);model.position.copy(center).multiplyScalar(-1);group.scale.setScalar(2.85/size.y);group.position.set((i-(cfg.length-1)/2)*2.1,0,0);scene.add(group);actors.push(group);
     rows.push({id:r.id,part:mesh.name,vertices:mesh.geometry.attributes.position.count,triangles:mesh.geometry.index.count/3,maps:4,resolution:r.stats.size,visible:[...allowed].filter(x=>model.getObjectByName(x))});
   }
   function draw(angle){actors.forEach(x=>x.rotation.y=angle);renderer.render(scene,camera);const ctx=renderer.getContext();if(ctx.getError()!==ctx.NO_ERROR)throw Error('WebGL error');const pixels=new Uint8Array(1200*680*4);ctx.readPixels(0,0,1200,680,ctx.RGBA,ctx.UNSIGNED_BYTE,pixels);let nonBackground=0;for(let i=0;i<pixels.length;i+=4){if(Math.abs(pixels[i]-pixels[0])+Math.abs(pixels[i+1]-pixels[1])+Math.abs(pixels[i+2]-pixels[2])>20)nonBackground++;}return {calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,nonBackground};}
