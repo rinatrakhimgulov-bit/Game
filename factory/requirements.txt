@@ -3,3 +3,4 @@ jsonschema==4.26.0
 playwright==1.51.0
 Pillow==11.3.0
 xatlas==0.0.11
+manifold3d==3.5.3
