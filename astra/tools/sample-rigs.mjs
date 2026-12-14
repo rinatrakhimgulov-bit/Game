@@ -32,7 +32,9 @@ const lengths = new Map();
 for (const clip of animations) {
   const action = mixer.clipAction(clip).setLoop(LoopOnce, 1).play();
   action.paused = action.clampWhenFinished = true;
-  const times = [...new Set(clip.tracks.flatMap((track) => Array.from(track.times)))].sort((a, b) => a - b);
+  const dense = clip.name === "Down" && process.argv.includes("--dense-down");
+  const extra = dense ? Array.from({length: 121}, (_, i) => clip.duration * i / 120) : [];
+  const times = [...new Set([...clip.tracks.flatMap((track) => Array.from(track.times)), ...extra])].sort((a, b) => a - b);
   frames[clip.name] = [];
   for (const time of times) {
     action.time = time;
