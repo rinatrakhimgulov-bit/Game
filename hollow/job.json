@@ -1,0 +1,34 @@
+{
+  "animation": "unarmed",
+  "brief": "Гуманоид с костяным гребнем и колонией отростков на спине. Следы аномалии под кожей.",
+  "equipment": {},
+  "family": "humanoid_mutant",
+  "id": "hollow",
+  "label": "Заражённый",
+  "layers": {
+    "pants": true,
+    "shirt": false,
+    "shoes": false
+  },
+  "materials": {
+    "BaseTop": {
+      "color": "#ad9380"
+    },
+    "Body": {
+      "color": "#9d8173",
+      "surface": "sentinel"
+    }
+  },
+  "modules": [
+    "crown",
+    "chitin",
+    "tendrils"
+  ],
+  "shape": {
+    "build": -2,
+    "hair": "shaved",
+    "jaw": -1,
+    "scar": true
+  },
+  "version": 1
+}

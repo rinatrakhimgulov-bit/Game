@@ -1,0 +1,158 @@
+{
+  "anchors": {
+    "chitin": {
+      "anchor": "spine_03",
+      "binding": "retarget",
+      "conflicts": [
+        "hands",
+        "armor"
+      ],
+      "families": [
+        "humanoid_mutant",
+        "demonic_humanoid"
+      ],
+      "node": "Growths",
+      "source": "sentinel",
+      "type": "spikes"
+    },
+    "crown": {
+      "anchor": "head",
+      "binding": "retarget",
+      "conflicts": [
+        "head",
+        "accessory"
+      ],
+      "families": [
+        "humanoid_mutant",
+        "demonic_humanoid"
+      ],
+      "node": "Skull",
+      "offsetMm": [
+        0,
+        0,
+        -12
+      ],
+      "scale": [
+        0.86,
+        0.9,
+        0.8
+      ],
+      "source": "sentinel",
+      "type": "horns"
+    },
+    "tendrils": {
+      "anchor": "spine_03",
+      "binding": "retarget",
+      "conflicts": [
+        "backpack"
+      ],
+      "families": [
+        "humanoid_mutant",
+        "demonic_humanoid"
+      ],
+      "node": "Filaments",
+      "offsetMm": [
+        0,
+        0,
+        45
+      ],
+      "source": "sentinel",
+      "type": "tentacles"
+    }
+  },
+  "body": "male",
+  "fit": {},
+  "hand": {
+    "bone": "hand_r",
+    "position": [
+      -0.031731,
+      -0.06949,
+      0.082067
+    ],
+    "rotation": [
+      0.420639,
+      -0.168766,
+      -0.313389,
+      0.834487
+    ]
+  },
+  "surfaces": {
+    "BaseTop": {
+      "material": "hollow_BaseTop",
+      "surface": {
+        "color": "#ad9380",
+        "effect": "knit"
+      },
+      "triangles": 2519
+    },
+    "Belt": {
+      "material": "patina",
+      "surface": {
+        "effect": "wear",
+        "map": "assets/textures/iron_diffuse.webp",
+        "normalMap": "assets/textures/iron_nor_gl.webp",
+        "roughnessMap": "assets/textures/iron_rough.webp",
+        "tile": true
+      },
+      "triangles": 2136
+    },
+    "Body": {
+      "material": "hollow_Body",
+      "surface": {
+        "color": "#9d8173",
+        "effect": "rift",
+        "map": "assets/textures/sentinel.webp"
+      },
+      "triangles": 26756
+    },
+    "Eyes": {
+      "material": "Eyes",
+      "surface": {
+        "color": "#b4a697",
+        "map": "assets/textures/eyes.webp"
+      },
+      "triangles": 172
+    },
+    "Filaments": {
+      "material": "sinew",
+      "surface": {
+        "effect": "rift"
+      },
+      "triangles": 5280
+    },
+    "Growths": {
+      "material": "chitin",
+      "surface": {
+        "effect": "wear",
+        "map": "assets/textures/iron_diffuse.webp",
+        "tile": true
+      },
+      "triangles": 1456
+    },
+    "Lashes": {
+      "material": "Lashes",
+      "surface": {
+        "map": "assets/textures/lashes.webp"
+      },
+      "triangles": 368
+    },
+    "Pants": {
+      "material": "maleweave",
+      "surface": {
+        "color": "#d5cec3",
+        "effect": "weave",
+        "map": "assets/textures/malepants.webp"
+      },
+      "triangles": 1568
+    },
+    "Skull": {
+      "material": "Skull",
+      "surface": {
+        "color": "#987c74",
+        "effect": "rift",
+        "map": "assets/textures/skull.webp"
+      },
+      "triangles": 2550
+    }
+  }
+}

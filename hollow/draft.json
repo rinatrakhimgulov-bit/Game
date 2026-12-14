@@ -1,0 +1,82 @@
+{
+  "package": {
+    "files": {
+      "assets/animations/male.glb": {
+        "file": "animations_male.glb",
+        "sha256": "d49d52551460a91ca8cae39360116ff459b30e0706e90c2e965f5fb3e133e7a3"
+      },
+      "assets/enemies/hollow.glb": {
+        "file": "enemies_hollow.glb",
+        "sha256": "40019b141361989ba391cfa7a9e201519809802d784a6e33080641adbadc3b54"
+      },
+      "assets/textures/eyes.webp": {
+        "file": "textures_eyes.webp",
+        "sha256": "f2565efbcc39a686ff49063c6a1247c0573490a43f5b640b5fbea273abebbb26"
+      },
+      "assets/textures/iron_diffuse.webp": {
+        "file": "textures_iron_diffuse.webp",
+        "sha256": "6e49571dcccc04a7e07274006e8afa8ab6196c0e63177580d4c94b0b86163b9a"
+      },
+      "assets/textures/iron_nor_gl.webp": {
+        "file": "textures_iron_nor_gl.webp",
+        "sha256": "23208105f52f1ddad9b1bd1ae8795f4f419b1d959d612a1931321c9a9804f603"
+      },
+      "assets/textures/iron_rough.webp": {
+        "file": "textures_iron_rough.webp",
+        "sha256": "6df10f008aad4d79c824468bbaa75acd4e275d2b5ea8a83cd4d55331d3ff9c41"
+      },
+      "assets/textures/lashes.webp": {
+        "file": "textures_lashes.webp",
+        "sha256": "29c3e24c70a16ea4612b8f7a1a51671ca4bbf9efe1ddee7fe7c32b23328ecbb0"
+      },
+      "assets/textures/malepants.webp": {
+        "file": "textures_malepants.webp",
+        "sha256": "b20f6238c0930b3405c6b05931f860ce27447713b25d50e7a5b68973d88574ef"
+      },
+      "assets/textures/sentinel.webp": {
+        "file": "textures_sentinel.webp",
+        "sha256": "224fa82a04e3feda8af8331a93237540134ac640fc2f70378521e624efad2074"
+      },
+      "assets/textures/skull.webp": {
+        "file": "textures_skull.webp",
+        "sha256": "2111c6d6a2e96bcdbf73bdd54c9cc86b7ef559f53a460d61ddfac651f0772c02"
+      }
+    },
+    "license": "Project materials and CC0. See credits.json and astra/tools/credits",
+    "patch": {
+      "enemies": {
+        "hollow": {
+          "base": [
+            "Body",
+            "Eyes",
+            "Lashes",
+            "BaseTop",
+            "Pants",
+            "Belt",
+            "Skull",
+            "Growths",
+            "Filaments"
+          ],
+          "label": "Заражённый",
+          "model": "assets/enemies/hollow.glb",
+          "motion": "assets/animations/male.glb",
+          "rig": "mpfb55",
+          "socket": "male"
+        }
+      },
+      "surfaces": {
+        "hollow_BaseTop": {
+          "color": "#ad9380",
+          "effect": "knit"
+        },
+        "hollow_Body": {
+          "color": "#9d8173",
+          "effect": "rift",
+          "map": "assets/textures/sentinel.webp"
+        }
+      }
+    },
+    "source": "ISKAZHENIE factory v1 / hollow"
+  },
+  "version": 1
+}
