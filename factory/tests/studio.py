@@ -6,7 +6,7 @@ import json,sys,time,copy
 from pathlib import Path
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from studio import run,rig_from_mesh,weights,Mesh,Reference
+from studio import run,rig_from_mesh,weights,Mesh,Reference,describe
 from compile_asset import digest,write
 def expect_error(fn):
     try:fn()
@@ -38,6 +38,7 @@ def main():
         return d,r
     for sex in ("male","female"):
         ref=Reference(sex);head=ref.j["head"]
+        info=describe({"family":"human","source":sex});assert len(info["bones"])==55 and any(p["name"]=="Body" for p in info["parts"])
         job={"operation":"edit","family":"human","source":sex,"part":"Body",
              "sculpt":[{"op":"push","center":(head+np.array([.032,.04,.055])).tolist(),"radius":[.05,.07,.07],"delta":[.0015,0,.001]}]}
         d,r=test(sex,job);assert r["bones"]==55 and r["triangles"]==26756
@@ -46,9 +47,11 @@ def main():
         assert node["extras"]["regions"]==ref.ranges
     job=six_limb();d,r=test("six_limb_native",job)
     assert r["bones"]==13 and r["topology"]["components"]==1
+    _,attr,_,_=Mesh(d/"module.glb").part("Organic")
+    pp=attr["POSITION"];point=pp[np.argmin(np.linalg.norm(pp-[0,.76,0],axis=1))]
     edit={"operation":"edit","family":"creature","source":str(d/"module.glb"),"part":"Organic",
-          "sculpt":[{"op":"scale","center":[0,.6,0],"radius":[.16,.19,.25],"scale":[1.02,1.01,1]}]}
-    test("six_limb_edit",edit)
+          "sculpt":[{"op":"push","anchor":"Root","center":(point-[0,.6,0]).tolist(),"radius":[.07,.08,.07],"delta":[0,.004,0]}]}
+    _,edited=test("six_limb_edit",edit);assert edited["sculpt"]["maxMoveMm"]>3.9
     if "--blender" in sys.argv:
         b=copy.deepcopy(job);b["remesh"]={"voxel":.008,"triangles":6000}
         test("six_limb_blender",b)
@@ -62,6 +65,30 @@ def main():
         (d/"module.glb").write_bytes(data+b"x")
         expect_error(lambda:run(job,out/"cache"))
     finally:(d/"module.glb").write_bytes(data)
-    write(out/"summary.json",{"status":"tested_tools_not_art_approval","fixtures":result,"negativeCases":5})
+    # Real existing Creature Factory recipe: integrate sculpt before materials, preserve rig and motion.
+    from creatures.build import compose
+    from compile_asset import load,HERE
+    native=load(HERE/"jobs/gravehound.json")
+    baseline=out/"native_baseline";candidate=out/"native_sculpt"
+    baseline.mkdir();candidate.mkdir()
+    p0,rig,g0,_=compose(native,baseline,baseline)
+    _,a0,t0,_=Mesh(baseline/"modules/Organic.glb").part("Organic")
+    point=a0["POSITION"][np.argmin(np.linalg.norm(a0["POSITION"]-(rig.j["chest"]+[0,.14,0]),axis=1))]
+    updated=copy.deepcopy(native)
+    updated["studioSculpt"]=[{"op":"push","anchor":"chest","center":(point-rig.j["chest"]).tolist(),"radius":[.09,.09,.09],"delta":[0,.004,0]}]
+    p1,rr,g1,_=compose(updated,candidate,candidate)
+    report=load(candidate/"studio_sculpt_report.json")
+    assert report["maxMoveMm"]>3.9 and rr.names==rig.names and rr.parents==rig.parents
+    np.testing.assert_array_equal(rr.heads,rig.heads)
+    _,a1,t1,_=Mesh(candidate/"modules/Organic.glb").part("Organic")
+    assert len(t0)==len(t1) and not np.array_equal(a0["POSITION"],a1["POSITION"])
+    assert digest(baseline/"animations_gravehound_motion.glb")==digest(candidate/"animations_gravehound_motion.glb")
+    assert p0["patch"]==p1["patch"] and g0==g1
+    write(candidate/"package.json",p1);write(candidate/"recipe.json",updated)
+    import subprocess
+    subprocess.run([sys.executable,str(HERE.parent/"astra/tools/import_asset.py"),str(candidate/"package.json"),"--verify"],check=True)
+    native_result={"model":"gravehound","bones":len(rig.names),"triangles":len(t1),"sameMotion":True,"sculpt":report}
+    print("S1_NATIVE_PIPELINE",json.dumps(native_result),flush=True)
+    write(out/"summary.json",{"status":"tested_tools_not_art_approval","fixtures":result,"nativePipeline":native_result,"negativeCases":5})
     print("S1_ALL_PASS",len(result),"fixtures, 5 negative controls",flush=True)
 if __name__=="__main__":main()
