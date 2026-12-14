@@ -1,9 +1,10 @@
-name: Modular anatomy M1
+name: Modular anatomy M2
 on:
   push:
     branches: [astra/external-character-pipeline]
     paths:
       - 'factory/creatures/module_fusion.py'
+      - 'factory/creatures/seam_finish.py'
       - 'factory/tests/module_fusion.py'
       - 'factory/creatures/build.py'
       - 'factory/creatures/schema.json'
@@ -32,11 +33,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: astra-module-fusion-m1
+          name: astra-module-fusion-m2
           path: |
             fusion-output/
             fusion-test.log
             factory/creatures/module_fusion.py
+            factory/creatures/seam_finish.py
             factory/tests/module_fusion.py
             factory/creatures/build.py
             factory/creatures/schema.json
@@ -44,3 +46,4 @@ jobs:
             factory/requirements.txt
             .github/workflows/module-fusion.yml
             docs/MODULAR_FACTORY_M1.md
+            docs/MODULAR_FACTORY_M2.md
