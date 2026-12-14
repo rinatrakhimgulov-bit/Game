@@ -105,6 +105,20 @@ class Contracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires biped"):
             checked(dict(fixture(True), garmentProfile="scavenger_rags_v1"))
 
+    def test_surface_patch_and_shell(self):
+        from creatures.surface_garments import clip_patch, shell
+        p=np.array([[0.,0.,0.],[1.,0.,0.],[1.,1.,0.],[0.,1.,0.]])
+        t=np.array([[0,1,2],[0,2,3]])
+        w=np.column_stack((1-p[:,0],p[:,0]))
+        pp,tt,ww,nn=clip_patch(p,t,w,p[:,0]-.4)
+        self.assertAlmostEqual(pp[:,0].min(),.4)
+        np.testing.assert_allclose(ww[:,1],pp[:,0])
+        q,f,weights=shell(pp,tt,ww,nn,.03)
+        self.assertGreaterEqual(q[:,2].min(),.0299)
+        np.testing.assert_allclose(weights.sum(axis=1),1)
+        edges=np.sort(f[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1)
+        self.assertTrue((np.unique(edges,axis=0,return_counts=True)[1]==2).all())
+
     def test_new_part_from_external_glb(self):
         # Exercise the adapter without depending on an outside model provider.
         with tempfile.TemporaryDirectory() as d:

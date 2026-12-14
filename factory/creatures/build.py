@@ -7,6 +7,7 @@ from .anatomy import Rig, body, Parts, appendages, accessories
 from .geometry import unwrap
 from .materials import tissue, color, paint, PALETTE, cloth_maps
 from .garments import fit_scavenger
+from .surface_garments import fit_surface_rags
 from .motion import bake
 from .sculpt_profiles import withered_skull, carved_skull, shade_recesses
 
@@ -47,6 +48,8 @@ def compose(job, work, out):
             parts.curve(name, mat, bind, points, data, ridge=ridge)
     if r.garment_profile == "scavenger_rags_v1":
         fit_scavenger(parts)
+    elif r.garment_profile == "scavenger_surface_v2":
+        fit_surface_rags(parts)
     ensure(len(parts.groups) <= 42, "More than 42 mesh groups")
     maps = tissue(job, out, credits)
     fabric = cloth_maps(job, out) if r.garment_profile != "none" else {}

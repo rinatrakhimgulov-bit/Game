@@ -231,7 +231,8 @@
     "garmentProfile": {
       "enum": [
         "none",
-        "scavenger_rags_v1"
+        "scavenger_rags_v1",
+        "scavenger_surface_v2"
       ]
     }
   },
