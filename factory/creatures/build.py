@@ -39,6 +39,10 @@ def compose(job, work, out):
     volume = body(r)
     points, tri, weights = (volume.sculpt(r, target=28000, step=0.0085)
                             if r.sculpt_profile == "withered_skull_v2" else volume.sculpt(r))
+    if job.get("studioSculpt"):
+        from studio import apply_native_sculpt
+        points, report = apply_native_sculpt(points, tri, r, job["studioSculpt"])
+        write(out / "studio_sculpt_report.json", report)
     parts.add("Organic", "skin", points, tri, weights)
     appendages(parts)
     if r.hand_profile in ("articulated_v1","articulated_v2"):
