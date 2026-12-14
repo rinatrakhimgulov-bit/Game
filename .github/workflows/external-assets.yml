@@ -1,0 +1,37 @@
+name: External asset bridge E1
+on:
+  push:
+    branches: [astra/external-character-pipeline]
+    paths:
+      - 'factory/external_glb.py'
+      - 'factory/tests/external_glb.py'
+      - 'docs/EXTERNAL_CHARACTER_PIPELINE.md'
+      - '.github/workflows/external-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install Pillow==11.3.0
+      - name: Test external GLB adapter
+        shell: bash
+        run: |
+          set -o pipefail
+          python factory/tests/external_glb.py -v 2>&1 | tee external-test.log
+      - name: Save source checkpoint
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: external-asset-bridge-e1
+          path: |
+            factory/external_glb.py
+            factory/tests/external_glb.py
+            docs/EXTERNAL_CHARACTER_PIPELINE.md
+            .github/workflows/external-assets.yml
+            external-test.log
