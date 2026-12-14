@@ -10,6 +10,8 @@ on:
       - 'factory/requirements.txt'
       - 'factory/*.py'
       - 'factory/bridge.mjs'
+      - 'factory/tests/**'
+      - 'factory/approvals/promote.py'
       - '.github/workflows/content-factory.yml'
   workflow_dispatch:
 permissions:
@@ -47,10 +49,14 @@ jobs:
           python -m pip install -q -r factory/requirements.txt
           google-chrome --version
           echo "FACTORY_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Test schema, external fitting and texture import
+        run: python factory/tests/contracts.py
       - name: Assemble, inspect and render candidates
         run: |
           python factory/run.py --out factory/out
           git diff --exit-code -- astra/assets astra/r12
+      - name: Test review gates in a disposable copy
+        run: python factory/tests/review.py factory/out
       - uses: actions/upload-artifact@v4
         if: always()
         with:

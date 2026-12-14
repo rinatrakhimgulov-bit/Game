@@ -1,0 +1,59 @@
+name: ISKAZHENIE Prepare Content Review
+on:
+  push:
+    branches: ['astra/r12-mobile-graphics']
+    paths: ['factory/approvals/request.json']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/astra/r12-mobile-graphics'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: input
+        run: echo "source=$(python3 factory/approvals/promote.py --source)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/factory-${{ steps.input.outputs.source }}
+          path: candidate-files
+          persist-credentials: false
+      - name: Check review, install only in the temporary runner and test
+        run: |
+          python3 factory/approvals/promote.py --folder candidate-files --prepare-review
+          (cd astra && npm ci && npm test && npm run build)
+          git add -- astra/assets
+          git diff --cached --binary --full-index -- astra/assets > approved.patch
+          test -s approved.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-patch
+          path: approved.patch
+          retention-days: 7
+  propose:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-patch
+      - name: Create a separate review branch only
+        run: |
+          git apply --index --include='astra/assets/**' approved.patch
+          git diff --cached --name-only | grep -q '^astra/assets/enemies/'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Review factory candidate from $GITHUB_SHA"
+          review="factory/review-$GITHUB_SHA"
+          git push origin "HEAD:refs/heads/$review"
+          echo "[Review diff and open a PR into Astra](https://github.com/$GITHUB_REPOSITORY/compare/astra/r12-mobile-graphics...$review?expand=1)" >> "$GITHUB_STEP_SUMMARY"

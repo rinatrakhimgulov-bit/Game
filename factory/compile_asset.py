@@ -67,6 +67,13 @@ def checked_job(job):
             "Mutant requires distinct anatomy, not just a material",
         )
     for key, m in selected.items():
+        ensure(m["binding"] in {"native", "retarget", "fit"}, "Unknown binding " + key)
+        if m["binding"] == "retarget":
+            ensure(
+                m["source"] == "sentinel"
+                and m["type"] in {"tentacles", "horns", "spikes", "claws", "growth"},
+                "Retarget is restricted to approved sentinel anatomy",
+            )
         ensure(job["family"] in m["families"], "Incompatible anatomy " + key)
         conflicts = set(m["conflicts"]) & (job["equipment"].keys() | selected.keys())
         ensure(not conflicts, f"{key} conflicts with {sorted(conflicts)}")
@@ -168,7 +175,16 @@ def compose(job, work, output):
             if name in names:
                 append(src, name)
     ensure(set(parts) == set(selection["parts"]), "Wardrobe part missing")
+    replaced = set()
     for key, m in modules.items():
+        if m.get("replace", False):
+            name = m["node"]
+            ensure(
+                name in {"Pants", "Shirt", "Boots", "Belt"} and name in parts and name not in replaced,
+                "Replacement needs one matching installed clothing layer",
+            )
+            replaced.add(name)
+            del parts[name]
         source = m["source"]
         if source == "sentinel":
             path = ASTRA / CATALOG["enemies"][source]["model"]
@@ -226,6 +242,7 @@ def compose(job, work, output):
             key = edit["texture"]
             path = external(key, credits)
             dest = f"assets/textures/{id}_{key.lower()}.webp"
+            ensure(key.lower() == key, "Texture input IDs must be lowercase")
             with Image.open(path) as im:
                 ensure(
                     im.format in ("PNG", "WEBP", "JPEG") and max(im.size) <= 4096,
@@ -236,6 +253,8 @@ def compose(job, work, output):
                 im.convert("RGBA").save(tex, "WEBP", quality=90, method=6)
             include(dest, tex)
             surface["map"] = dest
+        if name == "Body" and edit.get("projection", "uv") != "uv":
+            raise ValueError("Body requires the original UV layout")
         if edit.get("projection", "uv") != "uv":
             a["TEXCOORD_0"] = project(p, edit["projection"], ref) * [1, -1] + [0, 1]
         if name == "Body" and shape["scar"]:
