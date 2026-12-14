@@ -1,0 +1,95 @@
+{
+  "chromium": "156.0.8078.79",
+  "samples": [
+    [
+      {
+        "cache": "cold",
+        "firstDrawMs": 1421,
+        "ready": "battle",
+        "width": 585,
+        "height": 1190,
+        "fps": 4.13,
+        "frames": 15,
+        "triangles": 74198,
+        "drawCalls": 29,
+        "heapMiB": 26.1,
+        "resources": 29,
+        "transferBytes": 6693880
+      },
+      {
+        "cache": "reload",
+        "firstDrawMs": 777,
+        "ready": "battle",
+        "width": 585,
+        "height": 1190,
+        "fps": 5.11,
+        "frames": 23,
+        "triangles": 74198,
+        "drawCalls": 29,
+        "heapMiB": 37.6,
+        "resources": 29,
+        "transferBytes": 0
+      }
+    ],
+    [
+      {
+        "cache": "cold",
+        "firstDrawMs": 596,
+        "ready": "battle",
+        "width": 585,
+        "height": 1190,
+        "fps": 4.48,
+        "frames": 19,
+        "triangles": 74198,
+        "drawCalls": 29,
+        "heapMiB": 25.3,
+        "resources": 29,
+        "transferBytes": 6693880
+      },
+      {
+        "cache": "reload",
+        "firstDrawMs": 683,
+        "ready": "battle",
+        "width": 585,
+        "height": 1190,
+        "fps": 5.02,
+        "frames": 21,
+        "triangles": 74198,
+        "drawCalls": 29,
+        "heapMiB": 23.2,
+        "resources": 29,
+        "transferBytes": 0
+      }
+    ],
+    [
+      {
+        "cache": "cold",
+        "firstDrawMs": 637,
+        "ready": "battle",
+        "width": 585,
+        "height": 1190,
+        "fps": 4.7,
+        "frames": 20,
+        "triangles": 74198,
+        "drawCalls": 29,
+        "heapMiB": 26,
+        "resources": 29,
+        "transferBytes": 6693880
+      },
+      {
+        "cache": "reload",
+        "firstDrawMs": 655,
+        "ready": "battle",
+        "width": 585,
+        "height": 1190,
+        "fps": 5.02,
+        "frames": 22,
+        "triangles": 74198,
+        "drawCalls": 29,
+        "heapMiB": 15.4,
+        "resources": 29,
+        "transferBytes": 0
+      }
+    ]
+  ]
+}

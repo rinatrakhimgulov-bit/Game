@@ -46,3 +46,7 @@ python3 -m venv /tmp/astra-browser
 - [Пакеты, импорт и выпуск](../CONTENT_PIPELINE.md)
 - [Рендеринг и нагрузка](../RENDERING_NOTES.md)
 - [Источники и права](tools/credits/README.md)
+
+## Проверка миграции
+
+Из каталога astra после обычной сборки выполните `node tools/migration.mjs --check ../docs/astra/migration/inventory.json` и `python3 tools/check_migration.py`. [Результаты и работа с пакетными заданиями](../docs/astra/migration/README.md).

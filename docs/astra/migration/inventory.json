@@ -1,0 +1,1195 @@
+{
+  "sources": {
+    "r12": "24b31f78549f91f1a58f16f873439adfb4ee7c03dcda694eac630d27be093a46",
+    "catalog": "ccf2607322f7b785ea71a4614d44d63d15009455f4631aa54eb2ef96f47e3a69"
+  },
+  "counts": {
+    "enemies": 60,
+    "astraEnemies": 1,
+    "gear": 81,
+    "coveredGear": 20,
+    "active": 18,
+    "coveredActive": 18,
+    "zones": 11,
+    "ownMaps": 2
+  },
+  "enemies": [
+    {
+      "id": "sentinel",
+      "name": "Искажённый",
+      "level": 1,
+      "description": "Бывший человек. Беспорядочные удары.",
+      "model": "assets/enemies/sentinel.glb",
+      "mode": "astra"
+    },
+    {
+      "id": "raider",
+      "name": "Хищник",
+      "level": 3,
+      "description": "Быстрые серии коротких комбо.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "bulwark",
+      "name": "Колосс",
+      "level": 5,
+      "description": "Медленные нисходящие удары, редко собирает комбо.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "reaper",
+      "name": "Фантом",
+      "level": 8,
+      "description": "Запоминает направления атак героя и подстраивает свой ритм.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "scavenger",
+      "name": "Падальщик",
+      "level": 9,
+      "description": "Часто меняет направление, редко завершает серии.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "stalker",
+      "name": "Преследователь",
+      "level": 10,
+      "description": "Быстро атакует, предпочитает четырёхударные серии.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "carapace",
+      "name": "Панцирник",
+      "level": 11,
+      "description": "Плотная броня, размеренные удары в центр.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "ravager",
+      "name": "Потрошитель",
+      "level": 12,
+      "description": "Быстрые серии верхних и нижних ударов.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "hollow",
+      "name": "Заражённый",
+      "level": 13,
+      "description": "Циклические атаки и длинные комбинации.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "abomination",
+      "name": "Разносчик",
+      "level": 14,
+      "description": "Медленные повторяющиеся нисходящие удары.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "nightmare",
+      "name": "Кошмар",
+      "level": 15,
+      "description": "Подстраивает ритм и предпочитает пятиударные серии.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "herald",
+      "name": "Предвестник",
+      "level": 16,
+      "description": "Владеет всеми тремя комбо; при низком здоровье настойчивее завершает серии.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "starved",
+      "name": "Истощённый",
+      "level": 20,
+      "description": "Бывший человек, лишённый воли. Нервные серии ударов.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "grainhound",
+      "name": "Пожиратель",
+      "level": 22,
+      "description": "Подземный червь. Атакует быстрыми сериями.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "huskwalker",
+      "name": "Раздувшийся",
+      "level": 24,
+      "description": "Тяжёлое порождение Голода. Мощные удары.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "soulleech",
+      "name": "Кровопийца",
+      "level": 26,
+      "description": "Крылатый демон. Меняет ритм ударов.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "faminekeeper",
+      "name": "Хранитель жатвы",
+      "level": 28,
+      "description": "Страж последнего зернохранилища. Длинные серии атак.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "dustwalker",
+      "name": "Пыльник",
+      "level": 20,
+      "description": "Бродит в пыльных бурях.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "carrionmaw",
+      "name": "Костегрыз",
+      "level": 21,
+      "description": "Хищник мёртвых полей. Быстрые атаки с земли.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "withered",
+      "name": "Сборщик",
+      "level": 23,
+      "description": "Истощённый жнец с крюком. Чередует длинные серии.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "locust",
+      "name": "Паразит",
+      "level": 25,
+      "description": "Хитиновая тварь. Непредсказуемые выпады.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "emptypriest",
+      "name": "Жрец пустоты",
+      "level": 27,
+      "description": "Меняет ритм ударов.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "hungerknight",
+      "name": "Рыцарь голода",
+      "level": 28,
+      "description": "Тяжёлые серии ударов.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "famine",
+      "name": "Голод",
+      "level": 29,
+      "description": "Первый всадник. Меняет ритм и завершает сложные комбинации.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "mourner",
+      "name": "Безмолвный",
+      "level": 30,
+      "description": "Силуэт, оставшийся среди опустевших домов.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "gravehound",
+      "name": "Могильный гончий",
+      "level": 32,
+      "description": "Преследует живых в тумане, атакует сериями.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "ossuary",
+      "name": "Костяной страж",
+      "level": 34,
+      "description": "Бронированная оболочка у входа в некрополь.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "veil",
+      "name": "Плакальщик",
+      "level": 36,
+      "description": "Парящий демон, меняющий ритм ударов.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "gravekeeper",
+      "name": "Хранитель праха",
+      "level": 38,
+      "description": "Страж последнего рубежа, владеет длинными комбо.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "mistwalker",
+      "name": "Туманный странник",
+      "level": 30,
+      "description": "Возникает из тумана.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "bonegnawer",
+      "name": "Костегрыз",
+      "level": 31,
+      "description": "Короткие стремительные серии.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "cryptguard",
+      "name": "Страж склепа",
+      "level": 33,
+      "description": "Тяжёлая костяная броня.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "ashenveil",
+      "name": "Пепельная тень",
+      "level": 35,
+      "description": "Смена направления атак.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "bellkeeper",
+      "name": "Звонарь",
+      "level": 37,
+      "description": "Медленный боевой ритм.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "deathknight",
+      "name": "Рыцарь праха",
+      "level": 38,
+      "description": "Длинные боевые серии.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "death",
+      "name": "Смерть",
+      "level": 39,
+      "description": "Второй всадник. Меняет тактику, завершает длинные серии.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "deserter",
+      "name": "Дезертир",
+      "level": 40,
+      "description": "Непредсказуемые атаки.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "warhound",
+      "name": "Огненный зверь",
+      "level": 40,
+      "description": "Быстрые серии ударов.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "ironrecruit",
+      "name": "Железный рекрут",
+      "level": 41,
+      "description": "Бронированный противник.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "firebrand",
+      "name": "Адская гончая",
+      "level": 42,
+      "description": "Агрессивные выпады.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "trenchstalker",
+      "name": "Окопный охотник",
+      "level": 43,
+      "description": "Длинные серии атак.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "shrapnel",
+      "name": "Осколочник",
+      "level": 44,
+      "description": "Циклические атаки.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "siegebeast",
+      "name": "Разрушитель",
+      "level": 44,
+      "description": "Тяжёлые нисходящие удары.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "bloodmarshal",
+      "name": "Палач",
+      "level": 45,
+      "description": "Меняет тактику по ходу боя.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "ironlegion",
+      "name": "Легионер",
+      "level": 46,
+      "description": "Бронированный противник.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "warbrute",
+      "name": "Берсерк",
+      "level": 47,
+      "description": "Массивные удары.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "warstandard",
+      "name": "Знаменосец",
+      "level": 48,
+      "description": "Предпочитает длинные комбинации.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "war",
+      "name": "Война",
+      "level": 49,
+      "description": "Всадник Апокалипсиса. Владеет всеми комбинациями.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "thrall",
+      "name": "Подчинённый",
+      "level": 50,
+      "description": "Непредсказуемые атаки.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "crownfang",
+      "name": "Гончий короны",
+      "level": 50,
+      "description": "Быстрые серии ударов.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "oathkeeper",
+      "name": "Хранитель клятвы",
+      "level": 51,
+      "description": "Бронированный противник.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "echo",
+      "name": "Покорительница",
+      "level": 52,
+      "description": "Меняет тактику по ходу боя.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "chainwalker",
+      "name": "Цепник",
+      "level": 53,
+      "description": "Циклические атаки.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "dominion",
+      "name": "Контролёр",
+      "level": 54,
+      "description": "Тяжёлые нисходящие удары.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "crownshade",
+      "name": "Культист воли",
+      "level": 54,
+      "description": "Длинные серии атак.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "voidhound",
+      "name": "Гончая бездны",
+      "level": 55,
+      "description": "Агрессивные выпады.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "whiteguard",
+      "name": "Архонт",
+      "level": 56,
+      "description": "Бронированный противник.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "judicator",
+      "name": "Инквизитор",
+      "level": 57,
+      "description": "Меняет тактику по ходу боя.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "regent",
+      "name": "Наместник",
+      "level": 58,
+      "description": "Предпочитает длинные комбинации.",
+      "model": null,
+      "mode": "hybrid"
+    },
+    {
+      "id": "conquest",
+      "name": "Завоевание",
+      "level": 59,
+      "description": "Всадник Апокалипсиса. Владеет всеми комбинациями.",
+      "model": null,
+      "mode": "hybrid"
+    }
+  ],
+  "gear": [
+    {
+      "id": "r10_helmet",
+      "name": "Тактический шлем",
+      "slot": "head",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "r10_resp",
+      "name": "Респиратор",
+      "slot": "head",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "r10_mask",
+      "name": "Техномаска",
+      "slot": "head",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "r10_visor",
+      "name": "Защитный визор",
+      "slot": "head",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "r10_headset",
+      "name": "Шлем с респиратором и визором",
+      "slot": "head",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "b214_vest",
+      "name": "Бронежилет «Рубеж»",
+      "slot": "armor",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "b214_optic",
+      "name": "Оптический имплант «Зрачок»",
+      "slot": "accessory",
+      "active": false,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "b214_pack",
+      "name": "Энергомодуль «Контур»",
+      "slot": "backpack",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_axe",
+      "name": "Дварфская боевая секира",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_laser",
+      "name": "Паладинский лазерный меч",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_katana",
+      "name": "Огненная катана Этериона",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_spear",
+      "name": "Копьё Пустоты",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_scythe",
+      "name": "Чумная коса",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_hammer",
+      "name": "Арканный боевой молот",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_head",
+      "name": "Шлем Звёздного стража",
+      "slot": "head",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_armor",
+      "name": "Кираса Этериона",
+      "slot": "armor",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_hands",
+      "name": "Перчатки Созвездий",
+      "slot": "hands",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_legs",
+      "name": "Поножи Небесного ордена",
+      "slot": "legs",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_feet",
+      "name": "Сапоги Астрального шага",
+      "slot": "feet",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_cape",
+      "name": "Плащ Космического завета",
+      "slot": "backpack",
+      "active": false,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "p01_ring",
+      "name": "Перстень Сферы бесконечности",
+      "slot": "accessory",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "p01_amulet",
+      "name": "Амулет Звёздного истока",
+      "slot": "accessory",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "survivor_head",
+      "name": "Тактический шлем выжившего",
+      "slot": "head",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "survivor_hands",
+      "name": "Простые перчатки",
+      "slot": "hands",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "survivor_legs",
+      "name": "Походные штаны",
+      "slot": "legs",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "survivor_feet",
+      "name": "Походные ботинки",
+      "slot": "feet",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "survivor_backpack",
+      "name": "Рюкзак выжившего",
+      "slot": "backpack",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "survivor_accessory",
+      "name": "Полевой подсумок",
+      "slot": "accessory",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "hunger_head",
+      "name": "Пылевая маска",
+      "slot": "head",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "hunger_hands",
+      "name": "Наручи сборщика",
+      "slot": "hands",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "hunger_legs",
+      "name": "Кожаные поножи сборщика",
+      "slot": "legs",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "hunger_feet",
+      "name": "Ботинки сборщика",
+      "slot": "feet",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "hunger_backpack",
+      "name": "Походная фляга",
+      "slot": "backpack",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "hunger_accessory",
+      "name": "Костяной оберег",
+      "slot": "accessory",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "death_head",
+      "name": "Маска хранителя",
+      "slot": "head",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "death_hands",
+      "name": "Костяные наручи",
+      "slot": "hands",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "death_legs",
+      "name": "Поножи некрополя",
+      "slot": "legs",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "death_feet",
+      "name": "Сапоги хранителя",
+      "slot": "feet",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "death_backpack",
+      "name": "Погребальный плащ",
+      "slot": "backpack",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "death_accessory",
+      "name": "Кольцо усопших",
+      "slot": "accessory",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "war_head",
+      "name": "Боевая маска",
+      "slot": "head",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "war_hands",
+      "name": "Пластинчатые перчатки",
+      "slot": "hands",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "war_legs",
+      "name": "Латные поножи воителя",
+      "slot": "legs",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "war_feet",
+      "name": "Усиленные сапоги",
+      "slot": "feet",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "war_backpack",
+      "name": "Боевой плащ",
+      "slot": "backpack",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "war_accessory",
+      "name": "Знак полководца",
+      "slot": "accessory",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "conquest_head",
+      "name": "Корона владыки",
+      "slot": "head",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "conquest_hands",
+      "name": "Перчатки завоевателя",
+      "slot": "hands",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "conquest_legs",
+      "name": "Поножи завоевателя",
+      "slot": "legs",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "conquest_feet",
+      "name": "Сапоги владыки",
+      "slot": "feet",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "conquest_backpack",
+      "name": "Командирская мантия",
+      "slot": "backpack",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "conquest_accessory",
+      "name": "Амулет покорения",
+      "slot": "accessory",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "death_lantern",
+      "name": "Духовный фонарь",
+      "slot": "accessory",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "conquest_ring",
+      "name": "Перстень господства",
+      "slot": "accessory",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "conquestSpear",
+      "name": "Завоевательное копьё",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "moltenGreatsword",
+      "name": "Расплавленный двуручник",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "ghostSaber",
+      "name": "Призрачная сабля",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "famineHook",
+      "name": "Крюковой нож",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "nailBat",
+      "name": "Бита с гвоздями",
+      "slot": "weapon",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "basicBlade",
+      "name": "Самодельный тесак",
+      "slot": "weapon",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "lightArmor",
+      "name": "Полевая футболка",
+      "slot": "armor",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "pulseBlade",
+      "name": "Самодельное мачете",
+      "slot": "weapon",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "tacticalArmor",
+      "name": "Лёгкий бронежилет выжившего",
+      "slot": "armor",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "arcBlade",
+      "name": "Походный тесак",
+      "slot": "weapon",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "aegisArmor",
+      "name": "Комплект выжившего",
+      "slot": "armor",
+      "active": true,
+      "actors": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "id": "harvestBlade",
+      "name": "Костяной серп",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "vaultArmor",
+      "name": "Кожаная броня сборщика",
+      "slot": "armor",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "ashBlade",
+      "name": "Жатвенный клинок",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "reaperArmor",
+      "name": "Костяной доспех жатвы",
+      "slot": "armor",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "graveBlade",
+      "name": "Надгробный клинок",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "mistArmor",
+      "name": "Комплект хранителя могил",
+      "slot": "armor",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "silenceBlade",
+      "name": "Проклятая коса",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "deathArmor",
+      "name": "Доспех некрополя",
+      "slot": "armor",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "warBlade",
+      "name": "Огненная катана",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "warArmor",
+      "name": "Броня легиона",
+      "slot": "armor",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "marshalBlade",
+      "name": "Цепной топор",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "marshalArmor",
+      "name": "Доспех воителя",
+      "slot": "armor",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "crownBlade",
+      "name": "Командирский клинок",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "crownArmor",
+      "name": "Комплект завоевателя",
+      "slot": "armor",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "sovereignBlade",
+      "name": "Тронный меч",
+      "slot": "weapon",
+      "active": false,
+      "actors": []
+    },
+    {
+      "id": "sovereignArmor",
+      "name": "Доспех владыки",
+      "slot": "armor",
+      "active": false,
+      "actors": []
+    }
+  ],
+  "zones": [
+    {
+      "id": "street",
+      "name": "Разбитая улица",
+      "map": "assets/environment/street.webp",
+      "fallback": null
+    },
+    {
+      "id": "clinic",
+      "name": "Разрушенная клиника",
+      "map": "assets/environment/ward.webp",
+      "fallback": null
+    },
+    {
+      "id": "tunnel",
+      "name": "Подземный переход",
+      "map": null,
+      "fallback": "street"
+    },
+    {
+      "id": "deadfields",
+      "name": "Мёртвые поля",
+      "map": null,
+      "fallback": "street"
+    },
+    {
+      "id": "grainvault",
+      "name": "Последнее зернохранилище",
+      "map": null,
+      "fallback": "street"
+    },
+    {
+      "id": "silentcity",
+      "name": "Безмолвный город",
+      "map": null,
+      "fallback": "street"
+    },
+    {
+      "id": "necropolis",
+      "name": "Некрополь",
+      "map": null,
+      "fallback": "street"
+    },
+    {
+      "id": "frontline",
+      "name": "Выжженный фронт",
+      "map": null,
+      "fallback": "street"
+    },
+    {
+      "id": "arsenal",
+      "name": "Мёртвый арсенал",
+      "map": null,
+      "fallback": "street"
+    },
+    {
+      "id": "occupied",
+      "name": "Захваченный город",
+      "map": null,
+      "fallback": "street"
+    },
+    {
+      "id": "citadel",
+      "name": "Белая цитадель",
+      "map": null,
+      "fallback": "street"
+    }
+  ]
+}

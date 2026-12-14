@@ -1,6 +1,6 @@
 # ИСКАЖЕНИЕ · Снимки клиента R12 Astra
 
-[Анатомия](anatomy/README.md) · [Лекала](anatomy/patterns.md) · [Посадка](fit/README.md) · [Движения](motion/README.md)
+[Конструктор](designer/README.md) · [Миграция](migration/README.md) · [Анатомия](anatomy/README.md) · [Лекала](anatomy/patterns.md) · [Посадка](fit/README.md) · [Движения](motion/README.md)
 
 [Архивный выпуск](https://github.com/rinatrakhimgulov-bit/Game/releases/tag/astra-dev-3bf8d9c459fef09cf83333b22571684a59221678) · [Передача разработки](../../AI_HANDOVER.md) · [Как повторить тесты](../../astra/README.md)
 
