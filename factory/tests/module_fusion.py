@@ -48,6 +48,45 @@ class Fusion(unittest.TestCase):
                 if folder:
                     export(r,parts,folder,label+"_after")
                     (folder/(label+".json")).write_text(json.dumps(data,indent=2)+"\n")
+    def test_adaptive_finish_actual_jaw(self):
+        from creatures.seam_finish import finish_group
+        for label,shape in (("scavenger",None),("wider_variant",{"shoulders":1.15,"spine":1.12,"legs":.88})):
+            with self.subTest(label=label):
+                r,exact=actual(shape)
+                fuse_group(exact,"Mandible")
+                p,t,w=exact.mesh("Mandible")
+                _,candidate=actual(shape)
+                teeth=candidate.mesh("Teeth")
+                data=finish_group(candidate,"Mandible")
+                q,tt,ww=candidate.mesh("Mandible")
+                np.testing.assert_array_equal(tt,t)
+                np.testing.assert_array_equal(ww,w)
+                self.assertLessEqual(np.linalg.norm(q-p,axis=1).max(),.00070001)
+                self.assertEqual(len(data["candidates"]),2)
+                self.assertLessEqual(data["resultAngleDeg"],data["baselineAngleDeg"])
+                self.assertIn(data["selected"],("exact_manifold","scipy_taubin","vtk_sinc"))
+                for a,b in zip(teeth,candidate.mesh("Teeth")): np.testing.assert_array_equal(a,b)
+                print("M2",label,json.dumps(data,sort_keys=True),flush=True)
+                if "FUSION_OUT" in os.environ:
+                    folder=Path(os.environ["FUSION_OUT"]).resolve()
+                    folder.mkdir(parents=True,exist_ok=True)
+                    export(r,exact,folder,label+"_m1")
+                    export(r,candidate,folder,label+"_m2")
+                    (folder/(label+"_m2.json")).write_text(json.dumps(data,indent=2)+"\n")
+
+    def test_backend_failures_keep_exact_geometry(self):
+        from creatures.seam_finish import finish_group
+        _,expected=actual()
+        fuse_group(expected,"Mandible")
+        _,parts=actual()
+        def failed():
+            raise ValueError("simulated backend failure")
+        data=finish_group(parts,"Mandible",backends=[("failed",failed),("bad_shape",lambda:np.zeros((1,3)))])
+        self.assertEqual(data["selected"],"exact_manifold")
+        self.assertEqual(len(data["candidates"]),2)
+        for a,b in zip(expected.mesh("Mandible"),parts.mesh("Mandible")):
+            np.testing.assert_array_equal(a,b)
+
     def test_incompatible_weights_leave_original_group(self):
         r,parts=actual()
         original=parts.groups["Mandible"]
