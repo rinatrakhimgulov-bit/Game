@@ -512,3 +512,22 @@ select {
 @media (min-width:781px) {
   .viewport { position:sticky; top:0; height:calc(100dvh - 65px); min-height:540px; }
 }
+
+.tools .diagnose { display:flex; gap:9px; color:var(--ink); }
+.tools input { accent-color:var(--brass); min-height:30px; }
+.tools select:disabled { opacity:.55; }
+.tools .diagnose input { width:20px; margin:0; }
+.tools #motion-info { color:#d5c7b1; }
+@media (max-width:780px) and (min-height:640px) {
+  /* Keep the moving subject in view while scrubbing a keyframe on a phone. */
+  html:has(#workbench[open]) { scroll-padding-top:44dvh; }
+  .workshop:has(#workbench[open]) .viewport {
+    position:sticky;
+    top:0;
+    z-index:2;
+    height:42dvh;
+    min-height:0;
+    background:var(--dark);
+    border-bottom:1px solid var(--stroke);
+  }
+}

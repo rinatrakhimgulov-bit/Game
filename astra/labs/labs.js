@@ -19,6 +19,7 @@ const views = {
   back: { span: 2.39, width: 1.55 },
 };
 const inspection = { yaw: 0.25, ...views.full };
+const motions = battle ? null : (await import('./motions.js')).motionPanel(inspection);
 function read(key) {
   try {
     return JSON.parse(localStorage.getItem(key));
@@ -48,6 +49,7 @@ function mount(req, canvas) {
   host.style.setProperty('--location', 'url(' + req.location.map + ')');
   canvas.setAttribute('aria-label', battle ? 'Боевая сцена' : 'Выживший');
   host.prepend(canvas);
+  motions?.mount(req.set, req.clips);
   if (battle) start();
 }
 let fitData;
@@ -176,6 +178,7 @@ function dressing() {
     if (!e.target.open) {
       region.value = pattern.value = '';
       $('#fitting').value = 'after';
+      motions.close();
       showGuide();
       update();
       return;
@@ -462,7 +465,9 @@ function step(time) {
 }
 function frame(time) {
   if (request?.ready && !document.hidden && (playing || time - previous > 32)) {
-    if (!paused) clock += Math.min(80, time - previous);
+    const elapsed = paused ? 0 : Math.min(100, time - previous);
+    clock += elapsed;
+    motions?.step(elapsed);
     previous = time;
     if (battle) step(time);
     else stage.paint(clock);

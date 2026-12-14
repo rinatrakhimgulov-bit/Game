@@ -155,3 +155,8 @@ git push origin HEAD:refs/heads/astra/r12-mobile-graphics
 ## Автоматизированная посадка
 
 Перед созданием пакета подгоните мягкие части по [лекалам](docs/astra/anatomy/patterns.md) и выполните [перенос весов и диагностику](docs/astra/fit/README.md). При пересборке базовых моделей запускайте также `python3 tools/patterns.py --write` и `python3 tools/check_fit.py --write` после проверки изменений.
+
+
+## Проверка перед включением в комплект
+
+После [подгонки C](docs/astra/fit/README.md) проверьте геометрию в движении. [Инструкция D](docs/astra/motion/README.md) описывает отдельный прогон `sweep_fit.py` для входного GLB без установки в каталог. Для обновления эталонной одежды после `check_fit.py --write` выполните `python3 tools/motion_report.py` из `astra/`. Закоммитьте отчёт вместе с новыми GLB. Генератор требует Python с VTK и Node с локальным Three.js.

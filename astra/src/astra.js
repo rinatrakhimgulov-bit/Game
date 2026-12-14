@@ -44,6 +44,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     scene.add(hero.root);
     enemy = rival?.();
     if (enemy) scene.add(enemy.root);
+    if (request.inspection) request.clips = hero.clips;
     request.ready = true;
     key.color.set(request.location?.key ?? '#ffe2cc');
     rim.color.set(request.location?.rim ?? '#91ceff');
@@ -132,11 +133,11 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
       (view === 'profile' && host.querySelector('.ge-motion')?.getAttribute('aria-pressed') === 'true')
         ? 0
         : now / 1000;
-    hero.pose(clock, arena, event, t, c, outcome, hybridX);
+    hero.pose(clock, arena, event, t, c, outcome, hybridX, inspection);
 
     if (arena && enemy) enemy.pose(clock, true, event, t, c, outcome);
     if (inspection) {
-      hero.inspect(inspection.yaw, inspection.regions);
+      hero.inspect(inspection.yaw, inspection.regions, inspection.contacts);
       const point = inspection.bone ? hero.focus(inspection.bone) : new T.Vector3(0, 0.94, 0);
       camera.position.set(point.x, point.y + 0.7, 8);
       camera.lookAt(point);

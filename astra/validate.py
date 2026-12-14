@@ -290,7 +290,51 @@ def check_patterns():
                 )
 
 
+def check_motion_report():
+    report = json.loads((assets / "equipment/motion_report.json").read_text())
+    for sex in ("male", "female"):
+        spec = catalog["heroes"][sex]
+        data = report[sex]
+        kit = spec["packs"]["kit"]
+        for key, path in [("rig", spec["model"]), ("kit", kit), ("motion", spec["motion"])]:
+            require(
+                hashlib.sha256(file(path).read_bytes()).hexdigest() == data[key],
+                "Run tools/motion_report.py after editing " + path,
+            )
+        sizes = {**model(spec["model"])[1], **model(kit)[1]}
+
+        def check(part, runs):
+            require(part in data["pieces"] and part in sizes, "unknown contact mesh")
+            end = 0
+            for span in runs.split(","):
+                start, n = map(int, span.split(":"))
+                require(n > 0 and start >= end and start + n <= sizes[part], part + " bad contact range")
+                end = start + n
+
+        clips = {a["name"]: a for a in load(spec["motion"])[0]["animations"]}
+        require(clips.keys() == data["clips"].keys(), "missing motion report")
+        for name, clip in clips.items():
+            samples = data["clips"][name]
+            times = sorted(
+                {v for idx in {s["input"] for s in clip["samplers"]} for v, in array(spec["motion"], idx)}
+            )
+            require(len(samples) == len(times), name + " sample count")
+            for t, s in zip(times, samples):
+                require(abs(s["phase"] - t / (times[-1] or 1)) < 0.00001, name + " phase")
+                if name.endswith("Blade"):
+                    require(
+                        len(s["digits"]) == 5 and all(0 <= v < 130 for v in s["digits"]), name + " grip"
+                    )
+                for part, runs in s["body"].items():
+                    check(part, runs)
+                for pair, ranges in s["pairs"].items():
+                    require(len(pair.split("/")) == len(ranges) == 2, "bad contact pair")
+                    for part, runs in zip(pair.split("/"), ranges):
+                        check(part, runs)
+
+
 def validate():
+    check_motion_report()
     check_patterns()
     check_fit_report()
     require(catalog["version"] == 2, "catalog version")

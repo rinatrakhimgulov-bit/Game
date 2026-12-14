@@ -3,3 +3,5 @@
 /astra/dist/
 /astra/checks/
 /astra/tools/__pycache__/
+
+/astra/__pycache__/

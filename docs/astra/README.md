@@ -1,6 +1,8 @@
 # ИСКАЖЕНИЕ · Снимки клиента R12 Astra
 
-[Открыть выпуск](https://github.com/rinatrakhimgulov-bit/Game/releases/tag/astra-dev-3bf8d9c459fef09cf83333b22571684a59221678) · [Передача разработки](../../AI_HANDOVER.md) · [Как повторить тесты](../../astra/README.md)
+[Анатомия](anatomy/README.md) · [Лекала](anatomy/patterns.md) · [Посадка](fit/README.md) · [Движения](motion/README.md)
+
+[Архивный выпуск](https://github.com/rinatrakhimgulov-bit/Game/releases/tag/astra-dev-3bf8d9c459fef09cf83333b22571684a59221678) · [Передача разработки](../../AI_HANDOVER.md) · [Как повторить тесты](../../astra/README.md)
 
 Снимки сделаны в Chromium с мобильным окном и программным WebGL. Для кадра контакта остановлены часы кадра повтора и анимация цифры урона. Модель, фон, эффект и интерфейс взяты из работающей лаборатории.
 

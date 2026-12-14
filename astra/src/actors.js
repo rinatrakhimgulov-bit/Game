@@ -160,6 +160,61 @@ export function fighter(model, clips, enemy, spec) {
     overlay.geometry.setDrawRange(0, used);
     overlay.visible = true;
   }
+  // These faces are selected offline in triangle order, before body masking.
+  const overlays = new Map();
+  let lastMarks;
+  function highlightContacts(marks) {
+    if (marks === lastMarks) return;
+    lastMarks = marks;
+    for (const layer of overlays.values()) layer.visible = false;
+    const groups = new Map();
+    for (const { part, color, runs } of marks || []) {
+      const key = part + '/' + color;
+      const obj = model.getObjectByName(part);
+      if (!obj?.visible) continue;
+      if (!overlays.has(key)) {
+        const g = new T.BufferGeometry();
+        for (const name of ['position', 'skinIndex', 'skinWeight'])
+          g.setAttribute(name, obj.geometry.getAttribute(name));
+        g.setIndex(new T.BufferAttribute(obj.geometry.index.array.slice(), 1));
+        const layer = new T.SkinnedMesh(
+          g,
+          new T.MeshBasicMaterial({
+            color,
+            transparent: true,
+            opacity: 0.83,
+            depthTest: false,
+            depthWrite: false,
+            side: T.DoubleSide,
+          }),
+        );
+        layer.bind(obj.skeleton, obj.bindMatrix);
+        layer.frustumCulled = false;
+        layer.renderOrder = 22;
+        obj.add(layer);
+        overlays.set(key, layer);
+      }
+      const layer = overlays.get(key);
+      if (!groups.has(layer)) groups.set(layer, new Set());
+      const faces = groups.get(layer);
+      for (const run of runs.split(',')) {
+        const [start, count] = run.split(':').map(Number);
+        for (let i = start; i < start + count; i++) faces.add(i);
+      }
+    }
+    for (const [layer, faces] of groups) {
+      const src = layer.parent.geometry.index.array;
+      const g = layer.geometry;
+      let offset = 0;
+      for (const i of faces) {
+        g.index.array.set(src.subarray(i * 3, i * 3 + 3), offset);
+        offset += 3;
+      }
+      g.index.needsUpdate = true;
+      g.setDrawRange(0, offset);
+      layer.visible = true;
+    }
+  }
   function dress(set, prop) {
     if (coverage) {
       // Only compact the live index buffer. Keep shared vertices, UV seams,
@@ -198,7 +253,7 @@ export function fighter(model, clips, enemy, spec) {
     action.time = phase * action.getClip().duration;
   }
   const side = enemy ? 'enemy' : 'hero';
-  function pose(clock, arena, event, t, c, outcome, hybridX) {
+  function pose(clock, arena, event, t, c, outcome, hybridX, inspection) {
     const sign = enemy ? -1 : 1;
     const active = event?.actor === side;
     const attack = event?.kind === 'attack';
@@ -234,8 +289,19 @@ export function fighter(model, clips, enemy, spec) {
       mix = ease(t * 3) * ease((1 - t) * 3);
     }
     for (const a of actions.values()) a.weight = 0;
-    sample(arena ? 'Guard' : 'Stand', (clock / 3.18 + (enemy ? 0.42 : 0)) % 1, 1 - mix);
-    if (clip) sample(clip, phase, mix);
+    const preview = actions.get(inspection?.clip);
+    if (preview) {
+      // R12 blends the authored single-pose reactions against the guard.
+      const single = !preview.getClip().duration && !inspection.contacts;
+      const weight = single ? Math.sin(Math.PI * (inspection.phase || 0)) ** 2 : 1;
+      if (single) sample('Guard', 0, 1 - weight);
+      preview.weight = weight;
+      preview.time = (inspection.phase || 0) * preview.getClip().duration;
+      if (inspection.clip.startsWith('Down')) fall = inspection.phase || 0;
+    } else {
+      sample(arena ? 'Guard' : 'Stand', (clock / 3.18 + (enemy ? 0.42 : 0)) % 1, 1 - mix);
+      if (clip) sample(clip, phase, mix);
+    }
     mixer.update(0);
     model.rotation.y = arena ? sign * (enemy ? 1.26 : 1.32) : 0.245;
     model.rotation.y -= sign * (0.7 * fall + (outcome && !fallen ? 0.48 * mix : 0));
@@ -251,15 +317,17 @@ export function fighter(model, clips, enemy, spec) {
   }
   return {
     root,
+    clips: [...actions.keys()],
     pose,
     edge(out) {
       if (!length) return false;
       socket.localToWorld(out.set(0, length, 0));
       return true;
     },
-    inspect(yaw, regions = '') {
+    inspect(yaw, regions = '', contacts) {
       model.rotation.y = yaw;
       highlight(regions);
+      highlightContacts(contacts);
     },
     focus(name) {
       return bone(name).getWorldPosition(new T.Vector3());

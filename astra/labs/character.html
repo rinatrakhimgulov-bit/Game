@@ -47,17 +47,43 @@
         <details id="workbench">
           <summary>Анатомия, лекала и посадка</summary>
           <div class="tools">
-            <label>Область <select id="region"><option value="">Всё тело</option></select></label>
-            <label>Лекало <select id="pattern"><option value="">Выберите тип</option></select></label>
+            <label
+              >Область
+              <select id="region">
+                <option value="">Всё тело</option>
+              </select></label
+            >
+            <label
+              >Лекало
+              <select id="pattern">
+                <option value="">Выберите тип</option>
+              </select></label
+            >
             <output id="measurements" aria-live="polite"></output>
             <button type="button" id="export-pattern" hidden>Скачать профиль лекала</button>
-            <label>Посадка
+            <label
+              >Посадка
               <select id="fitting">
                 <option value="after">После подгонки</option>
                 <option value="before">До подгонки</option>
               </select>
             </label>
             <output id="fit-result" aria-live="polite"></output>
+            <label
+              >Движение
+              <select id="motion">
+                <option value="">Свободный просмотр</option>
+              </select></label
+            >
+            <label>Фаза <input type="range" min="0" max="1000" value="0" id="timeline" disabled /></label>
+            <label class="diagnose"
+              ><input type="checkbox" id="marked" disabled />Проверить пересечения по кадрам</label
+            >
+            <label
+              >Кадр
+              <select id="keyframe" disabled></select
+            ></label>
+            <output id="motion-info" aria-live="polite"></output>
           </div>
         </details>
         <div id="slots"></div>

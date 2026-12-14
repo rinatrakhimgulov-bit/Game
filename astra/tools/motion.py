@@ -69,9 +69,28 @@ def key(b, kind, t, armed):
     if kind == "Stand":
         yaw, pitch, roll = 5, 2, -2
         pos[:] = [0.023, -0.019, 0]
-        right = [-0.285, -0.494, 0.136]
-        left = [0.239, -0.48, 0.092]
+        right = [-0.299, -0.494, 0.136]
+        left = [0.289, -0.48, 0.103]
         axis = [-0.61, -0.58, 0.67]
+    elif kind in ("Walk", "Advance"):
+        # Root translation stays in-place. The arena controller owns travel.
+        phase = 2 * np.pi * t
+        advancing = kind == "Advance"
+        pos[:] = [
+            0.028 * np.sin(phase),
+            (-0.082 if advancing else -0.043) + 0.014 * np.cos(2 * phase),
+            0.027,
+        ]
+        yaw = (-19 if advancing else 0) + 8 * np.cos(phase)
+        pitch = (13 if advancing else 5) + 1.2 * np.sin(2 * phase)
+        roll = 2 * np.sin(phase)
+        if not advancing:
+            right = [-0.337 if armed else -0.312, -0.48, 0.117 + 0.148 * np.cos(phase)]
+            left = [0.31, -0.45, 0.111 - 0.148 * np.cos(phase)]
+            axis = [-0.47, -0.48, 0.78]
+        else:
+            right = [-0.21, -0.19, 0.385 + 0.065 * np.cos(phase)]
+            left = [0.185, 0.004, 0.393 - 0.055 * np.cos(phase)]
     elif kind in ("High", "Mid", "Low"):
         level = {"High": 1, "Mid": 0, "Low": -1}[kind]
         # Commit the front foot before arm extension. Counterbalance with the left arm.
@@ -101,7 +120,7 @@ def key(b, kind, t, armed):
             left,
             [0.036, -0.006, 0.47],
             [0.259, -0.218, 0.069],
-            [0.206, -0.34, -0.11],
+            [0.26 if level == 1 and not foe else 0.206, -0.34, -0.11],
             [0.21, -0.19, 0.267],
             left,
         ][i]
@@ -167,6 +186,17 @@ def key(b, kind, t, armed):
         target[2] += (0.07 if kind == "Stand" else 0.258) * s * scale
         if s == 1:
             target += [0, lift * scale, stride * scale]
+        if kind in ("Walk", "Advance"):
+            phase = 2 * np.pi * t
+            advancing = kind == "Advance"
+            target[0] = s * (0.185 if advancing else 0.128) * scale
+            target[1] += max(0, -s * np.sin(phase)) ** 2 * 0.073 * scale
+            target[2] = (
+                j[foot][2]
+                + s
+                * ((0.133 if advancing else 0) + (0.137 if advancing else 0.218) * np.cos(phase))
+                * scale
+            )
         if kind == "Down":
             target[2] -= 0.31 * t + 0.28
         a, c = chain(
@@ -220,6 +250,8 @@ def export(b):
         "Use",
         "Down",
         "Win",
+        "Walk",
+        "Advance",
     ]:
         for armed in ([False, True] if not b.foe else [False]):
             name = kind + ("Blade" if armed else "")
@@ -229,6 +261,8 @@ def export(b):
             if kind in ("High", "Mid", "Low"):
                 values = range(6)
                 times = [0, 0.235, 0.46, 0.604, 0.79, 1]
+            elif kind in ("Walk", "Advance"):
+                values = times = np.linspace(0, 1, 13)
             elif kind in ("Stand", "Guard"):
                 values = times = np.linspace(0, 1, 7)
             elif kind == "Down":

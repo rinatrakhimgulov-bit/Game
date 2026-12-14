@@ -4,9 +4,9 @@
 
 ## ИСКАЖЕНИЕ · Astra · B21.5.9 R12 DEV
 
-**[Играть](https://iskazhenie-r12-astra-dev.frilledcupcake64.chatgpt.site/)** · [Примерочная](https://iskazhenie-r12-astra-dev.frilledcupcake64.chatgpt.site/character.html) · [Бой](https://iskazhenie-r12-astra-dev.frilledcupcake64.chatgpt.site/battle.html) · [Выпуски DEV для команды](https://github.com/rinatrakhimgulov-bit/Game/releases)
+**[Актуальные сборки R12 DEV, игра и обе лаборатории](https://github.com/rinatrakhimgulov-bit/Game/releases)** · [Ветка исходников](https://github.com/rinatrakhimgulov-bit/Game/tree/astra/r12-mobile-graphics)
 
-Рабочая ветка `astra/r12-mobile-graphics`. Прямые ссылки Sites доступны владельцу. Для совместной работы откройте в Releases последний R12 DEV со ссылками на игру, обе лаборатории, исходники и готовый клиент.
+Рабочая ветка `astra/r12-mobile-graphics`. Для совместной работы откройте в Releases последний R12 DEV со ссылками на игру, обе лаборатории, исходники и готовый клиент.
 
 [Сборка](astra/README.md) · [Передача разработки](AI_HANDOVER.md) · [Стандарт графики](ASSET_GUIDE.md) · [Импорт](CONTENT_PIPELINE.md) · [Рендеринг](RENDERING_NOTES.md) · [Кадры WebGL](docs/astra/)
 
