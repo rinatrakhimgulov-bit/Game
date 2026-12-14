@@ -1,8 +1,8 @@
 {
   "version": 2,
   "id": "scavenger_fusion",
-  "label": "Падальщик M1",
-  "brief": "M1 experimental rigid mandibular module union; original R5 baseline retained. No visual approval assumed.",
+  "label": "Падальщик M2",
+  "brief": "M2 experimental modular jaw union and adaptive local finishing, original R5 baseline retained. No visual approval assumed.",
   "family": "rift_biped",
   "shape": {
     "spine": 0.95,
@@ -47,5 +47,5 @@
   "seed": 913,
   "sculptProfile": "withered_skull_v2",
   "garmentProfile": "scavenger_posefit_v4",
-  "fusionProfile": "rigid_jaw_v1"
+  "fusionProfile": "rigid_jaw_finish_v2"
 }
