@@ -1,0 +1,43 @@
+{
+  "source": "User-supplied iskazhenie-lab3d.zip / out/mutant.glb / body_skin",
+  "archiveSha256": "a21ce9a74f8168ea6dcdf8907e1833b077c07377f7f7bf1aa8d4e7a243a9c09d",
+  "triangles": 26756,
+  "vertices": 14517,
+  "conflictDistanceMm": 2,
+  "maps": [
+    "albedo",
+    "roughness"
+  ],
+  "tests": {
+    "plane": "pass",
+    "deliberateOverlap": "pass"
+  },
+  "runs": [
+    {
+      "size": 1024,
+      "covered": 654441,
+      "coverage": 0.6241235733032227,
+      "conflicts": 0,
+      "paddingTexels": 76660,
+      "deterministic": true,
+      "sha256": "641fa020ae380019caecdb8323e2f29afbb5106e873f6548e244077299a90268"
+    },
+    {
+      "size": 2048,
+      "covered": 2617705,
+      "coverage": 0.6241095066070557,
+      "conflicts": 0,
+      "paddingTexels": 157256,
+      "deterministic": "not repeated at 2048",
+      "sha256": "5d5b68f4bccfd0bd519dbe0215c52f1fa2b482d43d53773f6dc28fc96a0b0691"
+    }
+  ],
+  "limitations": [
+    "Already-existing UV layout, not unwrapping",
+    "2 mm threshold, sampled texels not a proof of no geometric UV overlap",
+    "No normal map, tangent basis or rendered verification",
+    "No Creature Factory integration",
+    "No external assets redistributed",
+    "2K repeat not completed within local execution limit"
+  ]
+}
