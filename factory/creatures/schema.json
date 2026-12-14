@@ -221,6 +221,11 @@
         "library": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9_]{1,39}$"
+        },
+        "downLift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.18
         }
       },
       "required": []
