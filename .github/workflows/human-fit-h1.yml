@@ -1,0 +1,35 @@
+name: Human factory H1 Blender fitting
+on:
+  push:
+    branches: [astra/human-factory-h1]
+    paths: ['factory/humans/blender_fit.py', '.github/workflows/human-fit-h1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender
+          npm ci --prefix astra
+      - name: Human-only regression
+        run: npm test --prefix astra
+      - name: Actual Blender offline fit
+        run: |
+          set -o pipefail
+          blender -b -t 2 --python-exit-code 1 --python factory/humans/blender_fit.py -- h1-output 2>&1 | tee h1.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: astra-human-h1
+          path: |
+            h1-output/
+            h1.log
+            factory/humans/blender_fit.py
+            .github/workflows/human-fit-h1.yml
