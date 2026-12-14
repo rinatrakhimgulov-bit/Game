@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "id": "ravager",
+  "label": "Потрошитель",
+  "brief": "Сухожильный демон с тяжёлой правой рукой, разомкнутой челюстью и кривой короной, из груди пробивается жар.",
+  "family": "rift_biped",
+  "shape": {
+    "arms": 1.15,
+    "legs": 1.04,
+    "asymmetry": 0.21,
+    "bend": 0.03,
+    "shoulders": 1.09,
+    "chest": 1.06,
+    "skull": 1.12,
+    "digits": 3,
+    "tail": 3
+  },
+  "modules": [
+    "crown_hooks",
+    "scapular_blades",
+    "whips"
+  ],
+  "materials": {
+    "skin": "#936459",
+    "bone": "#dec09a",
+    "glow": "#ff4613",
+    "finish": "tendon",
+    "scar": 0.75
+  },
+  "animation": {
+    "pace": 1.04,
+    "ferocity": 1.04
+  },
+  "seed": 72
+}

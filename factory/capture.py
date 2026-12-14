@@ -53,6 +53,7 @@ def capture(dist, job, out):
                     arg=job["id"],
                 )
                 page.click("#workbench summary")
+                creature = job["version"] == 2
                 suffix = "Blade" if job["animation"] == "blade" else ""
                 page.wait_for_function(
                     "clip=>Array.from(document.querySelector('#motion').options).some(o=>o.value===clip)",
@@ -77,9 +78,19 @@ def capture(dist, job, out):
 
                 for name, clip, phase, yaw, view in [
                     ("front", "Stand", 250, 0, "full"),
-                    ("back", "Stand", 250, 175, "full"),
+                    ("back", "Stand", 250, 180 if creature else 175, "full"),
+                    *(
+                        [
+                            ("side", "Stand", 250, 90, "full"),
+                            ("face", "Guard", 160, 29, "face"),
+                            ("high", "High", 460, 55, "full"),
+                            ("stride", "Walk", 210, 75, "full"),
+                        ]
+                        if creature
+                        else []
+                    ),
                     ("guard", "Guard", 400, 35, "full"),
-                    ("contact", "Mid", 460, 28, "full"),
+                    ("contact", "Mid", 460, 48 if creature else 28, "full"),
                     ("low", "Low", 460, 25, "full"),
                     ("down", "Down", 999, 28, "full"),
                     ("hand", "Guard", 400, -46, "hand"),

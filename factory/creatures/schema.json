@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,39}$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "brief": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 1600
+    },
+    "family": {
+      "enum": [
+        "rift_biped",
+        "grave_quadruped"
+      ]
+    },
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spine": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.22
+        },
+        "chest": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.22
+        },
+        "shoulders": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.22
+        },
+        "pelvis": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.22
+        },
+        "legs": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.22
+        },
+        "arms": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.22
+        },
+        "bulk": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.22
+        },
+        "palm": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.22
+        },
+        "paw": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.22
+        },
+        "skull": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.22
+        },
+        "jaw": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.22
+        },
+        "asymmetry": {
+          "type": "number",
+          "minimum": -0.23,
+          "maximum": 0.23
+        },
+        "bend": {
+          "type": "number",
+          "minimum": -0.06,
+          "maximum": 0.06
+        },
+        "digits": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 5
+        },
+        "tail": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "wings": {
+          "type": "boolean"
+        }
+      },
+      "required": []
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{1,39}$"
+      },
+      "maxItems": 12,
+      "uniqueItems": true
+    },
+    "materials": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skin": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "bone": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "chitin": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "muscle": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "glow": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "finish": {
+          "enum": [
+            "tendon",
+            "scales"
+          ]
+        },
+        "scar": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "maps": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "map": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,39}$"
+            },
+            "normalMap": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,39}$"
+            },
+            "roughnessMap": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,39}$"
+            }
+          },
+          "required": []
+        }
+      },
+      "required": []
+    },
+    "animation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pace": {
+          "type": "number",
+          "minimum": 0.7,
+          "maximum": 1.35
+        },
+        "ferocity": {
+          "type": "number",
+          "minimum": 0.65,
+          "maximum": 1.2
+        },
+        "sway": {
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 1.4
+        },
+        "library": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,39}$"
+        }
+      },
+      "required": []
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999999
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{1,39}$"
+      },
+      "maxItems": 8,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "label",
+    "brief",
+    "family",
+    "shape",
+    "modules",
+    "materials",
+    "animation",
+    "seed"
+  ]
+}

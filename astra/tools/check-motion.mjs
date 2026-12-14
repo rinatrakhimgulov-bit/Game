@@ -16,7 +16,8 @@ for (const [id, spec] of Object.entries({ ...config.heroes, ...config.enemies })
   const [{ scene }, { animations }] = await Promise.all([read(spec.model), read(spec.motion)]);
   const mixer = new AnimationMixer(scene);
   const position = (name) => scene.getObjectByName(name).getWorldPosition(new Vector3());
-  const feet = ['foot_r', 'foot_l'];
+  const anatomy = spec.rig === 'creature_v2' && spec.anatomy;
+  const feet = anatomy ? anatomy.support : ['foot_r', 'foot_l'];
   const rest = feet.map((name) => position(name).y);
   const tips = [];
   for (const name of ['High', 'Mid', 'Low', 'HighBlade', 'MidBlade', 'LowBlade']) {
@@ -27,7 +28,7 @@ for (const [id, spec] of Object.entries({ ...config.heroes, ...config.enemies })
     action.paused = true;
     action.time = contact * clip.duration;
     mixer.update(0);
-    const hand = position('hand_r');
+    const hand = position(anatomy ? anatomy.strike : 'hand_r');
     assert(hand.z > 0.5, id + ' ' + name + ' extension');
     for (const [i, foot] of feet.entries())
       assert(Math.abs(position(foot).y - rest[i]) < 0.012, id + ' ' + name + ' floating foot');
@@ -35,11 +36,11 @@ for (const [id, spec] of Object.entries({ ...config.heroes, ...config.enemies })
     for (let i = 0; i < 31; i++) {
       action.time = (i * clip.duration) / 31;
       mixer.update(0);
-      assert(Number.isFinite(position('index_03_r').length()), id + ' ' + name + ' invalid wrist');
+      assert(Number.isFinite(position(anatomy ? anatomy.strike : 'index_03_r').length()), id + ' ' + name + ' invalid wrist');
     }
     action.stop();
   }
   for (let i = 0; i < tips.length; i += 3)
     assert(tips[i] > tips[i + 1] && tips[i + 1] > tips[i + 2], id + ' hit levels');
-  console.log(id, 'wrist heights at contact (m)', tips.map((h) => h.toFixed(2)).join(' '));
+  console.log(id, 'strike heights at contact (m)', tips.map((h) => h.toFixed(2)).join(' '));
 }

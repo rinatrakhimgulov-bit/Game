@@ -77,6 +77,10 @@ def verify(req, folder):
     )
     job = load(folder / "job.json")
     report = load(folder / "report.json")
+    if job["version"] == 2:
+        require(
+            {"rig.json", "side.jpg", "face.jpg", "high.jpg"} <= hashes.keys(), "Missing creature checks"
+        )
     require(
         job == load(ROOT / "factory/jobs" / (actor + ".json")) and job["id"] == report["id"] == actor,
         "Job changed",
@@ -112,7 +116,8 @@ def verify(req, folder):
         if not (ROOT / "astra" / dest).exists():
             require(
                 dest == "assets/enemies/" + actor + ".glb"
-                or dest.startswith("assets/textures/" + actor + "_"),
+                or dest.startswith("assets/textures/" + actor + "_")
+                or (job["version"] == 2 and dest == "assets/animations/" + actor + "_motion.glb"),
                 "Unexpected output path",
             )
     return package

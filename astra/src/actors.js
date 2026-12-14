@@ -302,7 +302,7 @@ export function fighter(model, clips, enemy, spec) {
     } else {
       sample(
         arena ? 'Guard' : inspection?.stance || 'Stand',
-        (clock / 3.18 + (enemy ? 0.42 : 0)) % 1,
+        ((clock * (spec.anatomy?.pace ?? 1)) / 3.18 + (enemy ? 0.42 : 0)) % 1,
         1 - mix,
       );
       if (clip) sample(clip, phase, mix);

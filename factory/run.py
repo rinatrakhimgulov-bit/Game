@@ -28,7 +28,12 @@ def build(job, out, report):
     shutil.copyfile(ASTRA / "tools/credits/README.md", out / "LICENSES.md")
     with tempfile.TemporaryDirectory() as d:
         work = Path(d)
-        package, ref, modules, fit = compose(job, work, out)
+        if job.get("version") == 2:
+            from creatures.build import compose as compiler
+            from creatures.qa import inspect as diagnose
+        else:
+            compiler, diagnose = compose, inspect
+        package, ref, modules, fit = compiler(job, work, out)
         write(out / "draft.json", {"version": 1, "package": package})
         root = stage(work)
         path = out / "_preview.json"
@@ -41,11 +46,42 @@ def build(job, out, report):
         execute(root, ["node", "tools/check-motion.mjs"], log)
         execute(root, ["npm", "run", "build"], log)
         report["stagedBuild"] = True
-        inspect(job, root, ref, package, fit, modules, report)
+        diagnose(job, root, ref, package, fit, modules, report)
         from capture import capture
 
         report["screenshots"] = capture(root / "dist", job, out)
         report["status"] = "manual_review" if report["review"] else "ready_for_review"
+
+
+def preview(output, ids):
+    """Build the existing labs for this batch only. Never copy a playable R12 profile."""
+    with tempfile.TemporaryDirectory() as d:
+        work = Path(d)
+        root = stage(work)
+        log = output / "lab-build.log"
+        for actor in ids:
+            package = load(output / actor / "draft.json")["package"]
+            path = output / actor / "_preview.json"
+            try:
+                write(path, package)
+                execute(root, [sys.executable, "tools/import_asset.py", str(path), "--apply"], log)
+            finally:
+                path.unlink(missing_ok=True)
+        execute(root, ["node", "tools/check-motion.mjs"], log)
+        execute(root, ["npm", "run", "build"], log)
+        shutil.copytree(
+            root / "dist",
+            output / "lab",
+            ignore=shutil.ignore_patterns("legacy", "index.html", "game.js", "graphics.js", "r12.css"),
+        )
+        for page in ("character.html", "battle.html"):
+            html = output / "lab" / page
+            page_text = html.read_text().replace('href="./"', 'href="character.html"')
+            html.write_text(page_text)
+            # Dedicated paths survive external host consent redirects which can drop a query.
+            for actor in ids:
+                entry = page_text.replace("<body ", f'<body data-creature="{actor}" ')
+                (html.parent / (actor + "-" + page)).write_text(entry)
 
 
 def main():
@@ -91,6 +127,9 @@ def main():
             for id in group:
                 reports[id]["status"] = "manual_review"
                 reports[id]["review"].append("Same geometry in batch " + ", ".join(group))
+    creatures = [actor for actor in ids if reports[actor].get("rig") == "creature_v2"]
+    if creatures and not any(data["status"] == "blocked" for data in reports.values()):
+        preview(output, creatures)
     summary = [
         "# ISKAZHENIE · Content Factory",
         "",
@@ -108,6 +147,16 @@ def main():
         summary.append(
             f"| {id} | {report['status']} | {report.get('triangles','—')} | {report.get('assetBytes','—')} | [JSON]({id}/report.json) |"
         )
+    import os
+
+    sha = os.getenv("GITHUB_SHA")
+    if sha and creatures and (output / "lab").exists():
+        site = "https://raw.githack.com/" + os.environ["GITHUB_REPOSITORY"] + "/factory-" + sha + "/lab/"
+        for actor in creatures:
+            summary += [
+                "",
+                f"**{actor}** · [3D]({site}{actor}-character.html) · [Бой]({site}{actor}-battle.html)",
+            ]
     for id, r in reports.items():
         summary += [
             "",

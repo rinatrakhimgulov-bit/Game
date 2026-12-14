@@ -1,0 +1,117 @@
+"""Exercise both non-human contracts, data-only extensions and incompatible inputs."""
+
+from pathlib import Path
+import sys, unittest, tempfile
+from unittest.mock import patch
+import numpy as np
+from jsonschema.exceptions import ValidationError
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+import compile_asset as f
+from creatures.build import checked
+from creatures.anatomy import accessories, appendages, Parts
+from creatures.motion import pose, ATTACK
+
+
+def fixture(quad=False):
+    return dict(
+        id="fixture_creature",
+        label="Fixture",
+        brief="Contract test",
+        version=2,
+        family="grave_quadruped" if quad else "rift_biped",
+        shape={},
+        modules=[],
+        materials={},
+        animation={},
+        seed=5,
+    )
+
+
+class Contracts(unittest.TestCase):
+    def test_input(self):
+        for config in [
+            dict(shape={"tail": 30}),
+            dict(shape={"wings": 1}),
+            dict(family="alien"),
+            dict(script="cmd"),
+            dict(animation={"pace": 3}),
+            dict(materials={"glow": "javascript"}),
+        ]:
+            with self.assertRaises(ValidationError):
+                checked({**fixture(), **config})
+        job = dict(fixture(True), modules=["split_tail"])
+        with self.assertRaisesRegex(ValueError, "anchor"):
+            list(accessories(checked(job), job, {}))
+
+    def test_variable_rig_and_gait(self):
+        for quad in (True, False):
+            job = fixture(quad)
+            a = checked(job)
+            b = checked(dict(job, shape=dict(wings=True, digits=4, tail=5, asymmetry=0.18)))
+            self.assertNotEqual(len(a.j), len(b.j))
+            self.assertIn("tail_tip", b.names)
+            pieces = Parts(b)
+            appendages(pieces)
+            self.assertIn("WingMembrane", pieces.groups)
+            support = ["foot_r", "foot_l"] + (["hand_r", "hand_l"] if quad else [])
+            for k in ATTACK:
+                frame = pose(b, k, 0.46, {})
+                for name in support:
+                    np.testing.assert_allclose(frame.world(name)[0], b.j[name], atol=0.012)
+            self.assertGreater(pose(b, "Walk", 0.25, {}).world("foot_l")[0][1], 0.13)
+
+    def test_new_part_from_external_glb(self):
+        # Exercise the adapter without depending on an outside model provider.
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            lib = base / "library"
+            lib.mkdir()
+            path = lib / "crest.glb"
+            glb = f.File()
+            from creatures.geometry import sweep
+
+            p, t = sweep([[0, 0, 0], [0, 0.12, 0]], [0.05, 0.003])
+            glb.mesh("Crest", "Bone", p, t)
+            glb.save(path)
+            f.write(
+                lib / "inputs.json",
+                {
+                    "test_crest": {
+                        "file": path.name,
+                        "license": "Fixture",
+                        "source": "test",
+                        "sha256": f.digest(path),
+                    }
+                },
+            )
+            job = dict(fixture(), modules=["external_crest"])
+            r = checked(job)
+            (base / "creatures").mkdir()
+            f.write(
+                base / "creatures/modules.json",
+                {
+                    "external_crest": {
+                        "families": [job["family"]],
+                        "external": {
+                            "anchor": "head",
+                            "source": "test_crest",
+                            "mesh": "Crest",
+                            "material": "bone",
+                            "bend": 0.05,
+                        },
+                    }
+                },
+            )
+            credits = {}
+            with patch.object(f, "HERE", base), patch("creatures.anatomy.HERE", base):
+                (part,) = accessories(r, job, credits)
+            self.assertIn("test_crest", credits)
+            self.assertEqual(part[2], "head")
+            self.assertGreater((part[3] - r.j["head"])[:, 2].max(), 0.049)
+            self.assertEqual(len(part[4]), len(t))
+
+
+if __name__ == "__main__":
+    unittest.main()

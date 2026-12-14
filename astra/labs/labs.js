@@ -38,6 +38,12 @@ function restore() {
   return recipe({ version: 1, sex: 'male', equipment: { ...initial }, layers: {}, design: {} }, catalog);
 }
 const look = restore();
+// An explicit test URL overrides the lab preset only, never the R12 profile.
+const candidate = new URLSearchParams(location.search).get('creature') || document.body.dataset.creature;
+if (Object.hasOwn(catalog.enemies, candidate) && catalog.enemies[candidate].rig === 'creature_v2') {
+  look.design.enemy = candidate;
+  if (!battle) $('#subject').value = 'foe';
+}
 function enemyView() {
   return !battle && $('#subject').value === 'foe';
 }

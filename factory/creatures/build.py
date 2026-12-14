@@ -1,0 +1,134 @@
+"""Compile standard Astra enemy packages using an independent creature skeleton."""
+
+from jsonschema import Draft202012Validator
+import numpy as np
+from compile_asset import load, HERE, CATALOG, ensure, digest, write, File, external
+from .anatomy import Rig, body, Parts, appendages, accessories
+from .geometry import unwrap
+from .materials import tissue, color, paint, PALETTE
+from .motion import bake
+
+
+def checked(job):
+    Draft202012Validator(load(HERE / "creatures/schema.json")).validate(job)
+    id = job["id"]
+    ensure(id not in CATALOG["enemies"] and id not in CATALOG["heroes"], "ID already installed")
+    ensure(job["label"].strip() and job["brief"].strip(), "Empty brief")
+    ensure(
+        "library" not in job["animation"] or len(job["animation"]) == 1,
+        "External clips cannot be rebaked",
+    )
+    return Rig(job)
+
+
+def compose(job, work, out):
+    r = checked(job)
+    id = job["id"]
+    credits = {}
+    for k in job.get("references", []):
+        external(k, credits)
+    optional = list(accessories(r, job, credits))
+    parts = Parts(r)
+    volume = body(r)
+    points, tri, weights = volume.sculpt(r)
+    parts.add("Organic", "skin", points, tri, weights)
+    appendages(parts)
+    for name, mat, bind, points, data, ridge in optional:
+        if ridge is None:
+            parts.add(name, mat, points, data, bind)
+        else:
+            parts.curve(name, mat, bind, points, data, ridge=ridge)
+    ensure(len(parts.groups) <= 42, "More than 42 mesh groups")
+    maps = tissue(job, out, credits)
+    actor = File(r)
+    groups = {}
+    surfaces = {}
+    (out / "modules").mkdir()
+    for name in parts.groups:
+        mat = parts.mats[name]
+        ensure(mat in PALETTE, "Unknown material " + mat)
+        alias = id + "_" + mat
+        p, t, w = parts.mesh(name)
+        src, faces, uv = unwrap(p, t)
+        colors = paint(p, t, job, mat)
+        shade = color(job["materials"], mat)
+        surfaces[alias] = {**maps, "tile": True} if mat not in ("glow", "cavity") else {}
+        single = File(r)
+        for dest in [actor, single]:
+            dest.mesh(
+                name,
+                alias,
+                p,
+                faces,
+                source=src,
+                uv=uv,
+                weights=w,
+                colors=colors,
+                rough={"muscle": 0.54, "chitin": 0.48, "bone": 0.78}.get(mat, 0.84),
+            )
+            material = dest.doc["materials"][-1]
+            material["pbrMetallicRoughness"]["baseColorFactor"] = [*shade, 1.0]
+            if mat == "glow":
+                material["emissiveFactor"] = shade.tolist()
+            if name == "WingMembrane":
+                material["doubleSided"] = True
+        keep = np.argsort(-w, axis=1)[:, :4]
+        influences = np.unique(keep[np.take_along_axis(w, keep, axis=1) > 0])
+        groups[name] = dict(material=alias, triangles=len(t), influences=[r.names[i] for i in influences])
+        single.save(out / "modules" / (name + ".glb"))
+    model = "assets/enemies/" + id + ".glb"
+    motion = "assets/animations/" + id + "_motion.glb"
+    actor.save(out / ("enemies_" + id + ".glb"))
+    path = out / ("animations_" + id + "_motion.glb")
+    library = job["animation"].get("library")
+    if library:
+        path.write_bytes(external(library, credits).read_bytes())
+    else:
+        bake(r, job["animation"], path)
+    files = {}
+    for dest in [model, motion, *maps.values()]:
+        name = dest[7:].replace("/", "_")
+        files[dest] = {"file": name, "sha256": digest(out / name)}
+    support = ["foot_r", "foot_l"] + (["hand_r", "hand_l"] if r.quad else [])
+    spec = dict(
+        model=model,
+        motion=motion,
+        rig="creature_v2",
+        base=list(groups),
+        label=job["label"],
+        travel=0.42 if r.quad else 0.37,
+        anatomy=dict(
+            family=job["family"],
+            support=support,
+            strike="head" if r.quad else "hand_r",
+            pace=job["animation"].get("pace", 1),
+            arenaWidth=4.34 if r.quad else 3.55,
+            center=0.66 if r.quad else 1.02,
+            span=2.18 if r.quad else 2.56,
+            width=2.78 if r.quad else 2.38,
+        ),
+    )
+    write(out / "credits.json", credits)
+    write(
+        out / "modules.json",
+        dict(groups=groups, modules=job["modules"], materials=surfaces, volume=volume.stats),
+    )
+    write(
+        out / "rig.json",
+        dict(
+            **spec["anatomy"],
+            units="m",
+            chains=r.chains,
+            joints=[
+                dict(name=name, parent=r.parents[i], point=r.j[name].tolist())
+                for i, name in enumerate(r.names)
+            ]
+        ),
+    )
+    package = dict(
+        source="ISKAZHENIE Creature Factory v2 / " + id,
+        license="Original parameterized project content. External inputs listed in credits.json",
+        files=files,
+        patch=dict(enemies={id: spec}, surfaces=surfaces),
+    )
+    return package, r, groups, volume.stats

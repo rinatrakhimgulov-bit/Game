@@ -78,14 +78,21 @@ def hierarchy(doc):
 
 
 @lru_cache(None)
-def model(path, rigged=True):
+def model(path, rigged=True, family="mpfb55"):
     doc, _ = load(path)
     nodes = doc["nodes"]
     rig = None
     if rigged:
         (skin,) = doc["skins"]
         names = [nodes[i]["name"] for i in skin["joints"]]
-        require(len(names) == len(set(names)) == 55 and names[0] == "Root", path + " requires mpfb55")
+        require(names and names[0] == "Root" and len(set(names)) == len(names), path + " unique rig")
+        if family == "creature_v2":
+            require(
+                8 <= len(names) <= 96 and {"head", "pelvis", "hand_r"} <= set(names),
+                path + " creature rig",
+            )
+        else:
+            require(family == "mpfb55" and len(names) == 55, path + " requires mpfb55")
         matrices = list(array(path, skin["inverseBindMatrices"]))
         require(len(matrices) == len(names), path + " inverse bind")
         rig = names, hierarchy(doc), matrices
@@ -137,9 +144,25 @@ def model(path, rigged=True):
 
 
 def validate_actor(actor, spec):
-    rig, counts = model(spec["model"])
+    rig, counts = model(spec["model"], True, spec["rig"])
     names, rest, _ = rig
-    require(spec["rig"] == "mpfb55" and set(spec["base"]) <= counts.keys(), actor + " base")
+    require(set(spec["base"]) <= counts.keys(), actor + " base")
+    creature = spec["rig"] == "creature_v2"
+    if creature:
+        profile = spec["anatomy"]
+        require(
+            actor in catalog["enemies"]
+            and not {"held", "wardrobe"} & spec.keys()
+            and set(spec["base"]) == counts.keys()
+            and "Organic" in counts,
+            actor + " creature",
+        )
+        require(
+            profile["strike"] in names
+            and 2 <= len(set(profile["support"])) <= 8
+            and set(profile["support"]) <= set(names),
+            actor + " landmarks",
+        )
     options = {"": 0}
     total = sum(counts[k] for k in spec["base"])
     if "wardrobe" in spec:
@@ -201,7 +224,7 @@ def validate_actor(actor, spec):
     require(hierarchy(doc) == rest, motion + " rest pose mismatch")
     clips = {a["name"]: a for a in doc["animations"]}
     for style in options:
-        for role in roles:
+        for role in (roles + ["Walk", "Advance"] if creature else roles):
             name = role + style
             key = spec.get("clips", {}).get(name, name)
             require(

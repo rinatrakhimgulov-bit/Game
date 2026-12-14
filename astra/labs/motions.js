@@ -158,7 +158,7 @@ export function motionPanel(inspection) {
     step(elapsed) {
       if (!selected) return;
       if (!marked.checked && elapsed) {
-        phase = (phase + elapsed / (cycleMs[selected.replace(/Blade$/, '')] || 1700)) % 1;
+        phase = (phase + (elapsed * (actor?.spec.anatomy?.pace ?? 1)) / (cycleMs[selected.replace(/Blade$/, '')] || 1700)) % 1;
         timeline.value = phase * 1000;
       }
       inspection.phase = phase;

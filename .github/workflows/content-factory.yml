@@ -5,6 +5,7 @@ on:
     paths:
       - 'factory/queue.json'
       - 'factory/jobs/**'
+      - 'factory/creatures/**'
       - 'factory/library/**'
       - 'factory/schema.json'
       - 'factory/requirements.txt'
@@ -50,7 +51,7 @@ jobs:
           google-chrome --version
           echo "FACTORY_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
       - name: Test schema, external fitting and texture import
-        run: python factory/tests/contracts.py
+        run: python factory/tests/contracts.py && python factory/tests/creatures.py
       - name: Assemble, inspect and render candidates
         run: |
           python factory/run.py --out factory/out
