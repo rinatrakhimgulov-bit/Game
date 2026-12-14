@@ -1,0 +1,36 @@
+name: Modular anatomy M8 head neck
+on:
+  push:
+    branches: [astra/external-character-pipeline]
+    paths:
+      - '.github/workflows/head-neck.yml'
+      - 'factory/creatures/head_neck.py'
+      - 'factory/tests/head_neck.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  module:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q -r factory/requirements.txt
+      - name: Test head neck assembly and animation
+        env:
+          HEAD_NECK_OUT: head-neck-output
+        run: |
+          set -o pipefail
+          python factory/tests/head_neck.py -v 2>&1 | tee head-neck-test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: astra-head-neck-m8
+          path: |
+            head-neck-output/
+            head-neck-test.log
+            factory/creatures/head_neck.py
+            factory/tests/head_neck.py
+            .github/workflows/head-neck.yml
