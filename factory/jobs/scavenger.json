@@ -2,7 +2,7 @@
   "version": 2,
   "id": "scavenger",
   "label": "Падальщик",
-  "brief": "R4.2: strict automatic UV chart retries after 11 conflicting texels in R4.1. Preserve original zero-conflict gate, coverage >20%, mesh, clothing and animations; compare result with R3.3. No normal map yet.",
+  "brief": "R5: individual 2K albedo, roughness and conservative bind-space microrelief normal atlas; retain R4.3 geometry, UV repair, clothes, rig and animation. Normal map requires visual acceptance; Down clearance remains open.",
   "family": "rift_biped",
   "shape": {
     "spine": 0.95,
@@ -36,7 +36,8 @@
     "scar": 0.32,
     "cloth": "#78664f",
     "paintProfile": "anatomical_v1",
-    "atlasProfile": "skin_unique_v1"
+    "atlasProfile": "skin_unique_v1",
+    "normalProfile": "bind_microrelief_v1"
   },
   "animation": {
     "pace": 1.08,
