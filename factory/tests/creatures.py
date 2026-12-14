@@ -211,6 +211,35 @@ class Contracts(unittest.TestCase):
         crowded[-15:]=np.tile(bad[:3],(5,1))
         self.assertIsNone(repair_sparse_conflicts(p,src,faces,crowded,512))
 
+
+    def test_bind_microrelief_normal_atlas(self):
+        from creatures.normal_atlas import tangent_normal, bake_normal, source_normals
+        from creatures.unique_atlas import position_map
+        p=np.array([[0.,0.,0.],[1.,0.,0.],[1.,1.,0.],[0.,1.,0.]])
+        faces=np.array([[0,1,2],[0,2,3]])
+        uv=p[:,:2]*.8+.1
+        n=source_normals(p,np.arange(len(p)),faces)
+        np.testing.assert_allclose(n,np.tile([0.,0.,1.],(4,1)))
+        gradient=np.array([[.2,.3,0.]])
+        N=np.array([[0.,0.,1.]])
+        U=np.array([[1.,0.,0.]])
+        V=np.array([[0.,1.,0.]])
+        a=tangent_normal(gradient,N,U,V)
+        b=tangent_normal(gradient,N,U,-V)
+        expected=np.array([[-.2,-.3,1.]])
+        np.testing.assert_allclose(a,expected/np.linalg.norm(expected))
+        np.testing.assert_allclose(b,a*[1,-1,1])
+        np.testing.assert_allclose(tangent_normal(np.zeros_like(gradient),N,U,V),N)
+        _,valid,conflict=position_map(p,faces,uv,32)
+        self.assertFalse(conflict.any())
+        pixels,stats=bake_normal(p,faces,uv,n,32,valid,913)
+        self.assertEqual(stats["normalCovered"],int(valid.sum()))
+        self.assertEqual(stats["normalDegenerateUV"],0)
+        self.assertTrue(np.all(pixels[~valid]==[128,128,255]))
+        self.assertGreater(stats["normalMaxAngleDeg"],0)
+        self.assertLess(stats["normalMaxAngleDeg"],15)
+        self.assertTrue(np.array_equal(pixels,bake_normal(p,faces,uv,n,32,valid,913)[0]))
+
     def test_new_part_from_external_glb(self):
         # Exercise the adapter without depending on an outside model provider.
         with tempfile.TemporaryDirectory() as d:
