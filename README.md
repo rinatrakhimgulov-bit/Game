@@ -4,6 +4,8 @@
 
 ## ИСКАЖЕНИЕ · Astra · B21.5.9 R12 DEV
 
+**[Фабрика 3D-контента для ChatGPT](AI_CONTENT_FACTORY.md)** · [Два сквозных теста](factory/examples/RESULTS.md) · [Независимое задание № 3](factory/examples/THIRD_EXPERIMENT.md)
+
 **[Актуальные сборки R12 DEV, игра и обе лаборатории](https://github.com/rinatrakhimgulov-bit/Game/releases)** · [Ветка исходников](https://github.com/rinatrakhimgulov-bit/Game/tree/astra/r12-mobile-graphics)
 
 Рабочая ветка `astra/r12-mobile-graphics`. Для совместной работы откройте в Releases последний R12 DEV со ссылками на игру, обе лаборатории, исходники и готовый клиент.
