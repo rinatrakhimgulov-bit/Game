@@ -30,7 +30,10 @@ def inspect(job, root, r, package, volume, modules, report):
     ensure([model.doc["nodes"][i]["name"] for i in skin["joints"]] == r.names, "Joint order")
     ibm = model.get(skin["inverseBindMatrices"]).reshape(-1, 4, 4)
     ensure(np.allclose(-ibm[:, 3, :3], r.heads), "Bind mismatch")
-    frames = json.loads(subprocess.check_output(["node", "tools/sample-rigs.mjs", id], cwd=root))
+    command = ["node", "tools/sample-rigs.mjs", id]
+    if job["animation"].get("downLift", 0):
+        command.append("--dense-down")
+    frames = json.loads(subprocess.check_output(command, cwd=root))
     ensure(set(ROLES) == frames.keys(), "Expected all 13 role names")
     vertices = []
     weights = []
