@@ -1,0 +1,88 @@
+name: Full Astra I1 recovery snapshot
+on:
+  push:
+    branches: [archive/full-i1-backup]
+    paths: ['.github/workflows/full-i1-backup.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Archive the exact integrated source tree without exclusions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p backup parts
+          target=dc66e46f04cf5d1c1ad05ecfa8372eb4194b22e0
+          git archive --format=zip --prefix=Game-I1/ --output=backup/ISKAZHENIE_ASTRA_I1_FULL.zip "$target"
+          git ls-tree -r --full-tree "$target" > backup/tracked-files.txt
+          unzip -tq backup/ISKAZHENIE_ASTRA_I1_FULL.zip
+          python - <<'PY'
+          import zipfile, pathlib, hashlib, subprocess, json
+          p=pathlib.Path('backup/ISKAZHENIE_ASTRA_I1_FULL.zip')
+          commit='dc66e46f04cf5d1c1ad05ecfa8372eb4194b22e0'
+          entries=subprocess.check_output(['git','ls-tree','-r','-z',commit]).split(b'\x00')
+          paths={e.split(b'\t',1)[1].decode() for e in entries if e}
+          with zipfile.ZipFile(p) as z:
+              members={x.filename.removeprefix('Game-I1/') for x in z.infolist() if not x.is_dir()}
+              assert members==paths,(len(members),len(paths),sorted(paths-members)[:20])
+              assert z.testzip() is None
+              for required in ('astra/assets/catalog.json','factory/creatures/reference_head.py','factory/creatures/head_neck.py','factory/creatures/grip_opposition.py','docs/MODULAR_INTEGRATION_I1.md'):
+                  assert required in members,required
+          h=hashlib.sha256()
+          chunks=[]
+          with p.open('rb') as f:
+              i=0
+              while data:=f.read(40000000):
+                  i+=1
+                  h.update(data)
+                  name=f'ISKAZHENIE_ASTRA_I1_FULL.zip.part{i:02}'
+                  pathlib.Path('parts',name).write_bytes(data)
+                  chunks.append(dict(name=name,size=len(data),sha256=hashlib.sha256(data).hexdigest()))
+          m=dict(commit=commit,archive=p.name,size=p.stat().st_size,sha256=h.hexdigest(),trackedFiles=len(paths),parts=chunks)
+          pathlib.Path('backup/manifest.json').write_text(json.dumps(m,indent=2)+'\n')
+          print('FULL_BACKUP',json.dumps(m))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astra-i1-full-zip
+          compression-level: 0
+          path: backup/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astra-i1-recovery-part01
+          compression-level: 0
+          path: parts/*.part01
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astra-i1-recovery-part02
+          compression-level: 0
+          path: parts/*.part02
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astra-i1-recovery-part03
+          compression-level: 0
+          path: parts/*.part03
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astra-i1-recovery-part04
+          compression-level: 0
+          path: parts/*.part04
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astra-i1-recovery-part05
+          compression-level: 0
+          path: parts/*.part05
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astra-i1-recovery-manifest
+          path: backup/manifest.json
