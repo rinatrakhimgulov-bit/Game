@@ -28,15 +28,15 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          src=Path('factory/jobs/scavenger_hands.json')
+          src=Path('factory/jobs/scavenger_hands_refined.json')
           j=json.loads(src.read_text())
           j['id']='scavenger'
           Path('factory/jobs/scavenger.json').write_text(json.dumps(j,ensure_ascii=False,indent=2))
           PY
-          python factory/run.py --out factory/out-m3 --job scavenger
+          python factory/run.py --out factory/out-m5 --job scavenger
       - name: Archive actual candidate and reports
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: scavenger-m3-full-candidate
-          path: factory/out-m3/
+          name: scavenger-m5-full-candidate
+          path: factory/out-m5/
