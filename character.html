@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Примерочная • Искажение</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="labs.css" />
+  </head>
+  <body data-lab="character">
+    <header>
+      <a class="brand" href="./">ИСКАЖЕНИЕ</a>
+      <nav><a href="character.html" aria-current="page">Герой</a><a href="battle.html">Бой</a></nav>
+      <span class="dev">R12 / DEV</span>
+    </header>
+    <main class="workshop">
+      <section class="viewport" aria-label="Примерочная">
+        <div id="stage"><div class="loader">Подготовка экипировки…</div></div>
+        <div class="views">
+          <button data-view="full" aria-pressed="true">Весь рост</button
+          ><button data-view="face">Лицо</button><button data-view="hand">Хват</button
+          ><button data-view="back">Спина</button>
+        </div>
+        <div class="turn">
+          <button id="pause" aria-label="Приостановить движение" aria-pressed="false">
+            &#10074;&#10074;</button
+          ><input id="yaw" type="range" min="-180" max="180" value="15" aria-label="Поворот героя" /><button
+            id="front"
+            aria-label="Вернуть исходный ракурс"
+          >
+            ↺
+          </button>
+        </div>
+      </section>
+      <section class="gear">
+        <div class="title">
+          <h1>Снаряжение</h1>
+          <div class="switch">
+            <button data-sex="male">Муж.</button><button data-sex="female">Жен.</button>
+          </div>
+        </div>
+        <div class="foundation" aria-label="Базовая одежда">
+          <button data-layer="shirt">Футболка</button>
+          <button data-layer="pants">Брюки</button>
+          <button data-layer="shoes">Ботинки</button>
+        </div>
+        <details id="workbench">
+          <summary>Анатомия, лекала и посадка</summary>
+          <div class="tools">
+            <label>Область <select id="region"><option value="">Всё тело</option></select></label>
+            <label>Лекало <select id="pattern"><option value="">Выберите тип</option></select></label>
+            <output id="measurements" aria-live="polite"></output>
+            <button type="button" id="export-pattern" hidden>Скачать профиль лекала</button>
+            <label>Посадка
+              <select id="fitting">
+                <option value="after">После подгонки</option>
+                <option value="before">До подгонки</option>
+              </select>
+            </label>
+            <output id="fit-result" aria-live="polite"></output>
+          </div>
+        </details>
+        <div id="slots"></div>
+        <div class="row">
+          <button id="reset">Полевой комплект</button><button id="clear">Снять всё</button
+          ><button id="copy">Из игры</button>
+        </div>
+        <div id="notice" role="status">Изменения действуют только в лабораториях.</div>
+        <a class="primary" href="battle.html">Испытать в бою <span>→</span></a>
+      </section>
+    </main>
+    <script src="astra.js"></script>
+    <script src="lab-core.js"></script>
+    <script type="module" src="labs.js"></script>
+  </body>
+</html>
