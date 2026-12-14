@@ -1,0 +1,469 @@
+{
+  "anatomicalAttachments": [],
+  "assetBytes": 2712488,
+  "bind": {
+    "Belt": {
+      "aboveLimit": 0,
+      "belowSurface": 0,
+      "crossingFaces": 0,
+      "gapMm": [
+        21.701,
+        47.736,
+        83.957
+      ],
+      "vertices": 1184
+    },
+    "Boots": {
+      "aboveLimit": 0,
+      "belowSurface": 0,
+      "crossingFaces": 0,
+      "gapMm": [
+        2.699,
+        11.139,
+        32.17
+      ],
+      "vertices": 1430
+    },
+    "Pants": {
+      "aboveLimit": 0,
+      "belowSurface": 0,
+      "crossingFaces": 0,
+      "gapMm": [
+        10.651,
+        20.072,
+        32.932
+      ],
+      "vertices": 815
+    },
+    "Shirt": {
+      "aboveLimit": 0,
+      "belowSurface": 0,
+      "crossingFaces": 0,
+      "gapMm": [
+        5.47,
+        7.123,
+        17.135
+      ],
+      "vertices": 1644
+    }
+  },
+  "catalog": "ccf2607322f7b785ea71a4614d44d63d15009455f4631aa54eb2ef96f47e3a69",
+  "clipCount": 13,
+  "geometry": "421fdeabc4b464c89e96010ee59bb23a3b8bc0301ba20733f20d57170d294c1f",
+  "gripMm": {
+    "max": [
+      24,
+      30,
+      24,
+      16,
+      27
+    ],
+    "min": [
+      24,
+      30,
+      24,
+      16,
+      27
+    ]
+  },
+  "id": "raider",
+  "keys": 66,
+  "limits": {
+    "assetBytes": 12582912,
+    "pairFraction": 0.1,
+    "textureEdge": 2048,
+    "triangles": 70000,
+    "visibleFraction": 0.02
+  },
+  "parts": {
+    "Belt": {
+      "degenerate": 0,
+      "triangles": 2136,
+      "vertices": 1184
+    },
+    "Body": {
+      "degenerate": 0,
+      "triangles": 26756,
+      "vertices": 14517
+    },
+    "Boots": {
+      "degenerate": 0,
+      "triangles": 2544,
+      "vertices": 1430
+    },
+    "Eyes": {
+      "degenerate": 0,
+      "triangles": 172,
+      "vertices": 96
+    },
+    "Lashes": {
+      "degenerate": 0,
+      "triangles": 368,
+      "vertices": 250
+    },
+    "Pants": {
+      "degenerate": 0,
+      "triangles": 1568,
+      "vertices": 815
+    },
+    "Shirt": {
+      "degenerate": 0,
+      "triangles": 2700,
+      "vertices": 1644
+    },
+    "Undercut": {
+      "degenerate": 0,
+      "triangles": 1050,
+      "vertices": 991
+    },
+    "prop/Binding": {
+      "triangles": 864,
+      "vertices": 2592
+    },
+    "prop/Blade": {
+      "triangles": 72,
+      "vertices": 216
+    },
+    "prop/Grip": {
+      "triangles": 384,
+      "vertices": 1152
+    },
+    "prop/HonedEdge": {
+      "triangles": 61,
+      "vertices": 183
+    },
+    "prop/Rivets": {
+      "triangles": 192,
+      "vertices": 576
+    },
+    "prop/Tang": {
+      "triangles": 615,
+      "vertices": 1845
+    }
+  },
+  "poses": {
+    "BlockBlade": {
+      "pairs": {
+        "Pants/Belt": [
+          36,
+          66
+        ]
+      },
+      "phase": 0,
+      "skin": {
+        "Belt": {
+          "faces": "",
+          "total": 17,
+          "unmasked": 0
+        },
+        "Boots": {
+          "faces": "1450:2,2075:1,2078:2,2386:1,2399:1,2402:2,2406:2,2466:2,2470:2,2476:1,2479:1",
+          "total": 112,
+          "unmasked": 17
+        },
+        "Pants": {
+          "faces": "",
+          "total": 5,
+          "unmasked": 0
+        },
+        "Shirt": {
+          "faces": "",
+          "total": 28,
+          "unmasked": 0
+        }
+      }
+    },
+    "DownBlade": {
+      "pairs": {
+        "Pants/Belt": [
+          47,
+          98
+        ],
+        "Pants/Boots": [
+          87,
+          394
+        ],
+        "Shirt/Belt": [
+          78,
+          269
+        ]
+      },
+      "phase": 1,
+      "skin": {
+        "Belt": {
+          "faces": "",
+          "total": 256,
+          "unmasked": 0
+        },
+        "Boots": {
+          "faces": "64:1,76:2,94:2,210:1,223:1,522:1,528:2,540:2,552:2,640:6,653:1,674:2,686:2,693:1,696:2,704:2,720:1,733:1,774:2,778:2,782:1,807:1,810:2,1153:1,1184:2,1196:2,1336:2,1340:2,1344:2,1348:4,1395:1,1398:4,1404:2,1416:2,1420:2,1440:2,1443:6,1452:2,1761:1,1798:2,1809:1,1811:5,1818:1,1824:2,1828:2,1835:1,1838:2,1992:3,2020:2,2024:2,2028:1,2056:2,2066:1,2068:5,2076:7,2093:1,2155:5,2164:7,2224:4,2229:4,2234:6,2244:2,2248:4,2254:4,2260:1,2264:2,2268:2,2288:1,2290:14,2320:1,2325:1,2328:1,2333:1,2341:1,2344:1,2402:5,2408:2,2412:1,2448:1,2451:5,2458:4,2464:4,2470:2,2474:2,2477:3,2492:2,2504:2,2514:2,2518:1,2527:1,2532:2",
+          "total": 495,
+          "unmasked": 218
+        },
+        "Pants": {
+          "faces": "14:2,180:2,186:2,210:1,376:7,385:1,463:1,572:1,578:2,584:1,775:1,854:2,970:1,1161:1,1163:1,1166:2,1169:1,1191:1,1247:1,1356:1,1362:2,1368:1,1553:1,1555:1,1558:2,1561:1",
+          "total": 152,
+          "unmasked": 40
+        },
+        "Shirt": {
+          "faces": "510:2",
+          "total": 47,
+          "unmasked": 2
+        }
+      }
+    },
+    "GuardBlade": {
+      "pairs": {
+        "Pants/Belt": [
+          38,
+          74
+        ]
+      },
+      "phase": 0,
+      "skin": {
+        "Belt": {
+          "faces": "",
+          "total": 14,
+          "unmasked": 0
+        },
+        "Boots": {
+          "faces": "1450:2,2075:1,2078:2,2386:1,2399:1,2402:2,2406:2,2466:2,2470:2,2479:1",
+          "total": 109,
+          "unmasked": 16
+        },
+        "Pants": {
+          "faces": "",
+          "total": 5,
+          "unmasked": 0
+        },
+        "Shirt": {
+          "faces": "",
+          "total": 12,
+          "unmasked": 0
+        }
+      }
+    },
+    "HighBlade": {
+      "pairs": {
+        "Pants/Belt": [
+          71,
+          141
+        ]
+      },
+      "phase": 0.46,
+      "skin": {
+        "Belt": {
+          "faces": "",
+          "total": 40,
+          "unmasked": 0
+        },
+        "Boots": {
+          "faces": "1450:2,2074:2,2078:2,2377:1,2402:2,2406:2,2410:1,2455:1,2466:2,2470:2",
+          "total": 117,
+          "unmasked": 17
+        },
+        "Pants": {
+          "faces": "",
+          "total": 17,
+          "unmasked": 0
+        },
+        "Shirt": {
+          "faces": "",
+          "total": 4,
+          "unmasked": 0
+        }
+      }
+    },
+    "LowBlade": {
+      "pairs": {
+        "Pants/Belt": [
+          67,
+          151
+        ]
+      },
+      "phase": 0.46,
+      "skin": {
+        "Belt": {
+          "faces": "",
+          "total": 74,
+          "unmasked": 0
+        },
+        "Boots": {
+          "faces": "1447:1,1450:2,1454:1,2066:2,2070:2,2074:1,2402:2,2406:2,2410:1,2455:1,2466:2,2470:2",
+          "total": 131,
+          "unmasked": 19
+        },
+        "Pants": {
+          "faces": "",
+          "total": 22,
+          "unmasked": 0
+        },
+        "Shirt": {
+          "faces": "810:2,813:3,880:2,883:1,892:1,912:2,934:2,1262:2,1294:2,1312:2,1323:1,1340:4,1347:1,1380:2,1384:2,1391:1,1394:8,1404:4,1596:1,1644:1,1646:2,1654:1,1656:1,1658:4,1673:1,1786:2,1790:4,1860:2,2428:2,2434:10,2460:8,2538:2,2550:2",
+          "total": 98,
+          "unmasked": 85
+        }
+      }
+    },
+    "MidBlade": {
+      "pairs": {
+        "Pants/Belt": [
+          70,
+          141
+        ]
+      },
+      "phase": 0.46,
+      "skin": {
+        "Belt": {
+          "faces": "",
+          "total": 53,
+          "unmasked": 0
+        },
+        "Boots": {
+          "faces": "1450:2,1454:1,2066:1,2074:2,2078:2,2377:1,2402:2,2406:2,2410:1,2455:1,2466:2,2470:2",
+          "total": 124,
+          "unmasked": 19
+        },
+        "Pants": {
+          "faces": "",
+          "total": 20,
+          "unmasked": 0
+        },
+        "Shirt": {
+          "faces": "908:4,913:3,1262:2,1304:1,1310:1,1334:2,1338:2,1346:2,1382:3,1386:4,1392:8,1402:2,1406:2,1656:2,1662:2,1870:2,2430:1,2548:2",
+          "total": 53,
+          "unmasked": 45
+        }
+      }
+    },
+    "StandBlade": {
+      "pairs": {
+        "Pants/Belt": [
+          43,
+          54
+        ]
+      },
+      "phase": 0,
+      "skin": {
+        "Belt": {
+          "faces": "",
+          "total": 0,
+          "unmasked": 0
+        },
+        "Boots": {
+          "faces": "2410:2,2414:2,2474:3",
+          "total": 39,
+          "unmasked": 7
+        },
+        "Pants": {
+          "faces": "",
+          "total": 0,
+          "unmasked": 0
+        },
+        "Shirt": {
+          "faces": "",
+          "total": 13,
+          "unmasked": 0
+        }
+      }
+    },
+    "WalkBlade": {
+      "pairs": {
+        "Pants/Belt": [
+          49,
+          74
+        ]
+      },
+      "phase": 0.25,
+      "skin": {
+        "Belt": {
+          "faces": "",
+          "total": 0,
+          "unmasked": 0
+        },
+        "Boots": {
+          "faces": "1450:2,1454:1,2078:2,2386:2,2402:2,2406:2,2409:1,2412:2,2456:1,2470:10",
+          "total": 155,
+          "unmasked": 25
+        },
+        "Pants": {
+          "faces": "",
+          "total": 7,
+          "unmasked": 0
+        },
+        "Shirt": {
+          "faces": "",
+          "total": 2,
+          "unmasked": 0
+        }
+      }
+    }
+  },
+  "review": [
+    "LowBlade skin contact Shirt",
+    "DownBlade skin contact Pants",
+    "DownBlade skin contact Boots",
+    "DownBlade layer contact Shirt/Belt",
+    "DownBlade layer contact Pants/Boots"
+  ],
+  "rig": "mpfb55",
+  "screenshots": [
+    "front.jpg",
+    "back.jpg",
+    "guard.jpg",
+    "contact.jpg",
+    "low.jpg",
+    "down.jpg",
+    "hand.jpg",
+    "battle.jpg"
+  ],
+  "stagedBuild": true,
+  "status": "manual_review",
+  "textures": {
+    "assets/textures/boots.webp": [
+      512,
+      512
+    ],
+    "assets/textures/eyes.webp": [
+      256,
+      256
+    ],
+    "assets/textures/iron_diffuse.webp": [
+      512,
+      512
+    ],
+    "assets/textures/iron_nor_gl.webp": [
+      512,
+      512
+    ],
+    "assets/textures/iron_rough.webp": [
+      512,
+      512
+    ],
+    "assets/textures/lashes.webp": [
+      256,
+      256
+    ],
+    "assets/textures/male.webp": [
+      1024,
+      1024
+    ],
+    "assets/textures/malepants.webp": [
+      417,
+      753
+    ],
+    "assets/textures/maleshirt.webp": [
+      447,
+      431
+    ],
+    "assets/textures/outlaw.webp": [
+      768,
+      768
+    ],
+    "assets/textures/undercut.webp": [
+      512,
+      512
+    ]
+  },
+  "triangles": 39482
+}

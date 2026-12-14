@@ -1,0 +1,22 @@
+male: 55 joints, 26 clips, <= 62,137 triangles before coverage masks
+female: 55 joints, 26 clips, <= 65,094 triangles before coverage masks
+sentinel: 55 joints, 13 clips, <= 35,838 triangles before coverage masks
+raider: 55 joints, 26 clips, <= 39,482 triangles before coverage masks
+Installed 1 files and catalog changes
+male wrist heights at contact (m) 1.47 1.26 1.03 1.47 1.26 1.03
+female wrist heights at contact (m) 1.39 1.20 1.00 1.39 1.20 1.00
+sentinel wrist heights at contact (m) 1.60 1.34 1.05
+raider wrist heights at contact (m) 1.47 1.26 1.03
+
+> build
+> python3 build.py
+
+male: 55 joints, 26 clips, <= 62,137 triangles before coverage masks
+female: 55 joints, 26 clips, <= 65,094 triangles before coverage masks
+sentinel: 55 joints, 13 clips, <= 35,838 triangles before coverage masks
+raider: 55 joints, 26 clips, <= 39,482 triangles before coverage masks
+
+  dist/astra.js  590.0kb
+
+⚡ Done in 62ms
+/tmp/tmpnouylcpn/astra/dist: 954 linked assets, 42441 bytes of HTML

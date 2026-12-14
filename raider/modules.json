@@ -1,0 +1,90 @@
+{
+  "anchors": {},
+  "body": "male",
+  "fit": {},
+  "hand": {
+    "bone": "hand_r",
+    "position": [
+      -0.031731,
+      -0.06949,
+      0.082067
+    ],
+    "rotation": [
+      0.420639,
+      -0.168766,
+      -0.313389,
+      0.834487
+    ]
+  },
+  "surfaces": {
+    "Belt": {
+      "material": "patina",
+      "surface": {
+        "effect": "wear",
+        "map": "assets/textures/iron_diffuse.webp",
+        "normalMap": "assets/textures/iron_nor_gl.webp",
+        "roughnessMap": "assets/textures/iron_rough.webp",
+        "tile": true
+      },
+      "triangles": 2136
+    },
+    "Body": {
+      "material": "outlaw",
+      "surface": {
+        "detailMap": "assets/textures/outlaw.webp",
+        "effect": "face",
+        "map": "assets/textures/male.webp"
+      },
+      "triangles": 26756
+    },
+    "Boots": {
+      "material": "Boots",
+      "surface": {
+        "color": "#88796c",
+        "map": "assets/textures/boots.webp"
+      },
+      "triangles": 2544
+    },
+    "Eyes": {
+      "material": "Eyes",
+      "surface": {
+        "color": "#b4a697",
+        "map": "assets/textures/eyes.webp"
+      },
+      "triangles": 172
+    },
+    "Lashes": {
+      "material": "Lashes",
+      "surface": {
+        "map": "assets/textures/lashes.webp"
+      },
+      "triangles": 368
+    },
+    "Pants": {
+      "material": "maleweave",
+      "surface": {
+        "color": "#d5cec3",
+        "effect": "weave",
+        "map": "assets/textures/malepants.webp"
+      },
+      "triangles": 1568
+    },
+    "Shirt": {
+      "material": "raider_Shirt",
+      "surface": {
+        "color": "#866754",
+        "effect": "weave",
+        "map": "assets/textures/maleshirt.webp"
+      },
+      "triangles": 2700
+    },
+    "Undercut": {
+      "material": "Undercut",
+      "surface": {
+        "color": "#6a5441",
+        "map": "assets/textures/undercut.webp"
+      },
+      "triangles": 1050
+    }
+  }
+}

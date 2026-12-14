@@ -1,0 +1,97 @@
+{
+  "package": {
+    "files": {
+      "assets/animations/male.glb": {
+        "file": "animations_male.glb",
+        "sha256": "d49d52551460a91ca8cae39360116ff459b30e0706e90c2e965f5fb3e133e7a3"
+      },
+      "assets/enemies/raider.glb": {
+        "file": "enemies_raider.glb",
+        "sha256": "f3ef527d14edd48b52d5913b7d85078a9b84363fb4a9f01379c0232bd0b83ccc"
+      },
+      "assets/textures/boots.webp": {
+        "file": "textures_boots.webp",
+        "sha256": "a3cfb9cb94ad291fe7f40226c5df83eb02e745034472608a2f3b32048eb1c11a"
+      },
+      "assets/textures/eyes.webp": {
+        "file": "textures_eyes.webp",
+        "sha256": "f2565efbcc39a686ff49063c6a1247c0573490a43f5b640b5fbea273abebbb26"
+      },
+      "assets/textures/iron_diffuse.webp": {
+        "file": "textures_iron_diffuse.webp",
+        "sha256": "6e49571dcccc04a7e07274006e8afa8ab6196c0e63177580d4c94b0b86163b9a"
+      },
+      "assets/textures/iron_nor_gl.webp": {
+        "file": "textures_iron_nor_gl.webp",
+        "sha256": "23208105f52f1ddad9b1bd1ae8795f4f419b1d959d612a1931321c9a9804f603"
+      },
+      "assets/textures/iron_rough.webp": {
+        "file": "textures_iron_rough.webp",
+        "sha256": "6df10f008aad4d79c824468bbaa75acd4e275d2b5ea8a83cd4d55331d3ff9c41"
+      },
+      "assets/textures/lashes.webp": {
+        "file": "textures_lashes.webp",
+        "sha256": "29c3e24c70a16ea4612b8f7a1a51671ca4bbf9efe1ddee7fe7c32b23328ecbb0"
+      },
+      "assets/textures/male.webp": {
+        "file": "textures_male.webp",
+        "sha256": "cea9513a8a5f4d2d576527bbe6e17c09202c4e326d727f3737df037ee8e68369"
+      },
+      "assets/textures/malepants.webp": {
+        "file": "textures_malepants.webp",
+        "sha256": "b20f6238c0930b3405c6b05931f860ce27447713b25d50e7a5b68973d88574ef"
+      },
+      "assets/textures/maleshirt.webp": {
+        "file": "textures_maleshirt.webp",
+        "sha256": "99bcef1da259d854e992d164a8044db02851a9c3dd72fdb355b3aa65e2f7b1bd"
+      },
+      "assets/textures/outlaw.webp": {
+        "file": "textures_outlaw.webp",
+        "sha256": "9aee67a22626eb7c569c128d58fdecfbf4da8ed83a3293b84b58e29f30cdeef5"
+      },
+      "assets/textures/undercut.webp": {
+        "file": "textures_undercut.webp",
+        "sha256": "850a84b39981a9fda747ba9271a1d1d139f6a5316d49ef337fbec93b14af2bdc"
+      },
+      "assets/weapons/field_cleaver.glb": {
+        "file": "weapons_field_cleaver.glb",
+        "sha256": "44fec8a0272c2897c3cde444cd7f7f266f66f1f51c930efed613bbee7f7dfaa0"
+      }
+    },
+    "license": "Project materials and CC0. See credits.json and astra/tools/credits",
+    "patch": {
+      "enemies": {
+        "raider": {
+          "base": [
+            "Body",
+            "Eyes",
+            "Lashes",
+            "Shirt",
+            "Pants",
+            "Belt",
+            "Boots",
+            "Undercut"
+          ],
+          "held": {
+            "body": "male",
+            "item": "field_cleaver"
+          },
+          "label": "Хищник",
+          "model": "assets/enemies/raider.glb",
+          "motion": "assets/animations/male.glb",
+          "rig": "mpfb55",
+          "socket": "male"
+        }
+      },
+      "surfaces": {
+        "raider_Shirt": {
+          "color": "#866754",
+          "effect": "weave",
+          "map": "assets/textures/maleshirt.webp"
+        }
+      }
+    },
+    "source": "ISKAZHENIE factory v1 / raider"
+  },
+  "version": 1
+}
