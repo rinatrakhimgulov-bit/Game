@@ -16,14 +16,14 @@ jobs:
           node-version: '22'
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends blender
+          sudo apt-get install -y --no-install-recommends blender python3-numpy
           npm ci --prefix astra
       - name: Human-only regression
         run: npm test --prefix astra
       - name: Actual Blender offline fit
         run: |
           set -o pipefail
-          blender -b -t 2 --python-exit-code 1 --python factory/humans/blender_fit.py -- h1-output 2>&1 | tee h1.log
+          blender -b -t 2 --python-use-system-env --python-exit-code 1 --python factory/humans/blender_fit.py -- h1-output 2>&1 | tee h1.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
