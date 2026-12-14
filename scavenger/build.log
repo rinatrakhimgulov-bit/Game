@@ -1,0 +1,22 @@
+male: 55 joints, 26 clips, <= 62,137 triangles before coverage masks
+female: 55 joints, 26 clips, <= 65,094 triangles before coverage masks
+sentinel: 55 joints, 13 clips, <= 35,838 triangles before coverage masks
+scavenger: 29 joints, 13 clips, <= 55,110 triangles before coverage masks
+Installed 11 files and catalog changes
+male strike heights at contact (m) 1.47 1.26 1.03 1.47 1.26 1.03
+female strike heights at contact (m) 1.39 1.20 1.00 1.39 1.20 1.00
+sentinel strike heights at contact (m) 1.60 1.34 1.05
+scavenger strike heights at contact (m) 1.72 1.14 0.67
+
+> build
+> python3 build.py
+
+male: 55 joints, 26 clips, <= 62,137 triangles before coverage masks
+female: 55 joints, 26 clips, <= 65,094 triangles before coverage masks
+sentinel: 55 joints, 13 clips, <= 35,838 triangles before coverage masks
+scavenger: 29 joints, 13 clips, <= 55,110 triangles before coverage masks
+
+  dist/astra.js  592.6kb
+
+⚡ Done in 70ms
+/tmp/tmpi4urgoim/astra/dist: 964 linked assets, 42441 bytes of HTML

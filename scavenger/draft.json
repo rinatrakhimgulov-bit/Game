@@ -1,0 +1,133 @@
+{
+  "package": {
+    "files": {
+      "assets/animations/scavenger_motion.glb": {
+        "file": "animations_scavenger_motion.glb",
+        "sha256": "2114ca760f46ee59e2432c3a57b27160d432324cf93839afbdd978d05c02f07b"
+      },
+      "assets/enemies/scavenger.glb": {
+        "file": "enemies_scavenger.glb",
+        "sha256": "cc0cb5a5abdf5fd0a7f9b1f64374086700d2613f479aa1810fee4fb81f0bdae2"
+      },
+      "assets/textures/scavenger_atlas_map.webp": {
+        "file": "textures_scavenger_atlas_map.webp",
+        "sha256": "629dd3496fcbf67e7394ff20779a77d6f04a9ea488b8c11ddd3478e3811de3fd"
+      },
+      "assets/textures/scavenger_atlas_normalmap.webp": {
+        "file": "textures_scavenger_atlas_normalmap.webp",
+        "sha256": "ff64a5111b9fd964828b8518dd911a7dfd3eb0726492b6bce09b2cbb3cc47472"
+      },
+      "assets/textures/scavenger_atlas_roughnessmap.webp": {
+        "file": "textures_scavenger_atlas_roughnessmap.webp",
+        "sha256": "614e9453556bc64cce4fe18628427bd455e40641fcb728271979325f5f4e3c81"
+      },
+      "assets/textures/scavenger_cloth_map.webp": {
+        "file": "textures_scavenger_cloth_map.webp",
+        "sha256": "7e18d7b22780b96f5b76f9db88eda7dd74e069465038b0d9d24ea013dea5cc7f"
+      },
+      "assets/textures/scavenger_cloth_normalmap.webp": {
+        "file": "textures_scavenger_cloth_normalmap.webp",
+        "sha256": "4912dcd7328868c09fac6aae52b8daff92d45b9ca10eab819d0e881ff8861f66"
+      },
+      "assets/textures/scavenger_cloth_roughnessmap.webp": {
+        "file": "textures_scavenger_cloth_roughnessmap.webp",
+        "sha256": "61858740a3276481bb3866f68bb24a5d6b6d467727cb0bc061dd647bb28a065f"
+      },
+      "assets/textures/scavenger_map.webp": {
+        "file": "textures_scavenger_map.webp",
+        "sha256": "ca09c9d9d8b47618658c1cb99154d55cf6d653336f2b5e1e15f4deb127688ec3"
+      },
+      "assets/textures/scavenger_normalmap.webp": {
+        "file": "textures_scavenger_normalmap.webp",
+        "sha256": "49144b36612c5c03c0d8ec8d9dbdb29bd62716b49aff9f016aac95e3f563f062"
+      },
+      "assets/textures/scavenger_roughnessmap.webp": {
+        "file": "textures_scavenger_roughnessmap.webp",
+        "sha256": "4fbf3a652436c78cd6e5a041359c9025f9da8a28479093e178e7151f52151082"
+      }
+    },
+    "license": "Original parameterized project content. External inputs listed in credits.json",
+    "patch": {
+      "enemies": {
+        "scavenger": {
+          "anatomy": {
+            "arenaWidth": 3.55,
+            "center": 1.02,
+            "family": "rift_biped",
+            "pace": 1.08,
+            "span": 2.56,
+            "strike": "hand_r",
+            "support": [
+              "foot_r",
+              "foot_l"
+            ],
+            "width": 2.38
+          },
+          "base": [
+            "Organic",
+            "Paws",
+            "Claws",
+            "Digits",
+            "Sinew",
+            "Ribs",
+            "Mandible",
+            "Teeth",
+            "Mouth",
+            "scavenger_neck_sinews_0",
+            "scavenger_clavicles_v1_0",
+            "ScavengerHood",
+            "ScavengerBelt",
+            "ScavengerLappets",
+            "ScavengerMantle"
+          ],
+          "label": "Падальщик",
+          "model": "assets/enemies/scavenger.glb",
+          "motion": "assets/animations/scavenger_motion.glb",
+          "rig": "creature_v2",
+          "travel": 0.37
+        }
+      },
+      "surfaces": {
+        "scavenger_bone": {
+          "map": "assets/textures/scavenger_map.webp",
+          "normalMap": "assets/textures/scavenger_normalmap.webp",
+          "roughnessMap": "assets/textures/scavenger_roughnessmap.webp",
+          "tile": true
+        },
+        "scavenger_cavity": {},
+        "scavenger_chitin": {
+          "map": "assets/textures/scavenger_map.webp",
+          "normalMap": "assets/textures/scavenger_normalmap.webp",
+          "roughnessMap": "assets/textures/scavenger_roughnessmap.webp",
+          "tile": true
+        },
+        "scavenger_cloth": {
+          "map": "assets/textures/scavenger_cloth_map.webp",
+          "normalMap": "assets/textures/scavenger_cloth_normalmap.webp",
+          "roughnessMap": "assets/textures/scavenger_cloth_roughnessmap.webp",
+          "tile": true
+        },
+        "scavenger_muscle": {
+          "map": "assets/textures/scavenger_map.webp",
+          "normalMap": "assets/textures/scavenger_normalmap.webp",
+          "roughnessMap": "assets/textures/scavenger_roughnessmap.webp",
+          "tile": true
+        },
+        "scavenger_skin": {
+          "map": "assets/textures/scavenger_map.webp",
+          "normalMap": "assets/textures/scavenger_normalmap.webp",
+          "roughnessMap": "assets/textures/scavenger_roughnessmap.webp",
+          "tile": true
+        },
+        "scavenger_skin_atlas": {
+          "map": "assets/textures/scavenger_atlas_map.webp",
+          "normalMap": "assets/textures/scavenger_atlas_normalmap.webp",
+          "roughnessMap": "assets/textures/scavenger_atlas_roughnessmap.webp",
+          "tile": false
+        }
+      }
+    },
+    "source": "ISKAZHENIE Creature Factory v2 / scavenger"
+  },
+  "version": 1
+}
