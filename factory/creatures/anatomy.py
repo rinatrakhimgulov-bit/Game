@@ -88,9 +88,9 @@ class Rig:
                     add(
                         "talon" + str(i) + f,
                         "hand" + f,
-                        hand + np.array([s * off * 0.045, -0.115, 0.056]) * a["palm"],
+                        hand + np.array([s * off * (min(.045,.15/max(1,a["digits"]-1)) if self.hand_profile=="articulated_v2" else .045), -0.115, 0.056]) * a["palm"],
                     )
-                if self.hand_profile == "articulated_v1":
+                if self.hand_profile in ("articulated_v1","articulated_v2"):
                     from .articulated_hand import add_hand_joints
                     add_hand_joints(self,s,f)
         tail = []
@@ -389,7 +389,7 @@ def appendages(parts):
                     [0.018, 0.011, 0.002],
                     sides=7,
                 )
-        if not q and r.hand_profile == "articulated_v1":
+        if not q and r.hand_profile in ("articulated_v1","articulated_v2"):
             from .articulated_hand import add_articulated_hand
             add_articulated_hand(parts,s,f)
         elif not q:
