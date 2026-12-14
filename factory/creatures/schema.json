@@ -185,7 +185,10 @@
           ]
         },
         "normalProfile": {
-          "enum": ["none", "bind_microrelief_v1"]
+          "enum": [
+            "none",
+            "bind_microrelief_v1"
+          ]
         },
         "atlasProfile": {
           "enum": [
@@ -250,6 +253,12 @@
         "scavenger_surface_v2",
         "scavenger_drape_v3",
         "scavenger_posefit_v4"
+      ]
+    },
+    "fusionProfile": {
+      "enum": [
+        "none",
+        "rigid_jaw_v1"
       ]
     }
   },
