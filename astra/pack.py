@@ -30,6 +30,9 @@ def pack(b):
         from anatomy import build
 
         build(f, gear, b)
+        from fitting import foundation, field_fit
+
+        reference = foundation(b)
 
     def item(name, id, mat=None, folder=f, rigid=None, **opts):
         p, t, s, u, w = b.mesh(id)
@@ -53,31 +56,11 @@ def pack(b):
             t = t[~((v[:, 0] > 0.71) & (v[:, 1] < 0.29))]
         if name == "Helmet":
             t = t[p[s[t], 1].mean(axis=1) > j["eye_l"][1] + 0.014]
-        if name == "Shirt":
-            p[:, 1] -= 0.093 * np.clip((j["upperarm_l"][1] - 0.164 - p[:, 1]) / 0.2, 0, 1)
-            p[:, 0] *= 1.033
-            p[:, 2] = 0.013 + (p[:, 2] - 0.013) * 1.062
+        if not b.foe and name in ("Shirt", "Pants", "Boots"):
+            p, t, s, u, w = field_fit(reference, name, p, t, s, u, w, b)
         if name == "Treads":
             p[:, 1] *= 0.82
-        if name == "Pants":
-            if b.id == "female":
-                # Fit each leg around its own joint axis, preserving belt and boot cuffs.
-                for side, sign in [("r", -1), ("l", 1)]:
-                    take = sign * p[:, 0] > 0
-                    v = p[take]
-                    y = v[:, 1]
-                    hip, knee, foot = (j[k + "_" + side] for k in ("thigh", "calf", "foot"))
-                    hip_phase = np.clip((y - knee[1]) / (hip[1] - knee[1]), 0, 1)
-                    ankle_phase = np.clip((y - foot[1]) / (knee[1] - foot[1]), 0, 1)
-                    center = np.where(
-                        (y >= knee[1])[:, None],
-                        knee + hip_phase[:, None] * (hip - knee),
-                        foot + ankle_phase[:, None] * (knee - foot),
-                    )
-                    gain = np.clip((0.93 - y) / 0.19, 0, 1) * np.clip((y - 0.17) / 0.15, 0, 1)
-                    v[:, 0] = center[:, 0] + (v[:, 0] - center[:, 0]) * (1 - 0.19 * gain)
-                    v[:, 2] = center[:, 2] + (v[:, 2] - center[:, 2]) * (1 - 0.15 * gain)
-                    p[take] = v
+        if b.foe and name == "Pants":
             # Tuck trouser cuffs inside both boot heights.
             for side, sign in [("r", -1), ("l", 1)]:
                 take = sign * p[:, 0] > 0
@@ -86,29 +69,6 @@ def pack(b):
                 p[np.ix_(take, [0, 2])] = anchor + (p[take][:, [0, 2]] - anchor) * (
                     1 - (0.34 if b.foe else 0.19) * k[:, None]
                 )
-        if name == "Pants" and b.id == "female":
-            # Second fitting: close the waistband and reduce thigh volume,
-            # preserving ankle overlap, the crotch seam and the existing rig.
-            y = p[:, 1]
-            waist = np.clip((y - 0.78) / 0.15, 0, 1)
-            p[:, 0] *= 1 - 0.10 * waist
-            p[:, 2] = 0.045 + (p[:, 2] - 0.045) * (1 - 0.12 * waist)
-            for side, sign in [("r", -1), ("l", 1)]:
-                take = sign * p[:, 0] > 0
-                v = p[take]
-                y = v[:, 1]
-                hip, knee, foot = (j[k + "_" + side] for k in ("thigh", "calf", "foot"))
-                hip_phase = np.clip((y - knee[1]) / (hip[1] - knee[1]), 0, 1)
-                ankle_phase = np.clip((y - foot[1]) / (knee[1] - foot[1]), 0, 1)
-                center = np.where(
-                    (y >= knee[1])[:, None],
-                    knee + hip_phase[:, None] * (hip - knee),
-                    foot + ankle_phase[:, None] * (knee - foot),
-                )
-                gain = np.clip((0.89 - y) / 0.13, 0, 1) * np.clip((y - 0.17) / 0.18, 0, 1)
-                v[:, 0] = center[:, 0] + (v[:, 0] - center[:, 0]) * (1 - 0.12 * gain)
-                v[:, 2] = center[:, 2] + (v[:, 2] - center[:, 2]) * (1 - 0.10 * gain)
-                p[take] = v
         if b.foe and name == "Pants":
             mat = "Rags"
             u = project(p[s], "Weave", b)

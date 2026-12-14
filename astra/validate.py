@@ -233,6 +233,35 @@ def validate_actor(actor, spec):
     )
 
 
+def check_fit_report():
+    report = json.loads((assets / "equipment/fit_report.json").read_text())
+    for sex in ("male", "female"):
+        data = report["figures"][sex]
+        reference = catalog["heroes"][sex]["model"]
+        old = f"assets/equipment/before_{sex}.glb"
+        for k, path in [("fixture", old), ("reference", reference)]:
+            require(
+                hashlib.sha256(file(path).read_bytes()).hexdigest() == data[k], "Stale fit data " + path
+            )
+        rig, parts = model(reference)
+        prior, original = model(old)
+        require(rig == prior, sex + " comparison bind mismatch")
+        for stage, meshes in [("before", original), ("after", parts)]:
+            for part, test in data[stage]["body"].items():
+                name = ("Original" if stage == "before" else "") + part
+                require(
+                    meshes[name] == test["faces"]
+                    and all(0 <= idx < test["faces"] for idx in test["crossingFaces"]),
+                    sex + " fit indices",
+                )
+                if stage == "after":
+                    require(
+                        not test["crossingFaces"] and test["belowSurface"] == 0,
+                        sex + " base skin contact " + name,
+                    )
+        require(data["transferTest"]["status"] == "bind-pose-pass", sex + " transfer failure")
+
+
 def check_patterns():
     table = json.loads((assets / "equipment/patterns.json").read_text())
     require(
@@ -263,6 +292,7 @@ def check_patterns():
 
 def validate():
     check_patterns()
+    check_fit_report()
     require(catalog["version"] == 2, "catalog version")
     for key, arena in catalog["arenas"].items():
         require(file(arena["map"]).suffix in {".jpg", ".webp", ".jpeg", ".png"}, key + " arena")

@@ -40,6 +40,20 @@ def exercise(browser, url):
         page.wait_for_timeout(600)
         page.screenshot(path=f"checks/guide-{sex}.png", full_page=True)
     assert reports[0] != reports[1]
+    page.select_option("#pattern", "")
+    page.click("[data-layer=pants]")
+    page.select_option("#fitting", "before")
+    page.wait_for_function(
+        "() => document.querySelector('.astra-model').dataset.loadout.includes('OriginalPants')"
+    )
+    assert "Брюки 216" in page.inner_text("#fit-result")
+    page.screenshot(path="checks/old-pants.jpg", full_page=True, quality=94)
+    page.select_option("#fitting", "after")
+    page.wait_for_function(
+        "() => !document.querySelector('.astra-model').dataset.loadout.includes('OriginalPants')"
+    )
+    assert "Брюки 0" in page.inner_text("#fit-result")
+    page.screenshot(path="checks/new-pants.jpg", full_page=True, quality=94)
     page.click("summary")
     assert not errors, errors
     print("PASS: 15 patterns, region view, 2 distinct profiles, exports.")

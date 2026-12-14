@@ -26,7 +26,7 @@ class Parts:
         self.colors = []
         self.bones = []
 
-    def add(self, rings, bone, color):
+    def add(self, rings, bone, color, capped=True):
         rows, n, _ = np.shape(rings)
         s = len(self.vertices)
         self.vertices.extend(np.reshape(rings, (-1, 3)))
@@ -39,7 +39,7 @@ class Parts:
                 b = s + row * n + (i + 1) % n
                 if row:
                     self.triangles.extend([[a - n, b - n, b], [a - n, b, a]])
-                elif 0 < i < n - 1:
+                elif capped and 0 < i < n - 1:
                     k = s + (rows - 1) * n
                     self.triangles.extend([[s, b, a], [k, k + i, k + i + 1]])
 
@@ -76,8 +76,28 @@ def costume(f, base):
     female = b.id == "female"
     belt = Parts(base)
     cy = j[hip][1] + 0.058
-    belt.band([0, cy, 0.024], [0.196, 0.044, 0.154], carbon, hip, corner=0.71)
-    belt.band([0, cy, 0.024], [0.198, 0.029, 0.156], leather, hip, corner=0.7)
+    # Open waist loops contoured around the body. A capped cylinder would
+    # run two discs straight through the hips, even under an opaque garment.
+    from surface import Surface
+
+    xyz, faces, source, _, _ = b.mesh()
+    torso = Surface(xyz, source[faces])
+    theta = np.arange(48) * np.pi / 24
+    for half, clearance, color in [
+        (0.036 if female else 0.044, 0.026, carbon),
+        (0.023 if female else 0.029, 0.031, leather),
+    ]:
+        rings = []
+        for t in [-1, -0.82, 0.82, 1]:
+            ring = np.stack(
+                [0.20 * np.sin(theta), np.full(48, cy + t * half), 0.03 + 0.16 * np.cos(theta)], axis=1
+            )
+            for _ in range(3):
+                _, n, gap, _, _ = torso.nearest(ring)
+                ring += (clearance - 0.002 * abs(t) ** 6 - gap)[:, None] * n
+            rings.append(ring)
+        belt.add(rings, hip, color, capped=False)
+    first_pouch = len(belt.vertices)
     belt.band([0, cy, 0.18], [0.039, 0.028, 0.01], trim, hip, corner=0.26)
     belt.band([0, cy, 0.191], [0.027, 0.017, 0.003], iron, hip, corner=0.33)
     for sign in (-1, 1):
@@ -102,10 +122,19 @@ def costume(f, base):
     if female:
         # Match the waist: compact utility belt, smaller buckle and pouch bulk.
         v = np.asarray(belt.vertices)
-        v[:, 0] *= 0.87
-        v[:, 1] = cy + (v[:, 1] - cy) * 0.76
-        v[:, 2] = 0.024 + (v[:, 2] - 0.024) * 0.86
+        v[first_pouch:, 0] *= 0.94
+        v[first_pouch:, 1] = cy + (v[first_pouch:, 1] - cy) * 0.79
+        v[first_pouch:, 2] += 0.009
         belt.vertices = v.tolist()
+    # Translate each pouch as a unit until its nearest point clears the waist.
+    v = np.asarray(belt.vertices)
+    for start in range(first_pouch, len(v), 160):
+        pair = v[start : start + 160]
+        for _ in range(3):
+            _, n, gap, _, _ = torso.nearest(pair)
+            i = np.argmin(gap)
+            pair += max(0, 0.021 - gap[i]) * n[i]
+    belt.vertices = v.tolist()
     belt.finish("Belt", metal=0.21)
     # Light expedition harness and worn asymmetric shoulder cover.
     z = 0.173 if female else 0.157

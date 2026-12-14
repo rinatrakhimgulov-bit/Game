@@ -27,7 +27,10 @@ class File:
                 if parent >= 0:
                     t -= body.heads[parent]
                     self.doc["nodes"][parent].setdefault("children", []).append(i)
-                self.doc["nodes"].append({"name": name, "translation": t.round(7).tolist()})
+                # When exporting from a reference GLB, retain its exact authored
+                # translations. Reconstructing from float32 IBMs may drift a ULP.
+                local = body.locals[i] if hasattr(body, "locals") else t.round(7).tolist()
+                self.doc["nodes"].append({"name": name, "translation": local})
             self.doc["scenes"][0]["nodes"].append(0)
             if not animation:
                 ibm = np.tile(np.eye(4), (len(body.names), 1, 1))

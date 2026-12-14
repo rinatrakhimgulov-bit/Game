@@ -1,0 +1,4 @@
+# Optional DCC / geometry tools on Python 3.12. Not needed to run the game.
+numpy==2.3.5
+scipy==1.17.0
+vtk==9.3.1

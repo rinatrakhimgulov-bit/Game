@@ -151,3 +151,7 @@ git push origin HEAD:refs/heads/astra/r12-mobile-graphics
 [Actions](.github/workflows/astra-dev.yml) запускается при изменениях в `astra/**` или самом workflow в этой ветке. Он проверяет исходный архив, ставит зависимости по lock-файлу, выполняет `npm test` и `npm run build`. После успешной сборки публикуются артефакт, тег `astra-web-<SHA>` с готовым деревом и prerelease `astra-dev-<SHA>` с ZIP и HTTPS-ссылками на три страницы через raw.githack.com. SHA — полный идентификатор исходного коммита. [Все выпуски](https://github.com/rinatrakhimgulov-bit/Game/releases).
 
 Только корневая документация не запускает сборку. При повторном выпуске того же SHA сначала проверьте, не создан ли уже релиз. Для стандартного обновления используйте новый коммит. Не перемещайте старые теги. Публикация не перезаписывает Pages или `main`. Секрет `ASTRA_DEV_DEPLOY_HOOK` опционален для внешнего хостинга. Приватный Sites обновляется отдельно из той же папки `dist`.
+
+## Автоматизированная посадка
+
+Перед созданием пакета подгоните мягкие части по [лекалам](docs/astra/anatomy/patterns.md) и выполните [перенос весов и диагностику](docs/astra/fit/README.md). При пересборке базовых моделей запускайте также `python3 tools/patterns.py --write` и `python3 tools/check_fit.py --write` после проверки изменений.

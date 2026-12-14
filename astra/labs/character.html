@@ -45,12 +45,19 @@
           <button data-layer="shoes">Ботинки</button>
         </div>
         <details id="workbench">
-          <summary>Анатомия и лекала</summary>
+          <summary>Анатомия, лекала и посадка</summary>
           <div class="tools">
             <label>Область <select id="region"><option value="">Всё тело</option></select></label>
             <label>Лекало <select id="pattern"><option value="">Выберите тип</option></select></label>
             <output id="measurements" aria-live="polite"></output>
             <button type="button" id="export-pattern" hidden>Скачать профиль лекала</button>
+            <label>Посадка
+              <select id="fitting">
+                <option value="after">После подгонки</option>
+                <option value="before">До подгонки</option>
+              </select>
+            </label>
+            <output id="fit-result" aria-live="polite"></output>
           </div>
         </details>
         <div id="slots"></div>

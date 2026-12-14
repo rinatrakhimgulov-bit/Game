@@ -44,7 +44,7 @@ core = raw[raw.index("modules.combat=(()=>{") : raw.index("modules.activity=(()=
     + "\nwindow.LabR12=modules;})();"
 )
 # Copy only runtime dependencies, not raw art, test captures or DCC work files.
-paths = {"assets/equipment/patterns.json"}
+paths = {"assets/equipment/patterns.json","assets/equipment/fit_report.json"}
 for file in dist.iterdir():
     if file.suffix in (".css", ".html", ".js"):
         text = file.read_text()

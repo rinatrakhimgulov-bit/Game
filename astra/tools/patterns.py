@@ -70,7 +70,15 @@ class Mesh:
         return np.ndarray((acc["count"], n), dtype, self.data, offset, strides=(stride, dtype.itemsize))
 
     def part(self, name):
-        node = next(n for n in self.doc["nodes"] if n.get("name") == name and "mesh" in n)
+        matches = [
+            (i, n) for i, n in enumerate(self.doc["nodes"]) if n.get("name") == name and "mesh" in n
+        ]
+        if (
+            len(matches) != 1
+            or matches[0][0] not in self.doc["scenes"][self.doc.get("scene", 0)]["nodes"]
+        ):
+            raise ValueError(f"{name} must be a unique scene-root mesh")
+        node = matches[0][1]
         if any(k in node for k in ("rotation", "scale", "translation", "matrix")):
             raise ValueError("Apply transforms before fitting")
         (prim,) = self.doc["meshes"][node["mesh"]]["primitives"]
@@ -78,6 +86,15 @@ class Mesh:
             raise ValueError("Triangle mesh required")
         attributes = {k: self.get(a) for k, a in prim["attributes"].items()}
         indices = self.get(prim["indices"]).reshape(-1, 3)
+        size = len(attributes["POSITION"])
+        if (
+            not size
+            or not len(indices)
+            or indices.max() >= size
+            or indices.dtype.kind != "u"
+            or any(len(a) != size or not np.isfinite(a).all() for a in attributes.values())
+        ):
+            raise ValueError("Invalid vertex data or triangle index")
         return node, attributes, indices, self.doc["materials"][prim["material"]]
 
 
@@ -92,6 +109,7 @@ class Reference(Mesh):
         self.normal = a["NORMAL"].astype(float)
         bones = self.doc["skins"][0]["joints"]
         self.names = [self.doc["nodes"][i]["name"] for i in bones]
+        self.locals = [self.doc["nodes"][i]["translation"] for i in bones]
         self.parents = [-1] * len(bones)
         for i, k in enumerate(bones):
             for c in self.doc["nodes"][k].get("children", []):

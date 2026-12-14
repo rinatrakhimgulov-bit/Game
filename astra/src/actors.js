@@ -150,8 +150,8 @@ export function fighter(model, clips, enemy, spec) {
     }
     let used = 0;
     const spans = regions.runs
-      ? regions.runs.split(',').map(pair => pair.split(':').map(n => 3 * Number(n)))
-      : coverage.filter(([name]) => regions.includes(name)).map(([, , offset, count]) => [offset,count]);
+      ? regions.runs.split(',').map((pair) => pair.split(':').map((n) => 3 * Number(n)))
+      : coverage.filter(([name]) => regions.includes(name)).map(([, , offset, count]) => [offset, count]);
     for (const [offset, count] of spans) {
       overlay.geometry.index.array.set(complete.subarray(offset, offset + count), used);
       used += count;
@@ -165,15 +165,16 @@ export function fighter(model, clips, enemy, spec) {
       // Only compact the live index buffer. Keep shared vertices, UV seams,
       // normals and skin weights untouched, including beneath every garment.
       const { index } = body.geometry;
+      const covering = set.coverage || set.parts;
       let used = 0;
       for (const [, covers, start, count] of coverage) {
-        if (covers.some((name) => set.parts.includes(name))) continue;
+        if (covers.some((name) => covering.includes(name))) continue;
         index.array.set(complete.subarray(start, start + count), used);
         used += count;
       }
       index.needsUpdate = true;
       body.geometry.setDrawRange(0, used);
-      model.position.y = set.parts.some((p) => p === 'Treads' || p === 'Boots')
+      model.position.y = covering.some((p) => p === 'Treads' || p === 'Boots')
         ? 0
         : -body.userData.soleOffset;
     }

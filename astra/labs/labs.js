@@ -50,9 +50,45 @@ function mount(req, canvas) {
   host.prepend(canvas);
   if (battle) start();
 }
+let fitData;
+const fitFiles = { male: 'assets/equipment/before_male.glb', female: 'assets/equipment/before_female.glb' };
+function compareFit(set) {
+  const panel = $('#workbench');
+  if (!panel?.open || !fitData) return;
+  const mode = $('#fitting').value;
+  const { body, pairs } = fitData.figures[look.sex][mode];
+  const present = Object.keys(body).filter((k) => set.parts.includes(k));
+  const counts = present.map((name) => body[name].crossingFaces.length);
+  const hits = counts.reduce((sum, n) => sum + n, 0);
+  const overlaps = Object.keys(pairs).filter((pair) => pair.split('/').every((k) => present.includes(k)));
+  const names = {
+    Pants: 'Брюки',
+    Boots: 'Ботинки',
+    Shirt: 'Футболка',
+    Belt: 'Пояс',
+    BaseTop: 'Майка',
+    BaseShorts: 'Шорты',
+  };
+  $('#fit-result').textContent = present.length
+    ? 'Пересечения с телом в исходной позе · ' +
+      hits +
+      ' граней. ' +
+      present.map((k, i) => names[k] + ' ' + counts[i]).join(' · ') +
+      '. Контакты между слоями · ' +
+      overlaps.length +
+      '.'
+    : 'Включите базовую одежду для сравнения.';
+  if (mode === 'before' && present.length) {
+    set.packs.add(fitFiles[look.sex]);
+    set.coverage = set.parts;
+    set.parts = set.parts.map((name) => (present.includes(name) ? 'Original' + name : name));
+    set.key = set.id + ' ' + set.parts.join(' ') + ' before';
+  }
+}
 function update() {
   const set = wardrobe(look);
   if (!set) return;
+  if (!battle) compareFit(set);
   try {
     localStorage.setItem(key, JSON.stringify(look));
   } catch {}
@@ -135,15 +171,23 @@ function dressing() {
     region.value = '';
     showGuide();
   };
+  $('#fitting').onchange = update;
   $('#workbench').ontoggle = async (e) => {
     if (!e.target.open) {
       region.value = pattern.value = '';
+      $('#fitting').value = 'after';
       showGuide();
+      update();
       return;
     }
     if (!patterns) {
       try {
-        const data = await fetch('assets/equipment/patterns.json').then((r) => r.json());
+        const [data, report] = await Promise.all(
+          ['assets/equipment/patterns.json', 'assets/equipment/fit_report.json'].map((url) =>
+            fetch(url).then((r) => r.json()),
+          ),
+        );
+        fitData = report;
         patterns = data.patterns;
         for (const [id, guide] of Object.entries(patterns)) pattern.add(new Option(guide.label, id));
       } catch {
@@ -152,6 +196,7 @@ function dressing() {
       }
     }
     showGuide();
+    update();
   };
 
   const names = {

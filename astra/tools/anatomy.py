@@ -112,7 +112,7 @@ def build(f, gear, body):
     )
     top_field = np.minimum.reduce([vy - waist + 0.006, (neck - 1) * 0.09, armhole, shoulder + 0.11 - vy])
     top = lining(f, "BaseTop", p, s[t], w, top_field, 0.004, [0.072, 0.069, 0.061])
-    shorts = lining(f, "BaseShorts", p, s[t], w, shorts_field, 0.006, [0.034, 0.037, 0.039])
+    shorts = lining(f, "BaseShorts", p, s[t], w, shorts_field, 0.008, [0.034, 0.037, 0.039])
     hand = regions == "hands"
     glove = p.copy()
     for side, sign in [("r", -1), ("l", 1)]:
@@ -122,7 +122,7 @@ def build(f, gear, body):
     gear.mesh("Gloves", "hide", glove, t[hand], s, uv, w, rough=0.48)
     # Coverage is metadata, independent of anatomical region and source topology.
     shirt = (y > hip + 0.088) & (y < j["neck_01"][1] - 0.085) & (x < j["lowerarm_l"][0] * 0.72)
-    pants = ~arms & (y <= hip + 0.088) & (y > 0.085)
+    pants = ~arms & (y <= hip + 0.088) & (y > 0.148)
     covers = {
         "BaseTop": top,
         "BaseShorts": shorts,
