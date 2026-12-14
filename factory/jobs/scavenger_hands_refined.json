@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "id": "scavenger_hands_refined",
+  "label": "Падальщик M5",
+  "brief": "M5 experimental separated finger geometry; grip solver is diagnostic only and not applied to runtime animations. M3 remains control.",
+  "family": "rift_biped",
+  "shape": {
+    "spine": 0.95,
+    "chest": 0.8,
+    "shoulders": 0.8,
+    "pelvis": 0.85,
+    "legs": 1.04,
+    "arms": 1.04,
+    "bulk": 0.8,
+    "palm": 0.82,
+    "paw": 0.93,
+    "skull": 0.9,
+    "jaw": 0.8,
+    "asymmetry": -0.045,
+    "bend": 0.045,
+    "digits": 4,
+    "tail": 0,
+    "wings": false
+  },
+  "modules": [
+    "scavenger_neck_sinews",
+    "scavenger_clavicles_v1"
+  ],
+  "materials": {
+    "skin": "#867b6e",
+    "bone": "#b6aa90",
+    "muscle": "#705a50",
+    "chitin": "#625c51",
+    "glow": "#201913",
+    "finish": "tendon",
+    "scar": 0.32,
+    "cloth": "#78664f",
+    "paintProfile": "anatomical_v1",
+    "atlasProfile": "skin_unique_v1",
+    "normalProfile": "bind_microrelief_v1"
+  },
+  "animation": {
+    "pace": 1.08,
+    "ferocity": 0.92,
+    "sway": 1.17
+  },
+  "seed": 913,
+  "sculptProfile": "withered_skull_v2",
+  "garmentProfile": "scavenger_posefit_v4",
+  "fusionProfile": "rigid_jaw_finish_v2",
+  "handProfile": "articulated_v2"
+}
