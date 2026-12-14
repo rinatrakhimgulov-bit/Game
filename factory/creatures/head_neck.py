@@ -50,10 +50,16 @@ def create(ref,r,strength=1.,asymmetry=.12,method="landmark_blend"):
     src_neck=ref.j["neck_01"]
     length=src_head[1]-src_neck[1]
     require(length>.005,"Source neck landmarks must be vertically ordered")
-    u=smooth((p[:,1]-src_neck[1])/length)
+    level=np.clip((p[:,1]-src_neck[1])/length,0,1)
+    u=smooth(level)
     delta=r.j["neck"]-transform(src_neck,ref,r)
     if method=="landmark_blend":
         q+=(1-u[:,None])*delta
+    elif method=="axial_linear":
+        # Piecewise affine shear with positive vertical derivative. Unlike
+        # smooth displacement, it cannot reverse the order of Y layers.
+        require(r.j["head"][1]>r.j["neck"][1],"Target neck landmarks not vertically ordered")
+        q+=(1-level[:,None])*delta
     elif method!="rigid": raise ValueError("Unknown retarget method")
     # Stable shared weights for coincident UV seam vertices.
     w=np.zeros((len(p),len(r.names)))
@@ -63,7 +69,25 @@ def create(ref,r,strength=1.,asymmetry=.12,method="landmark_blend"):
     good=a>1e-12
     require(good.all() and (b>1e-12).all(),"Degenerate head/neck geometry")
     align=np.sum(no*nn,axis=1)
-    require(np.isfinite(q).all() and align.min()>.05,"Retarget folds local surface")
+    require(np.isfinite(q).all(),"Nonfinite retarget")
+    if method=="axial_linear":
+        # For a shear, raw source/target normals can legitimately rotate.
+        # Check orientation against the local positive-determinant Jacobian,
+        # using a per-triangle effective slope across each clipped Y interval.
+        y=base[t,1]; lev=level[t]
+        yc=y-y.mean(1,keepdims=True)
+        slope=np.sum(yc*(lev-lev.mean(1,keepdims=True)),axis=1)/np.maximum(np.sum(yc*yc,axis=1),1e-20)
+        J=np.repeat(np.eye(3)[None,:,:],len(t),axis=0)
+        J[:,:,1]-=slope[:,None]*delta[None,:]
+        det=np.linalg.det(J)
+        require(det.min()>0,"Axial transform reverses local volume")
+        expected=np.einsum("nij,nj->ni",np.linalg.inv(J).transpose(0,2,1),no)
+        expected/=np.maximum(np.linalg.norm(expected,axis=1,keepdims=True),1e-20)
+        corrected=np.sum(expected*nn,axis=1)
+        require(corrected.min()>.05,"Axial retarget folds local surface")
+        require((b/a).min()>.10,"Axial retarget excessively compresses triangles")
+    else:
+        require(align.min()>.05,"Retarget folds local surface")
     require(np.allclose(q[first[back]],q,atol=1e-9,rtol=0),"Geometry seam opened")
     require(np.array_equal(w[first[back]],w),"Skin seam weights differ")
     topo=topology(q[first],tw)
@@ -90,6 +114,8 @@ def create(ref,r,strength=1.,asymmetry=.12,method="landmark_blend"):
                 minNormalDot=float(align.min()),poses=39,edgeRatio=[min(strains),max(strains)],
                 minAreaRatio=min(areas),maxSeamGapMm=max_gap*1000,
                 status="experimental_open_collar")
+    if method=="axial_linear":
+        report.update(minJacobianDet=float(det.min()),minCorrectedNormalDot=float(corrected.min()),minBindAreaRatio=float((b/a).min()))
     require(max_gap<1e-8,"Animated UV seam gap")
     return (q,t,w,uv),report
 
