@@ -1,0 +1,47 @@
+{
+  "animation": {
+    "ferocity": 0.92,
+    "pace": 1.08,
+    "sway": 1.17
+  },
+  "brief": "R3: новый силуэт на базе вырезанного черепа R2.1, уменьшение рук, кистей, когтей и шеи. Капюшон с открытым лицом, плечевой плащ, девять рваных лоскутов и пояс. Отдельная матовая ткань и привязка к скелету, без физической симуляции ткани. Требуется визуальная проверка.",
+  "family": "rift_biped",
+  "garmentProfile": "scavenger_rags_v1",
+  "id": "scavenger",
+  "label": "Падальщик",
+  "materials": {
+    "bone": "#b6aa90",
+    "chitin": "#625c51",
+    "cloth": "#78664f",
+    "finish": "tendon",
+    "glow": "#201913",
+    "muscle": "#705a50",
+    "scar": 0.32,
+    "skin": "#867b6e"
+  },
+  "modules": [
+    "scavenger_neck_sinews",
+    "scavenger_clavicles_v1"
+  ],
+  "sculptProfile": "withered_skull_v2",
+  "seed": 913,
+  "shape": {
+    "arms": 1.04,
+    "asymmetry": -0.045,
+    "bend": 0.045,
+    "bulk": 0.8,
+    "chest": 0.8,
+    "digits": 4,
+    "jaw": 0.8,
+    "legs": 1.04,
+    "palm": 0.82,
+    "paw": 0.93,
+    "pelvis": 0.85,
+    "shoulders": 0.8,
+    "skull": 0.9,
+    "spine": 0.95,
+    "tail": 0,
+    "wings": false
+  },
+  "version": 2
+}
