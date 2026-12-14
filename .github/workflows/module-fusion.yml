@@ -1,0 +1,46 @@
+name: Modular anatomy M1
+on:
+  push:
+    branches: [astra/external-character-pipeline]
+    paths:
+      - 'factory/creatures/module_fusion.py'
+      - 'factory/tests/module_fusion.py'
+      - 'factory/creatures/build.py'
+      - 'factory/creatures/schema.json'
+      - 'factory/jobs/scavenger_fusion.json'
+      - '.github/workflows/module-fusion.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  module:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r factory/requirements.txt
+      - name: Test authored modules and export real GLB samples
+        shell: bash
+        env:
+          FUSION_OUT: fusion-output
+        run: |
+          set -o pipefail
+          python factory/tests/module_fusion.py -v 2>&1 | tee fusion-test.log
+      - name: Save actual geometry and source
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-module-fusion-m1
+          path: |
+            fusion-output/
+            fusion-test.log
+            factory/creatures/module_fusion.py
+            factory/tests/module_fusion.py
+            factory/creatures/build.py
+            factory/creatures/schema.json
+            factory/jobs/scavenger_fusion.json
+            factory/requirements.txt
+            .github/workflows/module-fusion.yml
+            docs/MODULAR_FACTORY_M1.md
