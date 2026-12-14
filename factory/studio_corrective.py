@@ -82,30 +82,42 @@ def run(job,out):
     # Compare exactly the same triangles across all poses, including intermediates.
     faces=region[t].any(1);rest=area(p,t);faces&=rest>1e-10
     check(faces.sum()>20,"Insufficient control faces")
-    result=[];selected=None
-    for strength in (1.,.75,.5,.25):
-        dx=delta*strength;rows=[];valid=True
-        for frac in (0.,.25,.5,.75,1.,1.15):
-            beta=theta*frac
-            base,ref,mm=blend(p,pivot,mix,axis,beta)
-            scale=activation(beta,theta)
-            corrected=base+np.einsum("nij,nj->ni",mm,dx*scale)
-            def score(v):
-                return float(np.sqrt(np.mean(np.sum((v[region]-ref[region])**2,axis=1)))*1000)
-            a0=area(base,t)[faces]/rest[faces];a1=area(corrected,t)[faces]/rest[faces]
-            # Guard against new severely collapsed triangles and worse mean
-            # log-area error; a reference match alone is not a quality pass.
-            collapse0=int((a0<.2).sum());collapse1=int((a1<.2).sum())
-            log0=float(np.mean(abs(np.log(np.maximum(a0,1e-10)))))
-            log1=float(np.mean(abs(np.log(np.maximum(a1,1e-10)))))
-            e0,e1=score(base),score(corrected)
-            ok=e1<=e0+1e-5 and collapse1<=collapse0 and log1<=log0+.005
-            valid &=ok
-            rows.append(dict(fraction=frac,baseRmsMm=e0,correctedRmsMm=e1,baseCollapsed=collapse0,correctedCollapsed=collapse1,
-                             baseLogArea=log0,correctedLogArea=log1,gate=bool(ok)))
-        passed=valid and rows[4]["correctedRmsMm"]<.9*rows[4]["baseRmsMm"]
-        result.append(dict(strength=strength,gate=bool(passed),poses=rows))
-        if passed and selected is None:selected=dx
+    # Reuse welded mesh adjacency to regularize candidates without
+    # changing any source weights, geometry or thresholds.
+    from scipy.sparse import coo_matrix,diags
+    edges=np.unique(np.sort(tt[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1),axis=0)
+    edges=np.vstack((edges,edges[:,::-1]))
+    graph=coo_matrix((np.ones(len(edges)),edges.T),shape=(len(pp),len(pp))).tocsr()
+    graph=diags(1/np.maximum(np.asarray(graph.sum(1)).ravel(),1))@graph
+    frames=[]
+    for frac in (0.,.25,.5,.75,1.,1.15):
+        beta=theta*frac;base,ref,mm=blend(p,pivot,mix,axis,beta)
+        a0=area(base,t)[faces]/rest[faces]
+        e0=float(np.sqrt(np.mean(np.sum((base[region]-ref[region])**2,axis=1)))*1000)
+        log0=float(np.mean(abs(np.log(np.maximum(a0,1e-10)))))
+        frames.append((frac,base,ref,mm*activation(beta,theta),a0,e0,log0))
+    result=[];selected=None;best=float("inf");selection=None
+    for smooth in (0,4,12,24):
+        z=delta[first].copy()
+        for _ in range(smooth):
+            z=.5*z+.5*(graph@z);z[~region[first]]=0
+        for strength in (1.,.75,.5,.25,.125):
+            dx=z[back]*strength;rows=[];valid=True
+            for frac,base,ref,mm,a0,e0,log0 in frames:
+                corrected=base+np.einsum("nij,nj->ni",mm,dx)
+                a1=area(corrected,t)[faces]/rest[faces]
+                collapse0=int((a0<.2).sum());collapse1=int((a1<.2).sum())
+                newly=int(((a0>=.2)&(a1<.2)).sum())
+                log1=float(np.mean(abs(np.log(np.maximum(a1,1e-10)))))
+                e1=float(np.sqrt(np.mean(np.sum((corrected[region]-ref[region])**2,axis=1)))*1000)
+                ok=e1<=e0+1e-5 and collapse1<=collapse0 and newly==0 and log1<=log0+.005
+                valid &=ok
+                rows.append(dict(fraction=frac,baseRmsMm=e0,correctedRmsMm=e1,baseCollapsed=collapse0,correctedCollapsed=collapse1,
+                                 newlyCollapsed=newly,baseLogArea=log0,correctedLogArea=log1,gate=bool(ok)))
+            passed=valid and rows[4]["correctedRmsMm"]<.9*rows[4]["baseRmsMm"]
+            result.append(dict(smoothing=smooth,strength=strength,gate=bool(passed),poses=rows))
+            if passed and rows[4]["correctedRmsMm"]<best:
+                selected=dx;best=rows[4]["correctedRmsMm"];selection=dict(smoothing=smooth,strength=strength)
     check(selected is not None,"No corrective candidate meets all pose gates: "+json.dumps(result))
     # Recompute normal delta at full target; UV seams stay welded.
     n0=normals(pp,tt);n1=normals(pp+selected[first],tt)
@@ -125,7 +137,7 @@ def run(job,out):
     np.testing.assert_allclose(actual.get(prim["targets"][0]["POSITION"]),selected,atol=1e-8)
     report=dict(status="staged_not_game_ready",family=job["family"],part=part,joint=joint,driver=driver,
                 vertices=len(p),triangles=len(t),mixedVertices=int(region.sum()),controlFaces=int(faces.sum()),
-                maxMoveMm=float(np.linalg.norm(selected,axis=1).max()*1000),candidates=result,
+                maxMoveMm=float(np.linalg.norm(selected,axis=1).max()*1000),selected=selection,candidates=result,
                 sourceSha256=digest(source),modelSha256=digest(path),
                 sourceBytes=source.stat().st_size,modelBytes=path.stat().st_size,
                 limitations=["Isolated joint reference, not full animation or garment validation","No dynamic muscle simulation","Artistic approval required"])
