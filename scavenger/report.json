@@ -1,0 +1,420 @@
+{
+  "assetBytes": 2426630,
+  "bones": 29,
+  "catalog": "ccf2607322f7b785ea71a4614d44d63d15009455f4631aa54eb2ef96f47e3a69",
+  "clipCount": 13,
+  "family": "rift_biped",
+  "geometry": "210ed4e66717bfe0ae4b556049e0ef0b346afed5f00bbd3645067a93ffa363d2",
+  "id": "scavenger",
+  "keys": 172,
+  "limits": {
+    "assetBytes": 12582912,
+    "pairFraction": 0.1,
+    "textureEdge": 2048,
+    "triangles": 70000,
+    "visibleFraction": 0.02
+  },
+  "parts": {
+    "Brow": {
+      "degenerate": 0,
+      "triangles": 252,
+      "vertices": 240
+    },
+    "Carapace": {
+      "degenerate": 0,
+      "triangles": 252,
+      "vertices": 243
+    },
+    "Claws": {
+      "degenerate": 0,
+      "triangles": 1568,
+      "vertices": 1576
+    },
+    "Digits": {
+      "degenerate": 0,
+      "triangles": 900,
+      "vertices": 895
+    },
+    "Eyes": {
+      "degenerate": 0,
+      "triangles": 220,
+      "vertices": 219
+    },
+    "Fissure": {
+      "degenerate": 0,
+      "triangles": 180,
+      "vertices": 182
+    },
+    "Gums": {
+      "degenerate": 0,
+      "triangles": 648,
+      "vertices": 588
+    },
+    "JawRidge": {
+      "degenerate": 0,
+      "triangles": 720,
+      "vertices": 770
+    },
+    "Mandible": {
+      "degenerate": 0,
+      "triangles": 252,
+      "vertices": 257
+    },
+    "Mouth": {
+      "degenerate": 0,
+      "triangles": 54,
+      "vertices": 59
+    },
+    "Orbit": {
+      "degenerate": 0,
+      "triangles": 372,
+      "vertices": 405
+    },
+    "Organic": {
+      "degenerate": 0,
+      "triangles": 22000,
+      "vertices": 14287
+    },
+    "Paws": {
+      "degenerate": 0,
+      "triangles": 720,
+      "vertices": 672
+    },
+    "Ribs": {
+      "degenerate": 0,
+      "triangles": 1260,
+      "vertices": 1265
+    },
+    "Scutes": {
+      "degenerate": 0,
+      "triangles": 1080,
+      "vertices": 1047
+    },
+    "Sinew": {
+      "degenerate": 0,
+      "triangles": 1080,
+      "vertices": 1107
+    },
+    "Spurs": {
+      "degenerate": 0,
+      "triangles": 360,
+      "vertices": 380
+    },
+    "Teeth": {
+      "degenerate": 0,
+      "triangles": 1440,
+      "vertices": 1552
+    },
+    "Vertebrae": {
+      "degenerate": 0,
+      "triangles": 540,
+      "vertices": 576
+    },
+    "Visage": {
+      "degenerate": 0,
+      "triangles": 504,
+      "vertices": 501
+    },
+    "scavenger_neck_sinews_0": {
+      "degenerate": 0,
+      "triangles": 252,
+      "vertices": 253
+    },
+    "scavenger_temple_0": {
+      "degenerate": 0,
+      "triangles": 252,
+      "vertices": 225
+    }
+  },
+  "poses": {
+    "Advance": {
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0
+    },
+    "Block": {
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0
+    },
+    "Down": {
+      "bounds": [
+        [
+          -0.856,
+          0.0028,
+          -0.7274
+        ],
+        [
+          0.5595,
+          1.4414,
+          0.5618
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 303,
+        "Teeth": 174
+      },
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 1
+    },
+    "Evade": {
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0
+    },
+    "Guard": {
+      "bounds": [
+        [
+          -0.5922,
+          0.0028,
+          -0.3332
+        ],
+        [
+          0.6411,
+          1.7511,
+          0.6527
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 282,
+        "Teeth": 174
+      },
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0.25
+    },
+    "High": {
+      "bounds": [
+        [
+          -0.4077,
+          0.0028,
+          -0.2849
+        ],
+        [
+          0.7722,
+          2.0491,
+          1.2667
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 326,
+        "Teeth": 160
+      },
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0.46
+    },
+    "Low": {
+      "bounds": [
+        [
+          -0.442,
+          0.0028,
+          -0.3824
+        ],
+        [
+          0.5986,
+          1.6833,
+          1.034
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 320,
+        "Teeth": 160
+      },
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0.46
+    },
+    "Mid": {
+      "bounds": [
+        [
+          -0.3984,
+          0.0028,
+          -0.345
+        ],
+        [
+          0.6957,
+          1.6922,
+          1.4021
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 321,
+        "Teeth": 160
+      },
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0.46
+    },
+    "Recoil": {
+      "bounds": [
+        [
+          -1.0004,
+          0.0028,
+          -0.4931
+        ],
+        [
+          0.6894,
+          1.8821,
+          0.9447
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 269,
+        "Teeth": 150
+      },
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0.5
+    },
+    "Stand": {
+      "bounds": [
+        [
+          -0.7323,
+          0.0028,
+          -0.3441
+        ],
+        [
+          0.7592,
+          1.796,
+          0.4429
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 271,
+        "Teeth": 174
+      },
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0
+    },
+    "Use": {
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0
+    },
+    "Walk": {
+      "bounds": [
+        [
+          -0.587,
+          0.0028,
+          -0.3918
+        ],
+        [
+          0.6012,
+          1.6831,
+          1.0276
+        ]
+      ],
+      "contactTriangles": {
+        "Claws": 0,
+        "Ribs": 277,
+        "Teeth": 174
+      },
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0,
+      "phase": 0.25
+    },
+    "Win": {
+      "floorRangeMm": [
+        2.81,
+        2.81
+      ],
+      "maxPlantDriftMm": 0.0,
+      "minPadOffsetMm": -0.0
+    }
+  },
+  "review": [],
+  "rig": "creature_v2",
+  "screenshots": [
+    "front.jpg",
+    "back.jpg",
+    "side.jpg",
+    "face.jpg",
+    "high.jpg",
+    "stride.jpg",
+    "guard.jpg",
+    "contact.jpg",
+    "low.jpg",
+    "down.jpg",
+    "hand.jpg",
+    "battle.jpg"
+  ],
+  "stagedBuild": true,
+  "status": "ready_for_review",
+  "textures": {
+    "assets/textures/scavenger_map.webp": [
+      512,
+      512
+    ],
+    "assets/textures/scavenger_normalmap.webp": [
+      512,
+      512
+    ],
+    "assets/textures/scavenger_roughnessmap.webp": [
+      512,
+      512
+    ]
+  },
+  "triangles": 34906,
+  "volume": {
+    "boundary": 0,
+    "components": 1,
+    "finalFaces": 22000,
+    "nonManifold": 0,
+    "sourceFaces": 72572,
+    "voxelMm": 11.0
+  }
+}
