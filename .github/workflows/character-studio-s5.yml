@@ -1,0 +1,50 @@
+name: Astra Character Studio S5.1
+on:
+  push:
+    branches: [astra/character-studio-s5]
+    paths: ['factory/studio_material.py', 'factory/tests/studio_material*.py', 'astra/tools/material-preview.mjs', '.github/workflows/character-studio-s5.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  materials:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python -m pip install -q -r factory/requirements.txt
+          npm ci --prefix astra
+      - name: Material authoring
+        run: |
+          set -o pipefail
+          python factory/tests/studio_material.py s5-output 2>&1 | tee s5.log
+      - name: Real WebGL preview
+        run: |
+          set -o pipefail
+          if ! command -v chromium && ! command -v google-chrome && ! command -v chromium-browser; then python -m playwright install --with-deps chromium; fi
+          python factory/tests/studio_material_browser.py s5-output 2>&1 | tee s5-browser.log
+      - name: Regression
+        run: |
+          python factory/tests/creatures.py -v
+          python factory/tests/contracts.py -v
+          npm test --prefix astra
+          npm run build --prefix astra
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: astra-character-studio-s5-1
+          path: |
+            s5-output/
+            s5.log
+            s5-browser.log
+            factory/studio_material.py
+            factory/tests/studio_material*.py
+            astra/tools/material-preview.mjs
+            docs/CHARACTER_STUDIO_S5.md
+            .github/workflows/character-studio-s5.yml
