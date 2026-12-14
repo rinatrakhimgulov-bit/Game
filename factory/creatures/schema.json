@@ -273,6 +273,122 @@
         "articulated_v1",
         "articulated_v2"
       ]
+    },
+    "studioSculpt": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "enum": [
+              "push",
+              "scale",
+              "crease"
+            ]
+          },
+          "anchor": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,62}$"
+          },
+          "center": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "radius": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "delta": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "scale": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "axis": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "depth": {
+            "type": "number",
+            "minimum": -0.03,
+            "maximum": 0.03
+          }
+        },
+        "required": [
+          "op",
+          "center",
+          "radius"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "op": {
+                  "const": "push"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "delta"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "op": {
+                  "const": "scale"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "scale"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "op": {
+                  "const": "crease"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "axis",
+                "depth"
+              ]
+            }
+          }
+        ]
+      }
     }
   },
   "required": [
