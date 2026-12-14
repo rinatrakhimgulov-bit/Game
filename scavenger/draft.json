@@ -1,0 +1,93 @@
+{
+  "package": {
+    "files": {
+      "assets/animations/scavenger_motion.glb": {
+        "file": "animations_scavenger_motion.glb",
+        "sha256": "140bb4e9815bed27ebfda700e31b1835c572b755b7294ad0a9fccb5b293146bf"
+      },
+      "assets/enemies/scavenger.glb": {
+        "file": "enemies_scavenger.glb",
+        "sha256": "e3b219e0bc020c1763251092462373a175a65f4e379e48757ee15e72a4997df2"
+      },
+      "assets/textures/scavenger_map.webp": {
+        "file": "textures_scavenger_map.webp",
+        "sha256": "ca09c9d9d8b47618658c1cb99154d55cf6d653336f2b5e1e15f4deb127688ec3"
+      },
+      "assets/textures/scavenger_normalmap.webp": {
+        "file": "textures_scavenger_normalmap.webp",
+        "sha256": "49144b36612c5c03c0d8ec8d9dbdb29bd62716b49aff9f016aac95e3f563f062"
+      },
+      "assets/textures/scavenger_roughnessmap.webp": {
+        "file": "textures_scavenger_roughnessmap.webp",
+        "sha256": "4fbf3a652436c78cd6e5a041359c9025f9da8a28479093e178e7151f52151082"
+      }
+    },
+    "license": "Original parameterized project content. External inputs listed in credits.json",
+    "patch": {
+      "enemies": {
+        "scavenger": {
+          "anatomy": {
+            "arenaWidth": 3.55,
+            "center": 1.02,
+            "family": "rift_biped",
+            "pace": 1.08,
+            "span": 2.56,
+            "strike": "hand_r",
+            "support": [
+              "foot_r",
+              "foot_l"
+            ],
+            "width": 2.38
+          },
+          "base": [
+            "Organic",
+            "Paws",
+            "Claws",
+            "Digits",
+            "Sinew",
+            "Ribs",
+            "Mandible",
+            "Teeth",
+            "Mouth",
+            "scavenger_neck_sinews_0",
+            "scavenger_clavicles_v1_0"
+          ],
+          "label": "Падальщик",
+          "model": "assets/enemies/scavenger.glb",
+          "motion": "assets/animations/scavenger_motion.glb",
+          "rig": "creature_v2",
+          "travel": 0.37
+        }
+      },
+      "surfaces": {
+        "scavenger_bone": {
+          "map": "assets/textures/scavenger_map.webp",
+          "normalMap": "assets/textures/scavenger_normalmap.webp",
+          "roughnessMap": "assets/textures/scavenger_roughnessmap.webp",
+          "tile": true
+        },
+        "scavenger_cavity": {},
+        "scavenger_chitin": {
+          "map": "assets/textures/scavenger_map.webp",
+          "normalMap": "assets/textures/scavenger_normalmap.webp",
+          "roughnessMap": "assets/textures/scavenger_roughnessmap.webp",
+          "tile": true
+        },
+        "scavenger_muscle": {
+          "map": "assets/textures/scavenger_map.webp",
+          "normalMap": "assets/textures/scavenger_normalmap.webp",
+          "roughnessMap": "assets/textures/scavenger_roughnessmap.webp",
+          "tile": true
+        },
+        "scavenger_skin": {
+          "map": "assets/textures/scavenger_map.webp",
+          "normalMap": "assets/textures/scavenger_normalmap.webp",
+          "roughnessMap": "assets/textures/scavenger_roughnessmap.webp",
+          "tile": true
+        }
+      }
+    },
+    "source": "ISKAZHENIE Creature Factory v2 / scavenger"
+  },
+  "version": 1
+}
