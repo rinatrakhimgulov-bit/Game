@@ -1,0 +1,293 @@
+{
+  "groups": {
+    "Brow": {
+      "influences": [
+        "head"
+      ],
+      "material": "ravager_bone",
+      "triangles": 252
+    },
+    "Carapace": {
+      "influences": [
+        "upperarm_r",
+        "upperarm_l"
+      ],
+      "material": "ravager_chitin",
+      "triangles": 252
+    },
+    "Claws": {
+      "influences": [
+        "foot_r",
+        "talon0_r",
+        "talon1_r",
+        "talon2_r",
+        "foot_l",
+        "talon0_l",
+        "talon1_l",
+        "talon2_l"
+      ],
+      "material": "ravager_bone",
+      "triangles": 1176
+    },
+    "Digits": {
+      "influences": [
+        "hand_r",
+        "talon0_r",
+        "talon1_r",
+        "talon2_r",
+        "hand_l",
+        "talon0_l",
+        "talon1_l",
+        "talon2_l"
+      ],
+      "material": "ravager_muscle",
+      "triangles": 720
+    },
+    "Eyes": {
+      "influences": [
+        "head"
+      ],
+      "material": "ravager_glow",
+      "triangles": 220
+    },
+    "Fissure": {
+      "influences": [
+        "chest"
+      ],
+      "material": "ravager_glow",
+      "triangles": 180
+    },
+    "Gums": {
+      "influences": [
+        "head",
+        "jaw"
+      ],
+      "material": "ravager_muscle",
+      "triangles": 648
+    },
+    "JawRidge": {
+      "influences": [
+        "head",
+        "jaw"
+      ],
+      "material": "ravager_bone",
+      "triangles": 720
+    },
+    "Mandible": {
+      "influences": [
+        "jaw"
+      ],
+      "material": "ravager_muscle",
+      "triangles": 252
+    },
+    "Mouth": {
+      "influences": [
+        "jaw"
+      ],
+      "material": "ravager_cavity",
+      "triangles": 54
+    },
+    "Orbit": {
+      "influences": [
+        "head"
+      ],
+      "material": "ravager_cavity",
+      "triangles": 372
+    },
+    "Organic": {
+      "influences": [
+        "pelvis",
+        "waist",
+        "chest",
+        "neck",
+        "head",
+        "thigh_r",
+        "calf_r",
+        "hock_r",
+        "foot_r",
+        "upperarm_r",
+        "forearm_r",
+        "hand_r",
+        "thigh_l",
+        "calf_l",
+        "hock_l",
+        "foot_l",
+        "upperarm_l",
+        "forearm_l",
+        "hand_l"
+      ],
+      "material": "ravager_skin",
+      "triangles": 22000
+    },
+    "Paws": {
+      "influences": [
+        "foot_r",
+        "foot_l"
+      ],
+      "material": "ravager_chitin",
+      "triangles": 540
+    },
+    "Ribs": {
+      "influences": [
+        "chest"
+      ],
+      "material": "ravager_bone",
+      "triangles": 1260
+    },
+    "Scutes": {
+      "influences": [
+        "thigh_r",
+        "forearm_r",
+        "thigh_l",
+        "forearm_l"
+      ],
+      "material": "ravager_chitin",
+      "triangles": 1080
+    },
+    "Sinew": {
+      "influences": [
+        "thigh_r",
+        "forearm_r",
+        "thigh_l",
+        "forearm_l"
+      ],
+      "material": "ravager_muscle",
+      "triangles": 1080
+    },
+    "Spurs": {
+      "influences": [
+        "calf_r",
+        "forearm_r",
+        "calf_l",
+        "forearm_l"
+      ],
+      "material": "ravager_chitin",
+      "triangles": 360
+    },
+    "Tail": {
+      "influences": [
+        "pelvis",
+        "tail_0",
+        "tail_1",
+        "tail_tip"
+      ],
+      "material": "ravager_skin",
+      "triangles": 196
+    },
+    "Teeth": {
+      "influences": [
+        "head",
+        "jaw"
+      ],
+      "material": "ravager_bone",
+      "triangles": 1440
+    },
+    "Vertebrae": {
+      "influences": [
+        "waist",
+        "chest"
+      ],
+      "material": "ravager_chitin",
+      "triangles": 540
+    },
+    "Visage": {
+      "influences": [
+        "head"
+      ],
+      "material": "ravager_chitin",
+      "triangles": 504
+    },
+    "crown_hooks_0": {
+      "influences": [
+        "head"
+      ],
+      "material": "ravager_bone",
+      "triangles": 324
+    },
+    "crown_hooks_1": {
+      "influences": [
+        "head"
+      ],
+      "material": "ravager_chitin",
+      "triangles": 180
+    },
+    "scapular_blades_0": {
+      "influences": [
+        "upperarm_r"
+      ],
+      "material": "ravager_bone",
+      "triangles": 90
+    },
+    "scapular_blades_1": {
+      "influences": [
+        "upperarm_r"
+      ],
+      "material": "ravager_chitin",
+      "triangles": 90
+    },
+    "scapular_blades_2": {
+      "influences": [
+        "upperarm_l"
+      ],
+      "material": "ravager_chitin",
+      "triangles": 90
+    },
+    "whips_0": {
+      "influences": [
+        "whips_0_a_0",
+        "whips_0_a_1",
+        "whips_0_a_2",
+        "whips_0_a_3",
+        "whips_0_a_4",
+        "whips_0_b_0",
+        "whips_0_b_1",
+        "whips_0_b_2",
+        "whips_0_b_3",
+        "whips_0_b_4"
+      ],
+      "material": "ravager_muscle",
+      "triangles": 324
+    }
+  },
+  "materials": {
+    "ravager_bone": {
+      "map": "assets/textures/ravager_map.webp",
+      "normalMap": "assets/textures/ravager_normalmap.webp",
+      "roughnessMap": "assets/textures/ravager_roughnessmap.webp",
+      "tile": true
+    },
+    "ravager_cavity": {},
+    "ravager_chitin": {
+      "map": "assets/textures/ravager_map.webp",
+      "normalMap": "assets/textures/ravager_normalmap.webp",
+      "roughnessMap": "assets/textures/ravager_roughnessmap.webp",
+      "tile": true
+    },
+    "ravager_glow": {},
+    "ravager_muscle": {
+      "map": "assets/textures/ravager_map.webp",
+      "normalMap": "assets/textures/ravager_normalmap.webp",
+      "roughnessMap": "assets/textures/ravager_roughnessmap.webp",
+      "tile": true
+    },
+    "ravager_skin": {
+      "map": "assets/textures/ravager_map.webp",
+      "normalMap": "assets/textures/ravager_normalmap.webp",
+      "roughnessMap": "assets/textures/ravager_roughnessmap.webp",
+      "tile": true
+    }
+  },
+  "modules": [
+    "crown_hooks",
+    "scapular_blades",
+    "whips"
+  ],
+  "volume": {
+    "boundary": 0,
+    "components": 1,
+    "finalFaces": 22000,
+    "nonManifold": 0,
+    "sourceFaces": 83256,
+    "voxelMm": 11.0
+  }
+}
