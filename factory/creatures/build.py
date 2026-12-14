@@ -41,6 +41,9 @@ def compose(job, work, out):
                             if r.sculpt_profile == "withered_skull_v2" else volume.sculpt(r))
     parts.add("Organic", "skin", points, tri, weights)
     appendages(parts)
+    if r.hand_profile == "articulated_v1":
+        from .grip_diagnostics import inspect_job
+        write(out / "grip_diagnostics.json", inspect_job(r, job["animation"]))
     if r.sculpt_profile == "withered_skull_v1":
         withered_skull(parts)
     elif r.sculpt_profile == "withered_skull_v2":
