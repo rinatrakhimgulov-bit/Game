@@ -25,7 +25,7 @@ def number(x,lo,hi):
     x=float(x);check(np.isfinite(x) and lo<=x<=hi,f"Value outside {lo}..{hi}")
     return x
 def rig_from_list(bones):
-    check(1<=len(bones)<=96,"Rig supports 1..96 bones")
+    check(4<=len(bones)<=96,"Rig supports 4..96 bones")
     names=[];parents=[];heads=[]
     for b in bones:
         n=name(b["name"]);check(n not in names,"Duplicate bone")
@@ -37,7 +37,7 @@ def rig_from_list(bones):
 def rig_from_mesh(m):
     check(len(m.doc.get("skins",[]))==1,"Exactly one native skin required")
     s=m.doc["skins"][0];ids=s["joints"];nodes=m.doc["nodes"]
-    check(1<=len(ids)<=96,"Unsupported rig size")
+    check(4<=len(ids)<=96,"Unsupported rig size")
     names=[nodes[i]["name"] for i in ids];parents=[-1]*len(ids)
     check(len(set(names))==len(names),"Duplicate joints")
     for j,i in enumerate(ids):
@@ -144,7 +144,14 @@ def process(job,out,blender):
         report["topology"]=stats
         src,faces,uv=unwrap(p,t)
     else:
-        src=np.arange(len(p));faces=t
+        # Weld exact source positions for consistent seam normals; retain UV corners.
+        original_p,original_w,original_colors=p,w,colors
+        p,first,src=np.unique(p,axis=0,return_index=True,return_inverse=True)
+        src=src.reshape(-1);w=w[first]
+        check(np.allclose(w[src],original_w,atol=1e-7),"Coincident vertices disagree in skinning")
+        if colors is not None:
+            colors=colors[first];check(np.allclose(colors[src],original_colors,atol=1e-7),"Coincident vertices disagree in color")
+        faces=t
     m=File(rig);part=name(job.get("name",job.get("part","Organic")))
     m.mesh(part,mat["name"],p,faces,source=src,uv=uv,weights=w,colors=colors)
     m.doc["materials"][-1]=mat
@@ -156,9 +163,9 @@ def process(job,out,blender):
     check(np.allclose(a["WEIGHTS_0"].sum(1),1,atol=1e-6),"Export weights not normalized")
     if operation=="edit":
         # File.mesh may reorder unused vertices; original UV/skin and triangles are compared by source corner.
-        np.testing.assert_allclose(a["POSITION"][tri],p[t],atol=1e-7)
+        np.testing.assert_allclose(a["POSITION"][tri],original_p[t],atol=1e-7)
         if uv is not None:np.testing.assert_allclose(a["TEXCOORD_0"][tri],(uv*[1,-1]+[0,1])[t],atol=1e-7)
-        np.testing.assert_allclose(weights(a,rig)[tri],w[t],atol=1e-6)
+        np.testing.assert_allclose(weights(a,rig)[tri],original_w[t],atol=1e-6)
     report.update(bones=len(rig.names),triangles=len(tri),vertices=len(a["POSITION"]),moduleSha256=digest(out/"module.glb"),
                   status="staged_not_game_ready",limitations=["No animation or garment/contact/artistic approval","Module only, not a game catalog package"])
     write(out/"report.json",report)
