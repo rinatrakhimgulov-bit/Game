@@ -183,6 +183,34 @@ class Contracts(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"No UV layout meets original gates"):
                 checked_layout(p,t,128)
 
+
+    def test_sparse_uv_repair_preserves_source_geometry(self):
+        from creatures.unique_atlas import repair_sparse_conflicts, position_map
+        uv=np.array([[(x+.06)/20,(y+.06)/20],
+                     [(x+.94)/20,(y+.06)/20],
+                     [(x+.06)/20,(y+.94)/20]]
+                    for y in range(20) for x in range(20)).reshape(-1,2)
+        p=np.column_stack([uv,np.repeat(np.arange(400)*.01,3)])
+        faces=np.arange(len(p)).reshape(-1,3)
+        src=np.arange(len(p))
+        bad=uv.copy()
+        bad[-3:]=bad[:3]
+        found=set()
+        _,_,conflict=position_map(p,faces,bad,512,found)
+        self.assertTrue(conflict.any())
+        self.assertEqual(found,{0,399})
+        repaired=repair_sparse_conflicts(p,src,faces,bad,512)
+        self.assertIsNotNone(repaired)
+        rs,rf,ru,_,valid,conflict,ids=repaired
+        np.testing.assert_array_equal(rs[rf],faces)
+        self.assertFalse(conflict.any())
+        self.assertGreater(valid.mean(),.2)
+        self.assertEqual(ids,[0,399])
+        self.assertTrue(((ru>=0)&(ru<=1)).all())
+        crowded=bad.copy()
+        crowded[-15:]=np.tile(bad[:3],(5,1))
+        self.assertIsNone(repair_sparse_conflicts(p,src,faces,crowded,512))
+
     def test_new_part_from_external_glb(self):
         # Exercise the adapter without depending on an outside model provider.
         with tempfile.TemporaryDirectory() as d:
