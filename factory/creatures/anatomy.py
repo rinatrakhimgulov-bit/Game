@@ -15,6 +15,8 @@ class Rig:
         self.chains = []
         self.quad = q = job["family"] == "grave_quadruped"
         self.sculpt_profile = job.get("sculptProfile", "standard")
+        self.hand_profile = job.get("handProfile", "standard")
+        ensure(self.hand_profile == "standard" or not q, "Articulated hands require biped")
         self.garment_profile = job.get("garmentProfile", "none")
         ensure(self.garment_profile == "none" or not q, "Garment profile requires biped")
         ensure(self.sculpt_profile == "standard" or not q, "Withered skull requires biped")
@@ -88,6 +90,9 @@ class Rig:
                         "hand" + f,
                         hand + np.array([s * off * 0.045, -0.115, 0.056]) * a["palm"],
                     )
+                if self.hand_profile == "articulated_v1":
+                    from .articulated_hand import add_hand_joints
+                    add_hand_joints(self,s,f)
         tail = []
         for i in range(a["tail"]):
             t = (i + 1) / a["tail"]
@@ -384,7 +389,10 @@ def appendages(parts):
                     [0.018, 0.011, 0.002],
                     sides=7,
                 )
-        if not q:
+        if not q and r.hand_profile == "articulated_v1":
+            from .articulated_hand import add_articulated_hand
+            add_articulated_hand(parts,s,f)
+        elif not q:
             for i in range(a["digits"]):
                 name = "talon" + str(i) + f
                 off = i - (a["digits"] - 1) * 0.5
