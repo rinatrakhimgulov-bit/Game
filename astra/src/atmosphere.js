@@ -29,7 +29,6 @@ export function createAtmosphere(renderer, scene, lights) {
   };
   const accent = new T.PointLight(0x73eaff, 0, 5, 2);
   accent.position.set(-2.2, 1.3, 1.1);
-  scene.add(accent);
   const catcher = new T.Mesh(new T.PlaneGeometry(12, 12),
     new T.ShadowMaterial({ color: 0x000000, opacity: 0.32, depthWrite: false }));
   catcher.rotation.x = -Math.PI / 2;
@@ -59,6 +58,7 @@ export function createAtmosphere(renderer, scene, lights) {
     renderer.shadowMap.enabled = initial.shadows;
     renderer.shadowMap.type = initial.shadowType;
     key.castShadow = initial.cast;
+    accent.removeFromParent();
     accent.intensity = 0;
     catcher.visible = false;
     active = false;
@@ -77,6 +77,7 @@ export function createAtmosphere(renderer, scene, lights) {
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = p.exposure;
     accent.color.set(p.local); accent.intensity = p.localPower;
+    scene.add(accent);
     const shadows = options.quality === 'high';
     renderer.shadowMap.enabled = shadows;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
