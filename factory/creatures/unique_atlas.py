@@ -13,10 +13,11 @@ from compile_asset import ensure
 from .materials import color
 from .surface_paint import surface_paint, noise3
 
-def position_map(p, t, uv, size):
+def position_map(p, t, uv, size, conflict_faces=None):
     pos = np.full((size,size,3), np.nan, np.float32)
     overlap = np.zeros((size,size),bool)
-    for tri in t:
+    owners = np.full((size,size), -1, np.int32) if conflict_faces is not None else None
+    for face_id, tri in enumerate(t):
         q = uv[tri]*size-.5
         a,b = q[1]-q[0],q[2]-q[0]
         det = a[0]*b[1]-a[1]*b[0]
@@ -33,6 +34,11 @@ def position_map(p, t, uv, size):
         old=pos[yy,xx]
         conflict=np.isfinite(old[:,0])&(np.linalg.norm(old-xyz,axis=1)>.002)
         overlap[yy[conflict],xx[conflict]]=True
+        if owners is not None:
+            if conflict.any():
+                conflict_faces.add(face_id)
+                conflict_faces.update(int(i) for i in owners[yy[conflict],xx[conflict]] if i >= 0)
+            owners[yy,xx]=face_id
         pos[yy,xx]=xyz
     valid=np.isfinite(pos[:,:,0])
     if not valid.any(): raise ValueError('UV atlas covers no texels')
@@ -80,11 +86,87 @@ def linear_to_srgb(x):
     return np.where(x<=.0031308,12.92*x,1.055*np.maximum(x,0)**(1/2.4)-.055)
 
 
+
+def repair_sparse_conflicts(p,src,faces,uv,size):
+    """Quarantine a small number of conflicting triangles into padded islands.
+
+    Reserve a strip by uniformly shrinking the atlas. No source faces are
+    removed and no position-map conflict is tolerated. If the repair needs
+    too many faces, lacks padding, or fails coverage, return None.
+    """
+    cap=min(96,int(len(faces)*.01))
+    if cap<2 or size<512:
+        return None
+    scale=.875
+    base_uv=np.asarray(uv,dtype=float)*scale
+    affected=set()
+    # The final atlas is always re-rasterized, including after any face move.
+    for _ in range(4):
+        if not affected:
+            a_src,a_faces,a_uv=src,faces,base_uv
+        else:
+            ids=np.array(sorted(affected),dtype=int)
+            n=len(ids)
+            # Square cells in a reserved right-hand strip, 8 px minimum rim.
+            strip=int(size*(1-scale))
+            cols=max(1,int(np.ceil(np.sqrt(n*strip/size))))
+            rows=int(np.ceil(n/cols))
+            cell=min((strip-16)//cols,(size-16)//rows)
+            if cell<24:
+                return None
+            islands=[]
+            for k,face_id in enumerate(ids):
+                xyz=np.asarray(p[src[faces[face_id]]],float)
+                edge=xyz[1]-xyz[0]
+                length=np.linalg.norm(edge)
+                if length<1e-10:
+                    return None
+                axis=edge/length
+                delta=xyz[2]-xyz[0]
+                along=float(delta@axis)
+                height=float(np.linalg.norm(delta-along*axis))
+                if height<1e-10:
+                    return None
+                q=np.array([[0.,0.],[length,0.],[along,height]])
+                q-=q.min(axis=0)
+                extent=float(q.max())
+                original_extent=float(np.ptp(base_uv[faces[face_id]],axis=0).max()*size)
+                # Retain original approximate texel density, with a small
+                # minimum for previously undersampled triangles.
+                target=min(cell-16,max(6.,original_extent))
+                q*=target/extent
+                x0=scale*size+8+(k%cols)*cell
+                y0=8+(k//cols)*cell
+                q+=(np.array([x0,y0])+(cell-q.max(axis=0))/2)
+                islands.append(q/size)
+            a_src=np.concatenate([src,src[faces[ids]].reshape(-1)])
+            a_faces=faces.copy()
+            a_faces[ids]=np.arange(len(src),len(a_src)).reshape(-1,3)
+            a_uv=np.vstack([base_uv,np.vstack(islands)])
+        if len(a_src)>=65536 or not np.array_equal(a_src[a_faces],src[faces]):
+            return None
+        found=set()
+        pos,valid,conflict=position_map(p[a_src],a_faces,a_uv*[1,-1]+[0,1],size,found)
+        if not conflict.any():
+            if valid.mean()>.20 and affected:
+                return a_src,a_faces,a_uv,pos,valid,conflict,sorted(affected)
+            if valid.mean()>.20:
+                return a_src,a_faces,a_uv,pos,valid,conflict,[]
+            return None
+        new=found-affected
+        if not new or len(affected|found)>cap:
+            return None
+        affected.update(found)
+        del pos,valid,conflict
+    return None
+
+
 def checked_layout(p,t,size=2048):
     """Retry chart segmentation/packing, never discard conflicting texels.
     Keep the original overlap and utilization gates on every candidate.
     """
     attempts=[]
+    best=None
     for cost,pad,iters in ((2.,12,1),(1.,12,4),(.5,12,4),(.25,8,2)):
         src,faces,uv,stats=unwrap_unique(p,t,size,cost,pad,iters)
         # File.mesh writes (u,1-v); runtime TextureLoader uses flipY=False.
@@ -95,7 +177,20 @@ def checked_layout(p,t,size=2048):
         if not conflict.any() and valid.mean()>.20:
             stats["attempts"]=attempts
             return src,faces,uv,stats,pos,valid,conflict
+        if conflict.any() and (best is None or attempt["conflicts"]<best[4]):
+            best=(src,faces,uv,stats.copy(),attempt["conflicts"])
         del pos,valid,conflict
+    if best is not None:
+        src,faces,uv,stats,_=best
+        repaired=repair_sparse_conflicts(p,src,faces,uv,size)
+        if repaired is not None:
+            src,faces,uv,pos,valid,conflict,ids=repaired
+            stats.update(uvVertices=len(src),charts=stats["charts"]+len(ids),
+                         repair="sparse_islands_v1",repairedFaces=ids,
+                         attempts=attempts)
+            print("UV repair",{"faces":ids,"conflicts":int(conflict.sum()),
+                               "coverage":float(valid.mean())},flush=True)
+            return src,faces,uv,stats,pos,valid,conflict
     raise ValueError("No UV layout meets original gates: "+str(attempts))
 
 
