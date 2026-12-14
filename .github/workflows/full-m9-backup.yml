@@ -32,7 +32,7 @@ jobs:
               members={x.filename.removeprefix('Game-M9/') for x in z.infolist() if not x.is_dir()}
               assert members==paths,(len(members),len(paths),sorted(paths-members)[:20])
               assert z.testzip() is None
-              for required in ('astra/assets/catalog.json','factory/creatures/reference_head.py','factory/creatures/head_neck.py','factory/creatures/grip_opposition.py','docs/MODULAR_INTEGRATION_M9.md'):
+              for required in ('astra/assets/catalog.json','factory/creatures/reference_head.py','factory/creatures/head_neck.py','factory/creatures/grip_opposition.py','docs/MODULAR_FACTORY_M9.md'):
                   assert required in members,required
           h=hashlib.sha256()
           chunks=[]
