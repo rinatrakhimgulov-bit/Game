@@ -19,7 +19,7 @@ class HeadNeck(unittest.TestCase):
         for sex in ("male","female"):
             ref=Reference(sex); original=ref.p.copy()
             base,control=create(ref,r,method="rigid")
-            for method in ("rigid","landmark_blend"):
+            for method in ("rigid","landmark_blend","axial_linear"):
                 try:
                     mesh,report=create(ref,r,method=method)
                     np.testing.assert_array_equal(mesh[1],base[1])
