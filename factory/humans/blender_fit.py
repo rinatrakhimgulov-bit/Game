@@ -71,7 +71,7 @@ def score(ref,pieces,frames,displacement=None,collect=False):
                     if np.isfinite(v).all():acc[i]+=v;n[i]+=1
     return records,acc,n
 
-def correction(shirt,acc,n):
+def correction(shirt,acc,n,passes=2):
     p,t=shirt["p"],shirt["t"]
     # Weld only in the solver; preserve exact UV and source triangle order.
     _,back=np.unique(p,axis=0,return_inverse=True)
@@ -81,7 +81,7 @@ def correction(shirt,acc,n):
     delta/=np.maximum(count[:,None],1)
     e=np.unique(np.sort(back[t][:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1),axis=0)
     e=np.vstack((e,e[:,::-1]));degree=np.maximum(np.bincount(e[:,0],minlength=size),1)
-    for _ in range(2):
+    for _ in range(passes):
         s=np.zeros_like(delta);np.add.at(s,e[:,0],delta[e[:,1]])
         delta=.65*delta+.35*s/degree[:,None]
     length=np.linalg.norm(delta,axis=1)
@@ -119,9 +119,11 @@ def main():
         ref=Reference(sex);pieces={n:part(ref,n) for n in ("Body","Shirt","Pants","Belt","Boots")}
         frames=json.loads(subprocess.check_output(["node","tools/sample-rigs.mjs",sex],cwd=ROOT/"astra"))
         base,acc,n=score(ref,pieces,frames,collect=True)
-        d=correction(pieces["Shirt"],acc,n)
         result={"sex":sex,"sourceSha256":ref.signature,"blender":bpy.app.version_string,"baseline":measures(base),"candidates":[]}
-        for factor in (.5,1.):
+        for passes,factor in ((2,.5),(2,1.),(8,.75),(8,1.5),(16,1.),(16,2.),(32,2.),(32,3.)):
+            d=correction(pieces["Shirt"],acc,n,passes)
+            # Bound actual displacement after scaling as well.
+            factor=min(factor,.012/max(np.linalg.norm(d,axis=1).max(),1e-12))
             p=pieces["Shirt"]["p"]+factor*d
             rows,_,_=score(ref,pieces,frames,factor*d)
             g=geometry(pieces["Shirt"],p)
@@ -131,9 +133,9 @@ def main():
                            for a,b in zip(base,rows))
             accepted=(m["exposedSum"]<result["baseline"]["exposedSum"] and regression==0
                       and g["minAreaRatio"]>.5 and g["minNormalDot"]>.5)
-            rec=dict(factor=factor,**m,**g,regressionFrames=regression,gate=accepted)
+            rec=dict(passes=passes,factor=factor,**m,**g,regressionFrames=regression,gate=accepted)
             result["candidates"].append(rec)
-            name=f"{sex}_shirt_{factor}"
+            name=f"{sex}_shirt_s{passes}_{factor:.3f}"
             export(ref,pieces["Shirt"],p,out/(name+".glb"))
             (out/(name+"_samples.json")).write_text(json.dumps(rows,indent=2))
         (out/(sex+"_baseline.json")).write_text(json.dumps(base,indent=2))
