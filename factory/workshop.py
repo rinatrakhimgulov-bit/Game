@@ -63,7 +63,7 @@ def execute(name, action, workspace, code):
                 order, job = {}, None
             else:
                 order, job = resolve(order_for(name))
-            env = environment(action == "rigify" or order.get("mesh", {}).get("backend") == "blender")
+            env = environment(action == "rigify" or order.get("mesh", {}).get("backend") in ("blender","quad"))
             context = key([code, env])
             recipe = key([context, order, job])
             task.update(recipe=recipe, environment=env, sources=code)
@@ -126,6 +126,7 @@ def main():
         from studio.storage import environment
         print(compact(dict(environment=environment(bool(shutil.which("blender"))),
                            chromium=shutil.which("chromium") or shutil.which("google-chrome"),
+                           rigify="optional, human source only",
                            node_modules=(HOME.parent/"astra/node_modules/three").exists())))
         return 0
     if action == "batch":
@@ -174,6 +175,7 @@ def main():
                 with tempfile.TemporaryDirectory(dir=share) as staging:
                     export = Path(staging) / "current"
                     record(export / "summary.json", summary)
+                    shutil.copyfile(base/"state"/(name+".json"), export/"state.json")
                     if "path" in summary:
                         shutil.copytree(base / summary["path"], export / "product")
                     else:

@@ -19,7 +19,7 @@ def compare(root):
     for name, patch, hits in [
         ("initial", {}, []),
         ("cloth", {"materials":{"cloth":"#454237"}}, ["body","fit","atlas"]),
-        ("animation", {"animation":{"sway":1.09}}, ["body","atlas"]),
+        ("animation", {"animation":{"ferocity":1.09}}, ["body","atlas"]),
     ]:
         order.setdefault("patch",{}).update(patch)
         dest = root/name

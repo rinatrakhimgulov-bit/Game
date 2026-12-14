@@ -11,7 +11,7 @@
       "properties":{"seed":{"type":"integer","minimum":0,"maximum":999999},
         "parts":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["Shirt","Pants"]}}}},
     "mesh":{"type":"object","additionalProperties":false,"properties":{
-      "backend":{"enum":["vtk","blender"]},
+      "backend":{"enum":["vtk","blender","quad"]},
       "triangles":{"type":"integer","minimum":500,"maximum":40000},
       "voxelMm":{"type":"number","minimum":5,"maximum":30}
     }},

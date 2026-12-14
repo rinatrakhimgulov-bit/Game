@@ -130,7 +130,9 @@ class Studio:
                 [[c.tolist(), r.tolist(), k] for c,r,k in volume.cuts], self.order.get("brush")]
 
         def compute(work):
-            p, t, w = volume.sculpt(rig, target, step, dcc.remesh if backend == "blender" else None)
+            def remesh(mesh, voxel):
+                return dcc.remesh(mesh, voxel, "quad" if backend == "quad" else "vdb", target, work)
+            p, t, w = volume.sculpt(rig, target, step, remesh if backend != "vtk" else None)
             if self.order.get("brush"):
                 moved = anatomy.brush(p, rig, self.order["brush"])
                 anatomy.check_shape(p, moved, t)
@@ -145,6 +147,7 @@ class Studio:
 
         folder = self.cache.step("body", spec, compute)
         self.body_key = folder.name
+        self.sculpt_source = folder
         volume.stats = load(folder/"volume.json")
         with np.load(folder/"body.npz", allow_pickle=False) as data:
             return data["p"], data["t"], data["w"]
@@ -200,6 +203,8 @@ class Studio:
                 (work / package["files"].pop(old)["file"]).unlink()
                 spec["motion"] = new
                 package["files"][new] = dict(file=path.name, sha256=digest(path))
+            if is_creature:
+                self.editor_files(work)
             write(work/"assembly.json", dict(package=package, modules=modules, fit=fit))
 
         folder = self.cache.step("package", self.signature, compute)
@@ -213,10 +218,17 @@ class Studio:
             ref = Reference(family["body"])
         return meta["package"], ref, meta["modules"], meta["fit"]
 
+    def editor_files(self, folder):
+        for name in ("retopology.json", "retopo.blend"):
+            path = self.sculpt_source / name
+            if path.exists():
+                shutil.copyfile(path, folder / name)
+
     def produce(self, dest, proof):
         write(dest/"order.json", self.order)
         if self.job is None:
             report = anatomy.independent(self, dest)
+            self.editor_files(dest)
         else:
             report = dict(id=self.job["id"], status="blocked", review=[],
                           catalog=digest(ASTRA/"assets/catalog.json"))
