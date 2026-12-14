@@ -1,0 +1,90 @@
+{
+  "attempts": [
+    {
+      "chartCost": 2.0,
+      "chartIterations": 1,
+      "charts": 96,
+      "conflicts": 11,
+      "coverage": 0.44648003578186035,
+      "packPadding": 12,
+      "packed": [
+        2669,
+        2627
+      ],
+      "sourceVertices": 14002,
+      "uvVertices": 16866
+    },
+    {
+      "chartCost": 1.0,
+      "chartIterations": 4,
+      "charts": 125,
+      "conflicts": 13,
+      "coverage": 0.4414072036743164,
+      "packPadding": 12,
+      "packed": [
+        2684,
+        2634
+      ],
+      "sourceVertices": 14002,
+      "uvVertices": 16993
+    },
+    {
+      "chartCost": 0.5,
+      "chartIterations": 4,
+      "charts": 136,
+      "conflicts": 12,
+      "coverage": 0.4653780460357666,
+      "packPadding": 12,
+      "packed": [
+        2615,
+        2588
+      ],
+      "sourceVertices": 14002,
+      "uvVertices": 17138
+    },
+    {
+      "chartCost": 0.25,
+      "chartIterations": 2,
+      "charts": 190,
+      "conflicts": 21,
+      "coverage": 0.48694872856140137,
+      "packPadding": 8,
+      "packed": [
+        2548,
+        2503
+      ],
+      "sourceVertices": 14002,
+      "uvVertices": 17592
+    }
+  ],
+  "chartCost": 2.0,
+  "chartIterations": 1,
+  "charts": 99,
+  "conflicts": 0,
+  "coverage": 0.3418996334075928,
+  "covered": 1434031,
+  "mapsSha256": "ebd52d077765b4975db8bca4b3bf243bf771c0ca3c6777b81e57e993446704c4",
+  "normalBytes": 734066,
+  "normalCovered": 1434031,
+  "normalDegenerateUV": 0,
+  "normalMaxAngleDeg": 5.39,
+  "normalProfile": "bind_microrelief_v1",
+  "normalSha256": "ff64a5111b9fd964828b8518dd911a7dfd3eb0726492b6bce09b2cbb3cc47472",
+  "packPadding": 12,
+  "packed": [
+    2669,
+    2627
+  ],
+  "paddingTexels": 328269,
+  "repair": "sparse_islands_v1",
+  "repairedFaces": [
+    5417,
+    5419,
+    5918
+  ],
+  "size": 2048,
+  "sourceGeometry": "7c9ce61288677261a358799f2201cc4fd2eaae4c5d9c66aa6e06a25201ea1ff4",
+  "sourceVertices": 14002,
+  "triangles": 28000,
+  "uvVertices": 16875
+}
