@@ -27,7 +27,7 @@ def totals(data):
 class M5(unittest.TestCase):
     def test_controlled_geometry_and_pose_comparison(self):
         result={}
-        out=Path(os.environ["M5_OUT"]) if "M5_OUT" in os.environ else None
+        out=Path(os.environ["M5_OUT"]).resolve() if "M5_OUT" in os.environ else None
         if out: out.mkdir(parents=True,exist_ok=True)
         for profile in ("articulated_v1","articulated_v2"):
             j=job(profile);r=checked(j)
