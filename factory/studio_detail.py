@@ -12,11 +12,11 @@ from studio import check,vec,number,rig_from_mesh,source_path,weights,Mesh,File,
 from creatures.unique_atlas import checked_layout
 from creatures.normal_atlas import source_normals,unit
 
-def raster(p,t,uv,n,size):
+def raster(p,t,uv,n,size,source_faces):
     # Rasterize once, then pass batches of exact barycentric points to Blender.
     pos=np.zeros((size,size,3),np.float32);norm=pos.copy();du=pos.copy();dv=pos.copy()
-    valid=np.zeros((size,size),bool)
-    for tri in t:
+    valid=np.zeros((size,size),bool);face_map=np.zeros((size,size),np.int32)
+    for index,tri in enumerate(t):
         q=uv[tri]*size-.5;a,b=q[1]-q[0],q[2]-q[0]
         det=a[0]*b[1]-a[1]*b[0]
         check(abs(det)>1e-10,"Degenerate UV in bake")
@@ -30,8 +30,8 @@ def raster(p,t,uv,n,size):
         pos[yy,xx]=p[tri[0]]+s*e+v*f
         norm[yy,xx]=unit(n[tri[0]]+s*(n[tri[1]]-n[tri[0]])+v*(n[tri[2]]-n[tri[0]]))
         du[yy,xx]=(b[1]*e-a[1]*f)/det;dv[yy,xx]=(-b[0]*e+a[0]*f)/det
-        valid[yy,xx]=True
-    return valid,pos[valid],norm[valid],du[valid],dv[valid]
+        valid[yy,xx]=True;face_map[yy,xx]=source_faces[index]
+    return valid,pos[valid],norm[valid],du[valid],dv[valid],face_map[valid]
 
 def run(job,out,blender="blender"):
     path=source_path(job);m=Mesh(path);rig=rig_from_mesh(m)
@@ -86,16 +86,22 @@ def run(job,out,blender="blender"):
             layout={"mode":"preserved"}
         check(not conflict.any() and expected.mean()>.20,"UV overlap or inadequate coverage")
         normal=source_normals(points,uv_src,faces)
-        valid,samples,n,du,dv=raster(points[uv_src],faces,uv*[1,-1]+[0,1],normal,size)
+        # Map atlas triangles back to the original welded surface. Cyclic
+        # permutations preserve orientation; duplicate source faces are invalid.
+        lookup={tuple(sorted(x)):i for i,x in enumerate(tri)}
+        check(len(lookup)==len(tri),"Duplicate source triangles")
+        source_faces=np.array([lookup[tuple(sorted(x))] for x in uv_src[faces]],np.int32)
+        check(len(np.unique(source_faces))==len(tri),"Atlas face correspondence")
+        valid,samples,n,du,dv,face_map=raster(points[uv_src],faces,uv*[1,-1]+[0,1],normal,size,source_faces)
         check(np.array_equal(valid,expected),"Rasterizer coverage mismatch")
-        np.savez(temp/"input.npz",p=points,t=tri,samples=samples,normals=n,du=du,dv=dv)
+        np.savez(temp/"input.npz",p=points,t=tri,samples=samples,normals=n,du=du,dv=dv,sourceFace=face_map)
         write(temp/"settings.json",{"levels":levels,"brushes":brushes})
         subprocess.run([blender,"-b","-t","2","--python-use-system-env","--python-exit-code","1","--python",str(HERE/"studio_detail_blender.py"),"--",str(temp/"input.npz"),str(temp/"settings.json"),str(temp)],check=True)
         data=np.load(temp/"detail.npz",allow_pickle=False)
         result=data["normal"];baseline=data["baseline"];dist=data["distance"]
         check(float(data["maxMove"])>.0001,"No resolved sculpt detail")
         check(float(data["maxDetailAngle"])>1,"No resolved normal detail")
-        check(float(data["miss"])/(2*len(samples))<.01,"Projection misses too high")
+        check(int(data["miss"])==0 and float(data["correspondenceError"])<1e-5,"Invalid correspondence")
         check(float(dist.max())<=sum(b["depth"] for b in brushes)*2+.004,"Projection distance too high")
         # A geometric normal map replaces the original normal channel only when
         # reviewed; never overwrites the original texture or catalog.
@@ -126,7 +132,7 @@ def run(job,out,blender="blender"):
         report=dict(status="staged_not_game_ready",family=job["family"],bones=len(rig.names),gameTriangles=len(tt),
                     highTriangles=int(data["highTriangles"]),highVertices=int(data["highVertices"]),atlasSize=size,
                     coverage=float(valid.mean()),conflicts=int(conflict.sum()),projectionMisses=int(data["miss"]),
-                    projectionMaxMm=float(dist.max()*1000),layout=layout,blender=version,**metrics)
+                    projectionMaxMm=float(dist.max()*1000),correspondenceErrorMm=float(data["correspondenceError"]*1000),layout=layout,blender=version,**metrics)
         # Keep the editable master, map and compact recipe; remove transient arrays.
         (temp/"input.npz").unlink();(temp/"detail.npz").unlink()
         write(temp/"recipe.json",job)
