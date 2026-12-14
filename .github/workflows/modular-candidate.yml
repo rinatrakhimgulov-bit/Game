@@ -22,8 +22,18 @@ jobs:
           python -m pip install -q -r factory/requirements.txt
           python -m playwright install --with-deps chromium
           npm ci --prefix astra
-      - name: Run isolated full candidate
-        run: python factory/run.py --out factory/out-m3 --job scavenger_hands
+      - name: Run isolated full candidate using existing bestiary identity
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          src=Path('factory/jobs/scavenger_hands.json')
+          j=json.loads(src.read_text())
+          j['id']='scavenger'
+          Path('factory/jobs/scavenger.json').write_text(json.dumps(j,ensure_ascii=False,indent=2))
+          PY
+          python factory/run.py --out factory/out-m3 --job scavenger
       - name: Archive actual candidate and reports
         uses: actions/upload-artifact@v4
         if: always()
