@@ -4,6 +4,8 @@
 
 ## ИСКАЖЕНИЕ · Astra · B21.5.9 R12 DEV
 
+**[Creature Factory v2 · создание существ из JSON](AI_CREATURE_FACTORY.md)** · [Две модели, браузерные лаборатории и ZIP](factory/examples/CREATURE_RESULTS.md) · [Независимый эксперимент](factory/examples/THIRD_CREATURE.md)
+
 **[Фабрика 3D-контента для ChatGPT](AI_CONTENT_FACTORY.md)** · [Два сквозных теста](factory/examples/RESULTS.md) · [Независимое задание № 3](factory/examples/THIRD_EXPERIMENT.md)
 
 **[Актуальные сборки R12 DEV, игра и обе лаборатории](https://github.com/rinatrakhimgulov-bit/Game/releases)** · [Ветка исходников](https://github.com/rinatrakhimgulov-bit/Game/tree/astra/r12-mobile-graphics)
