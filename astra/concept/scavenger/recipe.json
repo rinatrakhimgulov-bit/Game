@@ -74,6 +74,6 @@
   "size": 1024,
   "target": {
     "part": "Organic",
-    "source": "/tmp/a2/uv/repaired.glb"
+    "source": "work/uv/repaired.glb"
   }
 }

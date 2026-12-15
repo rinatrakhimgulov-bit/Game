@@ -80,4 +80,5 @@ input[type=text]{width:100%;padding:8px}
   #panel{flex:none;padding-bottom:30px}.row{min-height:42px}
   #message{position:sticky;bottom:0;background:#141517}
 }
-@media(max-width:500px){.brand{font-size:0;gap:0}.brand svg{height:24px}nav{flex:1}nav button{flex:1;font-size:11px;padding:7px 4px}}
+@media(max-width:500px){.brand{font-size:0;gap:0;letter-spacing:0}.brand svg{height:24px}nav{flex:1}nav button,nav button.hot{flex:auto;font-size:11px;padding:7px 4px}}
+@media(max-width:370px){.brand{display:none}nav button,nav button.hot{font-size:10px;padding-inline:2px}}

@@ -34,17 +34,17 @@ export function sheet(engine,cfg){
   text([stats.triangles.toLocaleString('ru')+' треуг.',stats.bones+' кост.',engine.clips.length+' аним.'].join('    /    '),68,1368,24,orange,'left','monospace');
   text(cfg.clip+'    •    '+Math.round(cfg.phase*100)+' %    /    '+Math.round(cfg.yaw)+'°',68,1433,21,muted,'left','monospace');
   section('02','ПОВОРОТНАЯ МОДЕЛЬ',924,177);
-  const clip=cfg.who==='scavenger'?'Guard':'Stand';
+  const clip=beast?'Guard':cfg.equipment.weapon&&cfg.equipment.weapon!=='default'?'StandBlade':'Stand';
   [0,90,180,-42].forEach((yaw,i)=>{
     const x=924+360*i;
-    photo(x,204,351,443,{yaw,clip:i===3?'Mid':clip,phase:i===3?.46:.1});
+    photo(x,204,351,443,{yaw,clip:i===3?(clip==='StandBlade'?'MidBlade':'Mid'):clip,phase:i===3?.46:.1});
     text(['ФАС','ПРОФИЛЬ','СПИНА','ДВИЖЕНИЕ'][i],x+175,679,17,muted,'center','monospace');
   });
   section('03','ДЕТАЛИЗАЦИЯ',924,735);
   const modes=['beauty','clay','wire'];
   modes.forEach((mode,i)=>{
     const x=924+i*362;
-    photo(x,758,352,297,{focus:'head',yaw:i===1?52:-16,zoom:beast?1.13:1.04},mode,null,false);
+    photo(x,758,352,297,{focus:'head',yaw:i===1?36:-16,zoom:beast?1.13:1.04},mode,null,false);
     text(['МАТЕРИАЛ','ОБЪЁМ','СЕТКА'][i],x+176,1084,17,muted,'center','monospace');
   });
   section('04','КАРТЫ ТЕЛА',2010,735);
@@ -63,8 +63,8 @@ export function sheet(engine,cfg){
     ['Рёбра','Ribs'],['Пояс','ScavengerBelt'],['Полы','ScavengerLappets'],['Когти','Claws'],['Сухожилия','Flexors','Sinew']
   ]:[
     ['Голова','Helmet','Visor','Comms','GuardMask','Breather'],['Броня','Hauberk','Webbing','Pauldrons','Carrier','Cowl','Harness'],
-    ['Футболка','Shirt'],['Пояс','Belt'],['Брюки','Pants'],['Защита ног','Greaves'],['Ботинки','Boots','Treads'],
-    ['Перчатки','Cuffs','Gloves'],['Клинок','Blade','HonedEdge','Tang','Grip','Rivets','Binding']
+    ['Футболка','Shirt'],['Пояс','Belt'],['Брюки','Pants','Greaves'],['Ботинки','Boots','Treads'],
+    ['Клинок','Blade','HonedEdge','Tang','Grip','Rivets','Binding'],['Перчатки','Cuffs','Gloves']
   ];
   const entries=groups.map(([label,...names])=>[label,engine.meshes.filter(m=>names.includes(m.name))])
     .filter(([,meshes])=>meshes.length).slice(0,6);

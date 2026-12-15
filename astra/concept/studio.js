@@ -12,10 +12,19 @@ const canvas=document.querySelector('canvas'),panel=$('panel');
 const engine=createCharacter(canvas);
 const who=new URLSearchParams(location.search).get('who');
 let cfg=preset(Object.hasOwn(subjects,who)?who:'male');
-let playing=false,busy=false,tab='form',mode='beauty',mat='',revision=0;
+let playing=false,busy=false,tab='form',mode='beauty',mat='',revision=0,playId;
 const brush={enabled:false,radius:69,amount:8,mirror:true};
 const status=(s,error=false)=>{$('message').textContent=s;$('message').classList.toggle('error',error);};
 const progress=s=>$('task').textContent=s;
+function syncCamera(){
+  for(const name of ['yaw','zoom']){
+    const control=panel.querySelector('[data-control='+name+']');
+    if(control){
+      control.value=cfg[name];
+      control.nextElementSibling.textContent=(+control.value).toFixed(name==='zoom'?2:0);
+    }
+  }
+}
 const render=()=>{
   if(!engine.model||busy)return;
   const {clientWidth:w,clientHeight:h}=canvas;
@@ -26,7 +35,7 @@ const render=()=>{
   $('time').textContent=Math.round(cfg.phase*100)+'%';
 };
 function pause(){
-  playing=false;$('play').textContent='▶';
+  cancelAnimationFrame(playId);playing=false;$('play').textContent='▶';
 }
 async function run(title,fn){
   if(busy)return;
@@ -188,6 +197,10 @@ function update(){
     for(const k of ['normal','roughness','metalness'])range(options,k,paint);
     section('Карты PBR');
     const material=engine.meshes.find(m=>m.material.name===mat).material;
+    if(material.map){
+      choices(node(row('Микрорельеф'),'select'),{off:'Исходный',textile:'Ткань',leather:'Кожа'},options.finish,
+        v=>{options.finish=v;paint();update();});
+    }
     for(const slot of maps){
       const texture=material[slot],wrap=row(labels[slot]);
       const upload=node(wrap,'button',texture?texture.image.width+' px  ↑':'Добавить');
@@ -247,10 +260,10 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
   if(!start||busy)return;
-  cfg.yaw=((start.yaw+(e.clientX-start.x)*.59+180)%360+360)%360-180;render();
+  cfg.yaw=((start.yaw+(e.clientX-start.x)*.59+180)%360+360)%360-180;syncCamera();render();
 };
 canvas.onlostpointercapture=()=>{start=null;};
-canvas.onwheel=e=>{e.preventDefault();cfg.zoom=T.MathUtils.clamp(cfg.zoom*Math.exp(-e.deltaY*.001),.6,2.4);render();};
+canvas.onwheel=e=>{e.preventDefault();cfg.zoom=T.MathUtils.clamp(cfg.zoom*Math.exp(-e.deltaY*.001),.6,2.4);syncCamera();render();};
 $('phase').oninput=e=>{pause();cfg.phase=+e.target.value;render();};
 $('play').onclick=()=>{
   if(playing){pause();return;}
@@ -260,9 +273,9 @@ $('play').onclick=()=>{
   const serial=++revision;
   function tick(t){
     if(!playing||serial!==revision){if(serial!==revision&&playing)pause();return;}
-    cfg.phase=Math.max(0,(t-t0)/duration)%1;render();requestAnimationFrame(tick);
+    cfg.phase=Math.max(0,(t-t0)/duration)%1;render();playId=requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
+  playId=requestAnimationFrame(tick);
 };
 $('reset').onclick=()=>run('Сброс…',()=>mount(preset(cfg.who),true));
 $('save').onclick=()=>{

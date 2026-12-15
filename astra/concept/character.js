@@ -5,6 +5,7 @@ import catalog from '../assets/catalog.json' with {type:'json'};
 import draft from './scavenger/manifest.json' with {type:'json'};
 import modules from './scavenger/modules.json' with {type:'json'};
 import { fields,sculpt,dimensions } from './sculpt.js';
+import { fabric } from './surface.js';
 import { clearAO } from './occlusion.js';
 
 // This catalog instance lives only inside concept.js, never in the R12 bundle.
@@ -39,7 +40,10 @@ export const lighting={
 };
 export function preset(who='scavenger'){
   return {version:1,who,title:subjects[who],shape:{...looks[who]},stamps:[],equipment:{...outfits.field},
-    hidden:[],materials:who==='scavenger'?{scavenger_cloth:{tint:'#a7a4aa'},scavenger_bone:{tint:'#dbd0c8'}}:{},ao:0,clip:who==='scavenger'?'Guard':'StandBlade',phase:.28,
+    hidden:[],materials:who==='scavenger'?{scavenger_cloth:{tint:'#a7a4aa'},scavenger_bone:{tint:'#dbd0c8'}}:{
+      [who+'weave']:{finish:'textile'},[who+'shirt']:{finish:'textile'},
+      [who+'vest']:{finish:'leather'},[who+'boots']:{finish:'leather'}
+    },ao:0,clip:who==='scavenger'?'Guard':'StandBlade',phase:.28,
     yaw:who==='scavenger'?-24:16,zoom:1,focus:'all',quality:'high',...lighting.graphite};
 }
 export function geometryInfo(meshes){
@@ -54,16 +58,17 @@ export function geometryInfo(meshes){
   return {triangles,vertices,bones:bones.size};
 }
 
-export const paintDefaults={tint:'#ffffff',normal:1,roughness:1,metalness:0};
+export const paintDefaults={finish:'off',tint:'#ffffff',normal:1,roughness:1,metalness:0};
 export const maps=['map','normalMap','roughnessMap','metalnessMap','aoMap'];
 export function createCharacter(canvas){
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
   renderer.setClearColor(0,0);
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.05,30);
   const rig=lightRig(renderer,scene),load=library();
-  const clay=new T.MeshStandardMaterial({color:0xb8afa6,roughness:.83,side:T.DoubleSide});
-  const wire=new T.MeshBasicMaterial({color:0xe6d4ba,wireframe:true});
-  const original=new WeakMap(),textures=new Map();
+  const clay=new T.MeshStandardMaterial({color:0x736e68,roughness:.83,side:T.DoubleSide});
+  const undercoat=new T.MeshBasicMaterial({color:0x121417,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  const wire=new T.MeshBasicMaterial({color:0xb5a18e,wireframe:true,transparent:true,opacity:.64,depthWrite:false,toneMapped:false});
+  const original=new WeakMap(),textures=new Map(),finishes=new Map();
   const state={renderer,scene,camera,canvas,meshes:[],root:null};
   let actor,model,set,helper,shadow,quality;
   function paint(cfg){
@@ -71,13 +76,24 @@ export function createCharacter(canvas){
       const mat=m.material, name=mat.name, src=original.get(mat);
       const opts={...paintDefaults,...cfg.materials[name]};
       mat.color.copy(src.color).multiply(new T.Color(opts.tint));
+      const albedo=textures.get(name+'/map')||src.map;
+      let finish=null;
+      if(opts.finish!=='off'&&albedo){
+        let cached=finishes.get(name);
+        if(cached?.source!==albedo||cached?.kind!==opts.finish){
+          if(cached)for(const tex of Object.values(cached.maps))tex.dispose();
+          cached={source:albedo,kind:opts.finish,maps:fabric(albedo,opts.finish==='leather')};
+          finishes.set(name,cached);
+        }
+        finish=cached.maps;
+      }
       for(const slot of maps){
-        const map=textures.get(name+'/'+slot)||src[slot];
+        const map=textures.get(name+'/'+slot)||finish?.[slot]||src[slot];
         if(mat[slot]!==map){mat[slot]=map;mat.needsUpdate=true;}
       }
-      mat.roughness=Math.min(1,(textures.has(name+'/roughnessMap')?1:src.roughness)*opts.roughness);
+      mat.roughness=Math.min(1,(textures.has(name+'/roughnessMap')||finish?1:src.roughness)*opts.roughness);
       mat.metalness=textures.has(name+'/metalnessMap')?1:Math.max(src.metalness,opts.metalness);
-      mat.normalScale.set(opts.normal,opts.normal);
+      mat.normalScale.setScalar(opts.normal);
     }
   }
   function reshape(cfg){
@@ -89,6 +105,8 @@ export function createCharacter(canvas){
   function clearMaps(){
     for(const tex of textures.values())tex.dispose();
     textures.clear();
+    for(const entry of finishes.values())for(const tex of Object.values(entry.maps))tex.dispose();
+    finishes.clear();
   }
   function applyMap(mat,slot,tex){
     if(!maps.includes(slot)||!state.materials.includes(mat))throw Error('Неизвестный материал');
@@ -187,13 +205,14 @@ export function createCharacter(canvas){
     actor.pose(cfg.phase*3.18,false,null,0,.5,null,null,{clip:cfg.clip,phase:cfg.phase});
     actor.inspect(cfg.yaw*Math.PI/180);
     const only=isolated!==null;
-    const subset=state.meshes.filter(m=>(m.visible=!only||isolated.includes(m)));
+    const subset=only?isolated:state.meshes;
+    for(const m of state.meshes)m.visible=!only||isolated.includes(m);
     shadow.visible=!only&&cfg.shadow>0;rig.atmosphere.catcher.visible=!only&&quality==='high'&&cfg.shadow>0;
     helper.visible=style==='rig';
     scene.updateMatrixWorld(true);
     const beast=cfg.who==='scavenger',aspect=width/height;
     let center=new T.Vector3(0,beast?.91:.94,0);
-    let span=Math.max(beast?2.16:2.12,(beast?1.63:1.23)/aspect);
+    let span=Math.max(beast?2.32:2.29,(beast?1.63:1.23)/aspect);
     if(only||fit){
       const b=extent(subset),size=b.getSize(new T.Vector3());
       center=b.getCenter(center);span=Math.max(.06,size.y,size.x/aspect,size.z*.26)*1.13;
@@ -203,13 +222,20 @@ export function createCharacter(canvas){
     span/=cfg.zoom;
     Object.assign(camera,{top:span/2,bottom:-span/2,left:-span*aspect/2,right:span*aspect/2});
     camera.position.copy(center).add(new T.Vector3(0,.52,8));camera.lookAt(center);camera.updateProjectionMatrix();
-    scene.overrideMaterial=style==='clay'?clay:style==='wire'?wire:null;
+    scene.overrideMaterial=style==='clay'?clay:style==='wire'?undercoat:null;
     const ground=rig.atmosphere.catcher;
     // A material override must never turn the two shadow planes into solid meshes.
     if(scene.overrideMaterial)ground.visible=shadow.visible=false;
-    try{renderer.render(scene,camera);}
+    try{
+      renderer.render(scene,camera);
+      if(style==='wire'){
+        renderer.autoClear=false;
+        scene.overrideMaterial=wire;
+        renderer.render(scene,camera);
+      }
+    }
     finally{
-      scene.overrideMaterial=null;
+      renderer.autoClear=true;scene.overrideMaterial=null;
       for(const m of state.meshes)m.visible=true;
     }
     return canvas;

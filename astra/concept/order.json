@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "who": "scavenger",
+  "title": "Падальщик · дозорный",
+  "shape": {
+    "skull": 0.48, "brow": 0.72, "jaw": 0.64, "snout": 0.43,
+    "shoulders": 0.79, "hump": 0.49, "asym": -0.5,
+    "waist": -0.51, "elbows": 0.55, "talons": 0.74, "ribs": 0.5
+  },
+  "hidden": ["ScavengerHood", "Cowl"],
+  "materials": {
+    "scavenger_cloth": {"tint":"#8c8584"},
+    "spatial_scavenger": {"tint":"#ccd1ce","normal":1.36}
+  },
+  "clip": "Guard",
+  "phase": 0.73,
+  "yaw": 34,
+  "ao": 0.72,
+  "key": "#c3dbf3",
+  "power": 3.1,
+  "rim": "#ff7445",
+  "edge": 5.2
+}

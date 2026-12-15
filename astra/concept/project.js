@@ -55,6 +55,7 @@ export function validate(data){
     for(const [k,v] of Object.entries(mat)){
       ok(Object.hasOwn(paintDefaults,k));
       if(k==='tint')ok(color(v));
+      else if(k==='finish')ok(['off','textile','leather'].includes(v));
       else range(k,v);
     }
   }
