@@ -1,3 +1,4 @@
+import {decodeSafeImage} from './safe-image.js';
 // A6: deterministic LDR image statistics. This is a lighting suggestion,
 // not inverse rendering or a recovered HDR light field.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -55,7 +56,7 @@ export function analyzeLight(data,w,h){
    median:round(median),highlight:round(high),mean:round(mean)};
 }
 export async function analyzeImage(url){
- const img=new Image();img.src=url;await img.decode();
+ const img=await decodeSafeImage(url);
  const c=document.createElement('canvas'),s=Math.min(1,192/Math.max(img.naturalWidth,img.naturalHeight));
  c.width=Math.max(4,Math.round(img.naturalWidth*s));c.height=Math.max(4,Math.round(img.naturalHeight*s));
  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,c.width,c.height);
