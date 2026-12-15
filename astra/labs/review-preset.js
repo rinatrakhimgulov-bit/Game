@@ -7,8 +7,8 @@ export const clinicReview=Object.freeze({
  'volume-smoke':.48,'volume-beam':.38,'surface-wetness':.8,'fixture-light':.42,
  'prop-x':-.91,'prop-z':.8
 });
-export function reviewPreset(tier){
+export function reviewPreset(tier,art=false){
  if(!['high','mobile'].includes(tier))throw Error('Unknown review tier');
- return {tier,values:{...clinicReview,...(tier==='mobile'?{fog:.15,reflection:.42,'volume-smoke':.38,'volume-beam':.28,rain:.58}: {})},
- quality:tier,performance:tier==='mobile'?'balanced':'full',geometry:'clinic'};
+ return {tier,values:{...clinicReview,...(tier==='mobile'?{fog:.15,reflection:.42,'volume-smoke':.38,'volume-beam':.28,rain:.58}: {}),...(art?{fog:.12,rays:.10,glow:.10,'frame-span':1.10,'light-mix':.22,'fixture-light':.25}: {})},
+ quality:tier,performance:tier==='mobile'?'balanced':'full',geometry:art?'off':'clinic',art};
 }
