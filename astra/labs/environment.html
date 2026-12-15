@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Astra · Environment A7</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
+<title>Astra · Environment A8</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
 <body data-lab="environment">
-<header><div><b>ASTRA</b><span> / ENVIRONMENT A7</span></div><small>DEV · Лаборатория окружения</small></header>
+<header><div><b>ASTRA</b><span> / ENVIRONMENT A8</span></div><small>DEV · Лаборатория окружения</small></header>
 <main><section class="view"><div id="stage" aria-label="Арена с живыми 3D-моделями"></div>
 <div class="below"><span id="status" role="status">Загрузка моделей…</span><button id="pause">Пауза</button></div></section>
 <aside><h2>Производительность A7</h2>
@@ -15,6 +15,12 @@
 <label>Кадр<select id="aspect"><option value="wide">Горизонтальный</option><option value="portrait">Вертикальный</option></select></label>
 <label>Линия пола <input id="floor" type="range" min=".42" max=".9" step=".01" value=".79"></label>
 <label>Кадрирование по высоте<input id="crop" type="range" min="0" max="100" step="1" value="60"></label>
+<h2>Композиция A8</h2>
+<label>Масштаб кадра<input id="frame-span" type="range" min=".85" max="1.35" step=".01" value="1"></label>
+<button id="clinic-look">Пресет · Медкомплекс 16:9</button>
+<p>Пресет оставляет больше пространства над персонажами и перед ними. Для горизонтального оригинала загрузите свой фон.</p>
+<button id="capture">Сохранить чистый кадр PNG</button>
+<p id="capture-info" role="status"></p>
 <h2>Глубина окружения</h2>
 <label>Параллакс<input id="depth-enabled" type="checkbox" checked></label>
 <label>Глубина<input id="depth-amount" type="range" min="0" max="1" step=".01" value=".45"></label>
