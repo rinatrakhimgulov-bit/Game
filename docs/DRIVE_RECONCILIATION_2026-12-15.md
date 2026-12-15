@@ -65,3 +65,8 @@ Baseline 9a6fd266e5d4cce646273fd8079a9f2bb7004211. Latest baseline CI run 495031
 - S4.2 remains frozen per owner decision; no accepted grasp, no rejected meshes installed, no active runtime change. Historical recipes require source-path rebinding and compatibility testing; H1 original independent audit has historical Game-M9 root. The recovered tools are source-preserved, not certified executable on U1. Original archives retain inputs/reports.
 - No Claude branch read or modified for this follow-up. No new development branch.
 - Remaining S1–S5.1 and other full backup content reconciliation is open. Do not equate source preservation, numerical tests, and visually approved production functionality.
+
+## U1 native research integration
+- Restored files now have one common workshop launcher: python factory/workshop.py research list. All eight entrypoints are registered and included in the unified source archive. Browser engine distribution includes the native tools index and manifest, with explicit local Python instructions; it does not pretend to execute VTK in Safari.
+- Human recipe staging uses the archived S4.2 socket seeds, current asset paths, and explicit fresh output. H1 adapter rebinds the historic repository root without mutating the preserved original source. Both are research only, no automatic installation.
+- New mandatory CI checks the actual CLI imports via --help for all eight tools, plus native recipe preparation on installed U1 assets. These are entrypoint tests, not evidence that the full historical solvers produce accepted models. Full numerical and visual trials remain open. No Claude branches touched.
