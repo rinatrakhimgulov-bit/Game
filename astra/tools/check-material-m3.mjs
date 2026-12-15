@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {filmSettings,filmProfiles} from '../src/water-film.js';
+import {createMicroDetail} from '../src/micro-detail.js';
+assert.deepEqual(filmSettings({enabled:true,amount:2,runoff:-1,time:12}),{enabled:true,amount:1,runoff:0,time:12});
+assert(filmProfiles[2].roughness>filmProfiles[4].roughness);
+const m=new T.MeshStandardMaterial();m.name='fabric';const g=new T.Group();g.add(new T.Mesh(new T.BoxGeometry(),m));
+const hook=m.onBeforeCompile,key=m.customProgramCacheKey,c=createMicroDetail();c.attach([g]);
+const shader=()=>({vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}});
+c.configureFilm({enabled:true,amount:.8,runoff:.5,time:1});const a=shader();m.onBeforeCompile(a,null);
+assert(a.fragmentShader.includes('float m3Film=')&&!a.fragmentShader.includes('float m2Fine='));
+const ver=m.version;c.configureFilm({enabled:true,amount:.9,runoff:.5,time:2});assert.equal(m.version,ver);assert.equal(a.uniforms.m3Time.value,2);
+c.configure({enabled:true,strength:.8,grime:.5});const b=shader();m.onBeforeCompile(b,null);
+assert(b.fragmentShader.indexOf('float m3Film=')>b.fragmentShader.indexOf('float m2Fine='));
+c.configureFilm({enabled:false});const d=shader();m.onBeforeCompile(d,null);assert(!d.fragmentShader.includes('float m3Film=')&&d.fragmentShader.includes('float m2Fine='));
+c.configure({enabled:false});assert.equal(m.onBeforeCompile,hook);assert.equal(m.customProgramCacheKey,key);
+console.log('M3 independent shader variant and restoration tests passed');
