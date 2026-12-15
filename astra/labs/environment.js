@@ -105,7 +105,7 @@ $('device-start').onclick=()=>{
  const signature=reviewSignature(),b=budget.stats(),r=stage.renderStats();
  deviceReview.start({signature,tier:reviewTier,fpsCap:b.fpsCap,scale:b.scale,width:r.width,height:r.height,
  location:$('background').value,localBackground:!!blob,depthFallback:!backdrop.ready||!!depthError,viewport:{width:innerWidth,height:innerHeight},
- devicePixelRatio:window.devicePixelRatio,materials:m5?.stats()??null,settings:settings(),depth:depthSettings(),startedAt:new Date().toISOString()});
+ devicePixelRatio:window.devicePixelRatio,grade:gradeOptions(),materials:m5?.stats()??null,settings:settings(),depth:depthSettings(),startedAt:new Date().toISOString()});
  showDeviceReview();
 };
 $('device-save').onclick=()=>{
@@ -284,7 +284,7 @@ $('auto-light').onchange=()=>paintAt(clock);
 $('light-mix').oninput=()=>paintAt(clock);
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Продолжить':'Пауза';};
 $('reset').onclick=()=>{reviewTier=null;$('review-info').textContent='Контрольный режим';setReviewView(false);$('enabled').checked=true;$('motion').checked=true;$('volume-smoke').value=0;$('volume-beam').value=0;$('geometry-mode').value='off';$('puddle-mask').checked=false;$('puddle-amount').value=.70;$('weather-interaction').checked=false;$('surface-wetness').value=.65;$('fixture-light').value=.35;$('prop-x').value=-.91;$('prop-z').value=.8;$('performance-mode').value='full';budget.setMode('full');$('frame-span').value=1;previousPaint=null;$('auto-light').checked=false;$('light-mix').value=.75;$('depth-enabled').checked=true;$('depth-amount').value=.45;$('camera-x').value=0;$('camera-y').value=0;$('depth-debug').checked=false;backdrop.clearDepth();$('depth-file').value='';$('fog').value=.65;$('rays').value=.45;$('glow').value=.35;$('weather-preset').value='clear';for(const k of ['rain','smoke','ash','embers','wind'])$(k).value=0;$('reflection').value=.60;$('roughness').value=.65;$('crop').value=60;$('floor').value=$('aspect').value==='portrait'?'.66':'.79';$('quality').value='high';background();mount();};
-$('save').onclick=()=>{const data={version:1,reviewTier,objects:stage?.getGeometryLayout()??[],performance:budget.stats(),location:$('background').value,localBackground:!!blob,aspect:$('aspect').value,floor:+$('floor').value,frameSpan:+$('frame-span').value,crop:+$('crop').value,quality:$('quality').value,depth:{...depthSettings(),custom:backdrop.custom},...settings()};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='astra-environment-a12.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
+$('save').onclick=()=>{const data={version:1,grade:gradeOptions(),reviewTier,objects:stage?.getGeometryLayout()??[],performance:budget.stats(),location:$('background').value,localBackground:!!blob,aspect:$('aspect').value,floor:+$('floor').value,frameSpan:+$('frame-span').value,crop:+$('crop').value,quality:$('quality').value,depth:{...depthSettings(),custom:backdrop.custom},...settings()};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='astra-environment-a12.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
 window.environmentLab={cinematic,gradeOptions,sceneMaterials:m5,devicePair,showM5,get ready(){return !!request?.ready&&!busy&&(!m5||m5Ready);},get stage(){return stage;},get depthError(){return depthError?.message||null;},get lightProfile(){return lightProfile;},paintAt,applyReview,setReviewView,get reviewTier(){return reviewTier;},get backdrop(){return backdrop;},captureFrame,performance:()=>budget.stats(),benchmark:()=>benchmark(stage,paintAt),stop(){cancelPair('Рендер остановлен');stopped=true;cancelAnimationFrame(frame);if(deviceReview.active){deviceReview.cancel('Рендер остановлен');showDeviceReview();}},settings};
 host.style.backgroundImage='url("'+catalog.arenas[$('background').value].map+'")';
 try{stage=await prepare(()=>request,(_,canvas)=>host.prepend(canvas),()=>{status.textContent='3D: потерян контекст WebGL';if(deviceReview.active){deviceReview.cancel('Потерян контекст WebGL');showDeviceReview();}});await mount();}
@@ -298,7 +298,7 @@ if(m5&&request?.ready){
   if(deviceReview.active){deviceReview.cancel('Запущено A/B');showDeviceReview();}
   pairPrevious=$('m5-enabled').checked;pairClock=0;pairLastPhase='baseline';$('m5-enabled').checked=false;syncM5();
   paintAt(0);const b=budget.stats(),r=stage.renderStats();
-  devicePair.start({signature:pairSignature(),fpsCap:b.fpsCap,scale:b.scale,width:r.width,height:r.height,quality:$('quality').value,localBackground:!!blob,viewport:{width:innerWidth,height:innerHeight},devicePixelRatio:window.devicePixelRatio,settings:settings(),materials:{...m5.stats(),enabled:undefined},startedAt:new Date().toISOString()});showPair();
+  devicePair.start({signature:pairSignature(),fpsCap:b.fpsCap,scale:b.scale,width:r.width,height:r.height,quality:$('quality').value,localBackground:!!blob,viewport:{width:innerWidth,height:innerHeight},devicePixelRatio:window.devicePixelRatio,grade:gradeOptions(),settings:settings(),materials:{...m5.stats(),enabled:undefined},startedAt:new Date().toISOString()});showPair();
  };
  $('m5-device-save').onclick=()=>{const r=devicePair.result;if(r?.status!=='complete')return;const u=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='astra-m5-device-ab.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
  $('m5-original').onclick=()=>{cancelPair('Изменены материалы');$('m5-enabled').checked=false;paintAt(clock);showM5();};
@@ -313,7 +313,7 @@ if(m5&&request?.ready){
   try{
    const compare=enabled=>{$('m5-enabled').checked=enabled;paintAt(clock);return benchmark(stage,paintAt,12);};
    const a=compare(false),b=compare(true);
-   pairedReport={version:'M5',environment:settings(),materials:m5.stats(),localBackground:!!blob,quality:$('quality').value,mode:budget.stats().mode,baseline:a,enhanced:b,completionDeltaMs:b.completionMedianMs-a.completionMedianMs};
+   pairedReport={version:'M5',grade:gradeOptions(),environment:settings(),materials:m5.stats(),localBackground:!!blob,quality:$('quality').value,mode:budget.stats().mode,baseline:a,enhanced:b,completionDeltaMs:b.completionMedianMs-a.completionMedianMs};
    $('m5-bench-info').textContent='Завершение кадра: '+a.completionMedianMs.toFixed(1)+' → '+b.completionMedianMs.toFixed(1)+' мс · Δ '+pairedReport.completionDeltaMs.toFixed(1)+' мс';
    $('m5-export').disabled=false;
   }catch(e){$('m5-bench-info').textContent=e.message;}
