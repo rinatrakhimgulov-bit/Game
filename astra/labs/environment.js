@@ -153,9 +153,9 @@ $('clinic-look').onclick=()=>{
   $('weather-preset').value='clear';$('quality').value='high';background();mount();
 };
 let reviewTier=null;
-async function applyReview(tier){
+async function applyReview(tier,art=false){
  if(busy||!stage||!request?.ready)return false;
- const p=reviewPreset(tier);
+ const p=reviewPreset(tier,art);
  $('aspect').value='wide';host.classList.remove('portrait');
  for(const [k,v] of Object.entries(p.values))$(k).value=v;
  $('enabled').checked=true;$('motion').checked=true;$('auto-light').checked=true;
@@ -164,11 +164,12 @@ async function applyReview(tier){
  $('weather-preset').value='custom';$('quality').value=p.quality;
  $('performance-mode').value=p.performance;budget.setMode(p.performance);previousPaint=null;
  reviewTier=tier; background();await mount();
- $('review-info').textContent=tier==='high'?'High · полный профиль сцены':'Mobile · облегчённый профиль сцены';
+ $('review-info').textContent=art?'Художественный профиль · '+tier+' · без тестовых блоков':tier==='high'?'High · полный профиль сцены':'Mobile · облегчённый профиль сцены';
  return !!request?.ready;
 }
 $('review-high').onclick=()=>applyReview('high');
 $('review-mobile').onclick=()=>applyReview('mobile');
+$('review-art').onclick=()=>applyReview($('quality').value==='mobile'?'mobile':'high',true);
 function setReviewView(value){
  document.body.classList.toggle('review-view',value);
  $('review-view').textContent=value?'Настройки':'Чистая арена';
