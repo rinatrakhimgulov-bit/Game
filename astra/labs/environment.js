@@ -4,6 +4,7 @@ import {analyzeImage} from './light-analysis.js';
 import {createFrameBudget,benchmark} from './frame-budget.js';
 import {reviewPreset} from './review-preset.js';
 import {createDeviceReview} from './device-review.js';
+import {readBackground,saveBackground,clearBackground} from './background-cache.js';
 const $=id=>document.getElementById(id);
 const {prepare,catalog,wardrobe,opponent}=window.Astra.lab;
 const host=$('stage'),status=$('status');
@@ -124,21 +125,52 @@ async function mount(){
       environment:settings(),environmentFloor:+$('floor').value,
       atmosphere:quality==='off'?null:{preset:'clinic',quality}};
     if(!request.set||!request.foe)throw Error('Не найдены модели в каталоге');
-    await stage.mount(request);status.textContent='3D-сцена готова · Environment A12.1';
+    await stage.mount(request);status.textContent='3D-сцена готова · Environment A12.3';
   }catch(e){status.textContent='3D: '+e.message;console.error(e);}
   finally{busy=false;paintAt(clock);}
 }
 function release(){if(blob){URL.revokeObjectURL(blob);blob=null;}}
+let backgroundSerial=0,cacheQueue=Promise.resolve();
+function cacheWrite(task){
+ const next=cacheQueue.then(task,task);cacheQueue=next.catch(()=>{});return next;
+}
+async function validateBackground(file){
+ if(!(file instanceof Blob)||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>16*1024*1024)throw Error('PNG/JPEG/WebP до 16 МиБ');
+ const url=URL.createObjectURL(file);
+ try{const img=await decodeSafeImage(url);if(img.naturalWidth*img.naturalHeight>16000000)throw Error('Слишком большое изображение');return url;}
+ catch(e){URL.revokeObjectURL(url);throw e;}
+}
 $('file').onchange=async e=>{
-  const file=e.target.files[0];if(!file)return;
-  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>16*1024*1024){status.textContent='PNG/JPEG/WebP до 16 МиБ';return;}
-  const url=URL.createObjectURL(file);
-  try{const img=new Image();img.src=url;await img.decode();
-    if(img.naturalWidth*img.naturalHeight>16000000)throw Error('Слишком большое изображение');
-    release();blob=url;background();status.textContent='Локальный фон: '+file.name;
-  }catch(e){URL.revokeObjectURL(url);status.textContent=e.message;}
+ const file=e.target.files[0];if(!file)return;
+ const serial=++backgroundSerial,location=$('background').value;
+ try{
+  const url=await validateBackground(file);
+  if(serial!==backgroundSerial){URL.revokeObjectURL(url);return;}
+  release();blob=url;background();
+  $('background-cache-info').textContent='Локальный фон: '+file.name;
+  try{await cacheWrite(()=>saveBackground(file,location));if(serial===backgroundSerial)$('background-cache-info').textContent='Сохранено в браузере: '+file.name;}
+  catch(e){if(serial===backgroundSerial)$('background-cache-info').textContent='Фон загружен, но сохранение недоступно';}
+ }catch(e){if(serial===backgroundSerial)$('background-cache-info').textContent=e.message;}
 };
-$('background').onchange=()=>{release();$('file').value='';background();mount();};
+async function forgetBackground(){
+ const serial=++backgroundSerial;release();$('file').value='';background();
+ $('background-cache-info').textContent='Стандартный фон';
+ try{await cacheWrite(clearBackground);}
+ catch(e){if(serial===backgroundSerial)$('background-cache-info').textContent='Фон сброшен, но очистка хранилища недоступна';}
+}
+$('background-clear').onclick=forgetBackground;
+$('background').onchange=()=>{forgetBackground();mount();};
+async function restoreBackground(){
+ const serial=backgroundSerial;
+ try{
+  const saved=await readBackground();if(!saved||serial!==backgroundSerial)return;
+  const url=await validateBackground(saved.file);
+  if(serial!==backgroundSerial){URL.revokeObjectURL(url);return;}
+  if(Object.hasOwn(catalog.arenas,saved.location))$('background').value=saved.location;
+  release();blob=url;background();
+  $('background-cache-info').textContent='Восстановлен из браузера: '+saved.name;
+ }catch(e){if(serial===backgroundSerial)$('background-cache-info').textContent='Локальное хранилище недоступно · стандартный фон';}
+}
 $('crop').oninput=background;
 $('frame-span').oninput=()=>paintAt(clock);
 $('aspect').onchange=()=>{host.classList.toggle('portrait',$('aspect').value==='portrait');$('floor').value=$('aspect').value==='portrait'?'.66':'.79';paintAt(clock);};
@@ -225,4 +257,4 @@ window.environmentLab={get ready(){return !!request?.ready&&!busy;},get stage(){
 host.style.backgroundImage='url("'+catalog.arenas[$('background').value].map+'")';
 try{stage=await prepare(()=>request,(_,canvas)=>host.prepend(canvas),()=>{status.textContent='3D: потерян контекст WebGL';if(deviceReview.active){deviceReview.cancel('Потерян контекст WebGL');showDeviceReview();}});await mount();}
 catch(e){status.textContent='3D: '+e.message;console.error(e);}
-initDepth();background();frame=requestAnimationFrame(tick);
+initDepth();background();await restoreBackground();frame=requestAnimationFrame(tick);
