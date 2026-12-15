@@ -14,7 +14,7 @@ def glb(path):
     assert magic==b"glTF" and version==2 and total==len(b) and kind==b"JSON"
     doc=json.loads(b[20:20+n])
     k,tag=struct.unpack_from("<I4s",b,20+n)
-    assert tag==b"BIN\\0" and k==len(b)-28-n
+    assert tag==bytes((66,73,78,0)) and k==len(b)-28-n
     return doc,b[28+n:]
 
 job=load(ROOT/"recipes/neo-ravager-a61.json")
