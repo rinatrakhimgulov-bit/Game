@@ -100,7 +100,7 @@ export function createWeather(scene){
    state=weatherSettings(options);
    group.visible=!!(state.rain||state.smoke||state.ash||state.embers);
    for(const [name,s] of Object.entries(streams)){
-     const strength=name==='ripples'?state.rain:state[name];
+     const strength=name==='ripples'?(options?.puddleMask===true?0:state.rain):state[name];
      s.points.visible=strength>0;
      s.points.geometry.setDrawRange(0,strength?Math.ceil(s.count*(state.mobile?.38:1)*(.35+.65*strength)):0);
      s.points.material.uniforms.strength.value=strength;
