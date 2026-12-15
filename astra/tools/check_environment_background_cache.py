@@ -19,11 +19,11 @@ def proof(page,url,out):
     page.locator('#file').set_input_files(fixture)
     page.wait_for_function("document.getElementById('background-cache-info').textContent.includes('Сохранено в браузере')")
     page.wait_for_function("environmentLab.backdrop.ready && environmentLab.lightProfile && document.getElementById('stage').style.backgroundImage.includes('blob:')")
-    page.reload()
+    page.goto(url+'/environment.html?review=art-mobile')
     page.wait_for_function("document.getElementById('background-cache-info').textContent.includes('Восстановлен из браузера')")
     ready()
-    page.click('#review-art')
-    page.wait_for_function('environmentLab.ready')
+    assert page.evaluate("environmentLab.reviewTier==='mobile' && environmentLab.performance().scale===.82")
+    assert page.evaluate("Number(document.getElementById('depth-amount').value)===0")
     data=page.evaluate("""async()=>{
       const style=document.getElementById('stage').style.backgroundImage;
       const url=style.slice(5,-2);
