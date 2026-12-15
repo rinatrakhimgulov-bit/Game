@@ -314,7 +314,7 @@ export function fighter(model, clips, enemy, spec) {
     }
     mixer.update(0);
     // Strict idle-only layer: attack/reaction/inspection remains the authored pose.
-    if(arena&&!event&&!outcome&&!inspection)breathing.apply(clock,motion,1,enemy?.37:0);
+    if(arena&&!event&&!outcome&&!inspection)breathing.apply(clock,motion,1,enemy ? .37 : 0);
     correct();
     model.rotation.y = arena ? sign * (enemy ? 1.26 : 1.32) : 0.245;
     model.rotation.y -= sign * (0.7 * fall + (outcome && !fallen ? 0.48 * mix : 0));
