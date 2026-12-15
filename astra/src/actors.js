@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {createBreathing} from './breathing.js';
+import {createSupportGuard} from './support-guard.js';
 import { correctiveDriver } from './correctives.js';
 // A short mantle suspended between shoulder joints. Rows trail behind the
 // moving chest with increasing lag and a ragged hem, in character space.
@@ -106,6 +107,7 @@ export function fighter(model, clips, enemy, spec) {
   const cape = enemy ? null : mantle(model, bone);
   const mixer = new T.AnimationMixer(model);
   const breathing=createBreathing(model,spec);
+  const support=createSupportGuard(model,spec);
   const correct = correctiveDriver(model);
   const actions = new Map();
   for (const clip of clips) {
@@ -259,7 +261,7 @@ export function fighter(model, clips, enemy, spec) {
   }
   const side = enemy ? 'enemy' : 'hero';
   function pose(clock, arena, event, t, c, outcome, hybridX, inspection, motion) {
-    breathing.restore();
+    breathing.restore();support.restore();
     const sign = enemy ? -1 : 1;
     const active = event?.actor === side;
     const attack = event?.kind === 'attack';
@@ -315,6 +317,8 @@ export function fighter(model, clips, enemy, spec) {
     mixer.update(0);
     // Strict idle-only layer: attack/reaction/inspection remains the authored pose.
     if(arena&&!event&&!outcome&&!inspection)breathing.apply(clock,motion,1,enemy ? .37 : 0);
+    // Preserve the authored contact and both endpoints; intervene only in an active attack.
+    if(arena&&attack&&active&&!outcome&&!inspection){const distance=Math.abs(t-c);const weight=ease(distance/.06)*ease(t/.06)*ease((1-t)/.06);support.apply(motion,weight);}
     correct();
     model.rotation.y = arena ? sign * (enemy ? 1.26 : 1.32) : 0.245;
     model.rotation.y -= sign * (0.7 * fall + (outcome && !fallen ? 0.48 * mix : 0));
@@ -334,6 +338,7 @@ export function fighter(model, clips, enemy, spec) {
     animations: clips,
     pose,
     breathingStats:breathing.stats,
+    supportStats:support.stats,
     edge(out) {
       if (!length) return false;
       socket.localToWorld(out.set(0, length, 0));
