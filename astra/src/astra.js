@@ -308,4 +308,4 @@ function battle(now, playing, outcome, timing, progress) {
 }
 function battleMode() { return current?.view === 'battle' ? current.mode : 'legacy'; }
 window.Astra = { present, battle, battleMode, prewarm, hasOpponent: id => !!opponent(id) };
-if (document.body.dataset.lab) window.Astra.lab = { prepare, catalog, wardrobe, opponent };
+if (document.body.dataset.lab) window.Astra.lab = { prepare, catalog, wardrobe, opponent, loadAuthoring: () => import(new URL('authoring.js', document.baseURI).href) };
