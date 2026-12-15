@@ -25,3 +25,7 @@ Retain existing Character Studio stage labels. Atmosphere A1 is a parallel exper
 4. Save each checkpoint on GitHub (commit and recoverable backup), document actual test outcomes and supply intermediate files/actual engine screenshots for owner inspection. Distinguish generated concept art from actual output and proposed functions from verified functions. No untested claims of visual quality or mobile performance. GitHub Actions artifacts expire; retain durable source refs and separate backup copies as appropriate.
 
 Current checkpoint: S5.2 validation pending, A1 implementation pending validation, S5.3 not started. No runtime tests executed by this documentation update.
+
+## Follow-up on the separate character branch
+
+The owner prioritized 3D character creation and deferred backgrounds. The original checkpoint above is historical. See [runtime checks on the repaired models and A1](astra/a2/README.md) and [Character Studio S5.3](CHARACTER_STUDIO_S5_3.md) for the implemented tools, DEV link and remaining limits. Device performance and artistic acceptance remain open.
