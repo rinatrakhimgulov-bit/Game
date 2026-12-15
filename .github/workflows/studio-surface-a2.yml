@@ -1,0 +1,78 @@
+name: Astra Studio Surface A2
+on:
+  push:
+    branches: [astra/studio-surface-a2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/astra/studio-surface-a2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check parametric geometry and recipe contract
+        run: |
+          node astra/tools/check-studio-a1.mjs
+          node astra/tools/check-studio-a2.mjs
+      - name: Build isolated workshop
+        working-directory: astra
+        run: |
+          npm ci
+          mkdir -p dist-studio
+          cp studio/index.html dist-studio/index.html
+          npx --no-install esbuild studio/studio.js --bundle --format=esm --outfile=dist-studio/studio.js
+      - name: Browser, reference import and export tests
+        run: |
+          python3 -m pip install playwright==1.51.0 pillow
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+          python3 astra/tools/check_studio_a2.py review/studio-a2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Studio-A2-proof
+          path: review/studio-a2/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Studio-A2-workspace
+          path: astra/dist-studio/
+          if-no-files-found: error
+  preview:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          name: Studio-A2-workspace
+          path: web
+      - name: Publish isolated workshop
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag="astra-studio-${GITHUB_SHA}"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/workspace.index"
+          git -C web add -f --sparse --all .
+          tree=$(git write-tree --prefix=web/)
+          rev=$(git commit-tree "$tree" -m "Studio A2 from $GITHUB_SHA")
+          unset GIT_INDEX_FILE
+          if ! git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null; then
+            git push origin "$rev:refs/tags/$tag"
+          fi
+          echo "[Astra Studio A2](https://raw.githack.com/$GITHUB_REPOSITORY/$tag/index.html)" >> "$GITHUB_STEP_SUMMARY"
