@@ -1,6 +1,7 @@
 // M2: opt-in, pose-stable procedural microrelief and spatial grime.
 // No new geometry, texture allocations or passes. Preserve every existing GLTF shader hook.
 import {materialClass} from './material-calibration.js';
+import {filmSettings,filmProfiles,patchFilmShader} from './water-film.js';
 const groups={skin:1,cloth:2,leather:3,steel:4,bone:5};
 const unit=v=>Number.isFinite(v)?Math.max(0,Math.min(1,v)):0;
 export const microGroup=name=>groups[materialClass(name)]??0;
@@ -55,18 +56,23 @@ export function patchMicroShader(shader,u){
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=m2Perturb(normal,m2Relief*.00065);');
 }
 export function createMicroDetail(){
- const records=new Map();let enabled=false,settings={strength:0,grime:0};
- function setEnabled(on){
-  if(on===enabled)return;enabled=on;
+ const records=new Map();let variant=0,settings={strength:0,grime:0},film=filmSettings(null),microOn=false;
+ function updateVariant(){
+  const next=(microOn?1:0)|(film.enabled&&film.amount>0?2:0);
+  if(next===variant)return;variant=next;
   for(const [m,r] of records){
-   if(on){
-    m.onBeforeCompile=function(shader,renderer){r.hook.call(this,shader,renderer);patchMicroShader(shader,r.uniforms);};
-    m.customProgramCacheKey=()=>r.key+'|astra-m2-v1';
+   if(next){
+    m.onBeforeCompile=function(shader,renderer){
+     r.hook.call(this,shader,renderer);
+     if(next&1)patchMicroShader(shader,r.uniforms);
+     if(next&2)patchFilmShader(shader,r.filmUniforms);
+    };
+    m.customProgramCacheKey=()=>r.key+(next&1?'|astra-m2-v1':'')+(next&2?'|astra-m3-v1':'');
    }else{m.onBeforeCompile=r.hook;m.customProgramCacheKey=r.cacheKey;}
    m.needsUpdate=true;
   }
  }
- function restore(){setEnabled(false);records.clear();settings={strength:0,grime:0};}
+ function restore(){microOn=false;film=filmSettings(null);updateVariant();records.clear();settings={strength:0,grime:0};}
  function attach(roots){
   restore();
   for(const root of roots.filter(Boolean))root.traverse(o=>{
@@ -74,8 +80,10 @@ export function createMicroDetail(){
    for(const m of Array.isArray(o.material)?o.material:[o.material]){
     const g=microGroup(m?.name);
     if(!g||!m?.isMeshStandardMaterial||records.has(m))continue;
+    const p=filmProfiles[g];
     records.set(m,{hook:m.onBeforeCompile,cacheKey:m.customProgramCacheKey,key:m.customProgramCacheKey(),
-     uniforms:{m2Group:{value:g},m2Strength:{value:0},m2Grime:{value:0}}});
+     uniforms:{m2Group:{value:g},m2Strength:{value:0},m2Grime:{value:0}},
+     filmUniforms:{m3Amount:{value:0},m3Runoff:{value:0},m3Time:{value:0},m3Coverage:{value:p.coverage},m3Roughness:{value:p.roughness},m3Dark:{value:p.dark}}});
    }
   });
  }
@@ -85,7 +93,14 @@ export function createMicroDetail(){
    settings=next;
    for(const r of records.values()){r.uniforms.m2Strength.value=settings.strength;r.uniforms.m2Grime.value=settings.grime;}
   }
-  setEnabled(o?.enabled===true&&(settings.strength>0||settings.grime>0));
+  microOn=o?.enabled===true&&(settings.strength>0||settings.grime>0);updateVariant();
  }
- return {attach,restore,configure,stats:()=>({enabled,count:records.size,...settings})};
+ function configureFilm(o){
+  const n=filmSettings(o);
+  if(n.amount!==film.amount||n.runoff!==film.runoff||n.time!==film.time){
+   for(const r of records.values()){const u=r.filmUniforms;u.m3Amount.value=n.amount;u.m3Runoff.value=n.runoff;u.m3Time.value=n.time;}
+  }
+  film=n;updateVariant();
+ }
+ return {attach,restore,configure,configureFilm,filmStats:()=>({...film,enabled:!!(variant&2),count:records.size}),stats:()=>({enabled:!!(variant&1),count:records.size,...settings})};
 }
