@@ -11,8 +11,9 @@ dist = root / 'dist'
 subprocess.run([sys.executable, 'build.py'], cwd=root, check=True)
 out = root / 'dist-concept'
 shutil.copytree(dist, out, dirs_exist_ok=True)
-for name in ['concept.html', 'concept.css']:
+for name in ['concept.html', 'concept.css', 'image-import.js']:
     shutil.copyfile(source / name, out / name)
+shutil.copyfile(root/'assets/catalog.json',out/'wardrobe.json')
 shutil.copyfile(root/'node_modules/three-mesh-bvh/LICENSE',out/'bvh-LICENSE.txt')
 shutil.copytree(source/'pbr',out/'pbr',dirs_exist_ok=True)
 shutil.copytree(source/'scavenger',out/'scavenger',dirs_exist_ok=True)

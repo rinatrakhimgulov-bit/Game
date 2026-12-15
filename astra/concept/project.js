@@ -14,7 +14,7 @@ export const labels={
   ScavengerHood:'Капюшон',ScavengerMantle:'Нагрудный покров',ScavengerBelt:'Пояс',ScavengerLappets:'Лоскуты',
   Paws:'Стопы',Claws:'Когти',Digits:'Пальцы',Sinew:'Мышцы',Ribs:'Рёбра',Mandible:'Челюсть',Teeth:'Зубы',Mouth:'Ротовая полость',
   EyeSocket:'Глазницы',Iris:'Радужка',OrbitalRim:'Глазничный край',Maxilla:'Дёсны',Canines:'Клыки',
-  Masseter:'Мышцы челюсти',Flexors:'Сгибатели',Knuckles:'Костяшки',Cowl:'Складки капюшона',
+  Masseter:'Мышцы челюсти',Flexors:'Сгибатели',Knuckles:'Костяшки',Cowl:'Складки капюшона',Rags:'Рваные лоскуты',Rope:'Верёвка на поясе',
   scavenger_neck_sinews_0:'Сухожилия шеи',scavenger_clavicles_v1_0:'Ключицы',
   spatial_scavenger:'Кожа',scavenger_bone:'Кость',scavenger_cloth:'Ткань',scavenger_muscle:'Мышца',
   outlaw:'Кожа',female:'Кожа',default:'Снять',tacticalArmor:'Разгрузка',b214_vest:'Бронежилет',

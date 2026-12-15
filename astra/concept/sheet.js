@@ -59,7 +59,7 @@ export function sheet(engine,cfg){
   });
   section('05','МОДУЛИ КОМПЛЕКТА',924,1140);
   const groups=beast?[
-    ['Капюшон','Cowl','ScavengerHood'],['Оплечье','ScavengerMantle'],['Челюсть','Mandible','Teeth','Canines','Maxilla'],
+    ['Капюшон','Cowl','ScavengerHood','Rags','Rope'],['Оплечье','ScavengerMantle'],['Челюсть','Mandible','Teeth','Canines','Maxilla'],
     ['Рёбра','Ribs'],['Пояс','ScavengerBelt'],['Полы','ScavengerLappets'],['Когти','Claws'],['Сухожилия','Flexors','Sinew']
   ]:[
     ['Голова','Helmet','Visor','Comms','GuardMask','Breather'],['Броня','Hauberk','Webbing','Pauldrons','Carrier','Cowl','Harness'],

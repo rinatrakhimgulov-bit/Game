@@ -176,7 +176,7 @@ function update(){
     if(cfg.who==='scavenger'){
       section('Слои существа');
       group({all:'Все',skin:'Только тело',undress:'Без одежды'},'',k=>replace({
-        hidden:engine.parts.filter(n=>n!=='Organic'&&(k==='skin'||(k==='undress'&&/^(Scavenger|Cowl)/.test(n))))
+        hidden:engine.parts.filter(n=>n!=='Organic'&&(k==='skin'||(k==='undress'&&/^(Scavenger|Cowl|Rags|Rope)/.test(n))))
       }));
       for(const name of engine.parts.filter(n=>n!=='Organic').reverse()){
         toggle(labels[name]||name,!cfg.hidden.includes(name),y=>replace({

@@ -14,6 +14,7 @@ Object.assign(catalog.surfaces,draft.surfaces);
 const extras=Object.keys(modules);
 catalog.enemies.scavenger.base.push(...extras);
 catalog.surfaces.Cowl={...catalog.surfaces.scavenger_cloth};
+catalog.surfaces.Rags={...catalog.surfaces.scavenger_cloth};catalog.surfaces.Rope={...catalog.surfaces.scavenger_cloth};
 catalog.surfaces.Eyes={...catalog.surfaces.Eyes,color:'#fffcf2'};
 for(const k of ['OrbitalRim','Canines','Knuckles','Flexors','Masseter','Maxilla'])
   catalog.surfaces[k]={...catalog.surfaces.scavenger_bone};
@@ -40,7 +41,10 @@ export const lighting={
 };
 export function preset(who='scavenger'){
   return {version:1,who,title:subjects[who],shape:{...looks[who]},stamps:[],equipment:{...outfits.field},
-    hidden:[],materials:who==='scavenger'?{scavenger_cloth:{tint:'#a7a4aa'},scavenger_bone:{tint:'#dbd0c8'}}:{
+    hidden:[],materials:who==='scavenger'?{scavenger_cloth:{tint:'#a7a4aa'},scavenger_bone:{tint:'#dbd0c8'},
+      // S6.2: the reference skin is desaturated grey-brown; the baked map is far redder.
+      spatial_scavenger:{tint:'#a3b4b0'},scavenger_muscle:{tint:'#b7c3c3'},
+      Cowl:{tint:'#d8c7a8'},Rags:{tint:'#c9b08a'},Rope:{tint:'#b99c70'}}:{
       [who+'weave']:{finish:'textile'},[who+'shirt']:{finish:'textile'},
       [who+'vest']:{finish:'leather'},[who+'boots']:{finish:'leather'}
     },ao:0,clip:who==='scavenger'?'Guard':'StandBlade',phase:.28,
