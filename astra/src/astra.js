@@ -6,6 +6,7 @@ import { lightRig } from './light-rig.js';
 import { createEnvironmentEffects } from './environment-effects.js';
 import { createWetReflection } from './wet-reflection.js';
 import { createWeather } from './weather.js';
+import { createLightMatch } from './light-match.js';
 import { library, wardrobe, opponent } from './content.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,17 +31,20 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera();
   const strike = impact(scene);
-  const { key, rim, atmosphere } = lightRig(renderer, scene);
+  const rig = lightRig(renderer, scene);
+  const { key, rim, atmosphere } = rig;
+  const lightMatch = createLightMatch(renderer, rig);
   const environment = createEnvironmentEffects(scene);
   const reflection = createWetReflection(renderer, scene);
   const weather = createWeather(scene);
-  function configureEnvironment(options) { environment.configure(options); reflection.configure(options); weather.configure(options); }
+  function configureEnvironment(options) { environment.configure(options); reflection.configure(options); weather.configure(options); lightMatch.configure(options); }
   const load = library();
   let hero, enemy;
   function warm(set, foe) { return Promise.all([load(set), foe && load(foe)]); }
   async function mount(request) {
     const [main, rival] = await warm(request.set, request.foe);
     if (request !== getRequest()) return;
+    lightMatch.reset();
     atmosphere.reset();
     configureEnvironment(null);
     hero?.root.removeFromParent();
@@ -55,8 +59,9 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     rim.color.set(request.location?.rim ?? '#91ceff');
     if (request.view === 'battle' && !request.hybrid && !request.inspection) {
       atmosphere.apply(request.atmosphere ?? atmosphereOptions(window.location.search), [hero.root, enemy?.root]);
+      lightMatch.capture();
       configureEnvironment(request.environment);
-    }
+    } else { lightMatch.capture(); }
     onMount(request, canvas);
   }
   function paint(now, event, t = 0, c = 0.5, outcome = null) {
@@ -159,7 +164,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     weather.paint(camera, canvas.height, reduced.matches ? 0 : now / 1000);
     renderer.render(scene, camera);
   }
-  return { canvas, mount, paint, warm, setEnvironment: configureEnvironment, weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
+  return { canvas, mount, paint, warm, setEnvironment: configureEnvironment, lightStats: () => lightMatch.stats(), weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
 }
 
 function fail(error) {
