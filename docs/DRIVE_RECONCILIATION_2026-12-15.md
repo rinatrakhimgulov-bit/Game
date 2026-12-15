@@ -29,3 +29,21 @@ Drive M2 and E1 archives passed ZIP CRC; the following source files match unifie
 
 ## Integration rule
 A reusable tool is complete only when: source and provenance preserved; dependencies and interface documented; available from unified engine or its supported build pipeline; module tests and shared integration regression pass; backup/restore point recorded. Keep failed experiments separately; retain original artifacts until successful reconciliation. Treat this checklist as open until evidence exists, not as release certification.
+
+## Follow-up audit — Astra and own work only (2026-12-15)
+
+Scope: do not modify or import Claude branches. Baseline fa6b0cd4c2db1ca8b684eb003ac63b64e15bb159. The frozen inventory contains 63 Astra branches. Existing integrated S6.2 work predates this scope; it is not changed by this audit.
+
+- CRC checks passed for 5 additional Drive archives (M3, M4, M5, M6, M8).
+- Exact Git blob matches in the unified engine:
+  - M3 test articulated_hand.py b58a2660a3d1a3f9e25c39a66815044c3d07e8d5; job scavenger_hands.json b2f2e54e2d9c7fd07214ed2c6cfc56b7a15e1082.
+  - M5 articulated_hand.py 83af8317fb48bfaac7424f1e766ef464cd3d1a32 (newer than M3); grip_fit.py d7e58a6298e29ba2e8db856d091e34b01ad9c695; test b08012d0a71d2afc1c8dacadc0ffea7f7fd2013a.
+  - M4 grip_diagnostics.py 3531801973db1e026aeb8a0f94bec95d2b5fd023; test 0866828e3d6dc844f9c58286af6f3c9bd6400bce.
+  - M6 grip_opposition.py 63d95a920031c9403728db781176b840b6f3c227; test eb5449c65bac36e2561ae6c41b3ac22ba7278d6c.
+  - M8 head_neck.py d18c2eb7af451210ab99e66152b69e288099670c; test b6a244490e79e8ec47f6d9574dd886694b6bf0de.
+- M3/M5 common anatomy, motion, schema have newer blobs; do not overwrite. Historical source and archives remain preserved.
+- UV Gate source and tests now present byte-for-byte, factory/uv_gate.py and factory/test_uv_gate.py. Existing CI runs standalone gate.
+- R4.3 commit 02b6eb4951c46b519d035bc2449f2eac2d4fce95 is an ancestor of unified HEAD. Restored its synthetic regression in factory/tests/uv_repair.py, targeting current production code.
+- Added separate mandatory archive-tool CI job for M2, E1, M3, M4, M5, M6, M8 and R4.3. Preview publication requires that job to pass. Actual run outcome pending; these tests check tool contracts, not artistic acceptance.
+- M10.1 README/test report explicitly says 0/14 numerical acceptance, 62 poses per comparison, up to 240.35 mm head shift; do not install as production. Keep complete source archive with original assets and report in Drive and retain its link above for future research; M9 remains current. Not all archive bytes have been imported into Git.
+- Remaining Drive archives and all functional entry points still require content-level verification. No source assets or older backup branches removed.

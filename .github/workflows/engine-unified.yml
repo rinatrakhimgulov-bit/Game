@@ -126,8 +126,40 @@ jobs:
           name: Engine-U1-factory-proof
           path: review/
           if-no-files-found: warn
+  archived_tool_regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      VTK_SMP_MAX_THREADS: '2'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore shared assets and factory dependencies
+        run: |
+          python3 restore_r12.py
+          python -m pip install -r factory/requirements.txt
+      - name: Recovered archive tool regressions
+        run: |
+          set -o pipefail
+          mkdir -p review/archive-tools
+          for name in module_fusion external_glb articulated_hand grip_diagnostics grip_fit grip_opposition head_neck uv_repair; do
+            python "factory/tests/${name}.py" 2>&1 | tee "review/archive-tools/${name}.log" || exit $?
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Engine-U1-archive-tool-proof
+          path: review/archive-tools/
+          if-no-files-found: warn
   preview:
-    needs: [inventory,engine,factory]
+    needs: [inventory,engine,factory,archived_tool_regressions]
     permissions:
       contents: write
     runs-on: ubuntu-24.04
