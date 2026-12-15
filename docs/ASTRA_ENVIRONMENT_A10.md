@@ -1,0 +1,7 @@
+# Environment A10 — spatial scene geometry
+
+First authored geometry prototype. Eight simple concrete/steel props in the clinic preset plus a movable diagnostic block. Standard PBR materials, depth testing, cast/receive shadows in High and participation in the existing A3 planar reflection render. The ground remains an existing horizontal proxy. Geometry can be disabled; no game combat or character model changes.
+
+Custom layout JSON accepts an array or {"objects":[...]}, up to 48 objects, box/cylinder, concrete/darkConcrete/steel/rust. Each item has unique id, type, surface, position [x,y,z] in metres, size [width,height,depth] in metres and yaw in radians. Cylinder width/depth are diameters. Reject invalid finite values, duplicates, penetration through floor. Layout import uses local files, no external service. Settings export includes custom objects; built-in preset remains independent. X/Z sliders only move the diagnostic block. Simple proxy shapes are not reconstructed buildings, detailed art, walkable navigation or collision physics.
+
+Tests compare actual fixed-pose pixels for front vs rear object, check reset, custom import and validation, preserve A1–A9 regression. Visual acceptance, physical device performance, accurate depth-map-to-geometry reconstruction, and local weather collision remain outstanding. A11 must address weather interaction. The master development order is docs/ASTRA_GRAPHICS_ROADMAP.md. Claude's work and main branch unchanged.
