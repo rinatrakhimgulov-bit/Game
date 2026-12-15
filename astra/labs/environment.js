@@ -147,10 +147,11 @@ $('file').onchange=async e=>{
   const url=await validateBackground(file);
   if(serial!==backgroundSerial){URL.revokeObjectURL(url);return;}
   release();blob=url;background();
+  status.textContent='Локальный фон: '+file.name;
   $('background-cache-info').textContent='Локальный фон: '+file.name;
   try{await cacheWrite(()=>saveBackground(file,location));if(serial===backgroundSerial)$('background-cache-info').textContent='Сохранено в браузере: '+file.name;}
   catch(e){if(serial===backgroundSerial)$('background-cache-info').textContent='Фон загружен, но сохранение недоступно';}
- }catch(e){if(serial===backgroundSerial)$('background-cache-info').textContent=e.message;}
+ }catch(e){if(serial===backgroundSerial){$('background-cache-info').textContent=e.message;status.textContent=e.message;}}
 };
 async function forgetBackground(){
  const serial=++backgroundSerial;release();$('file').value='';background();
@@ -166,8 +167,10 @@ async function restoreBackground(){
   const saved=await readBackground();if(!saved||serial!==backgroundSerial)return;
   const url=await validateBackground(saved.file);
   if(serial!==backgroundSerial){URL.revokeObjectURL(url);return;}
+  const previous=$('background').value;
   if(Object.hasOwn(catalog.arenas,saved.location))$('background').value=saved.location;
   release();blob=url;background();
+  if(previous!==$('background').value&&stage&&request?.ready)await mount();
   $('background-cache-info').textContent='Восстановлен из браузера: '+saved.name;
  }catch(e){if(serial===backgroundSerial)$('background-cache-info').textContent='Локальное хранилище недоступно · стандартный фон';}
 }
