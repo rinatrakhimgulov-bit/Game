@@ -14,7 +14,10 @@ def proof(page,url,out):
     # Upload a different real bundled arena image using the same UI as a generated reference.
     src=Path(__file__).resolve().parents[1]/'dist/assets/environment/street.webp'
     assert src.is_file(),src
-    page.locator('#ingest-file').set_input_files(str(src))
+    # Crop the existing bundled portrait asset to a landscape test input; no generated art.
+    im=Image.open(src).convert('RGB');w,h=im.size;ch=round(w*9/16);y=(h-ch)//2
+    upload=out/'landscape-input.webp';im.crop((0,y,w,y+ch)).save(upload,'WEBP',quality=90)
+    page.locator('#ingest-file').set_input_files(str(upload))
     page.wait_for_function("environmentLab.ingestRecipe && environmentLab.ingestRecipe.source.sampleFingerprint!=="+json.dumps(base['source']['sampleFingerprint']))
     page.wait_for_function('environmentLab.backdrop.ready && environmentLab.lightProfile')
     initial=page.evaluate('environmentLab.ingestRecipe')
