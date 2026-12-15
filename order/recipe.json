@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "who": "scavenger",
+  "title": "Падальщик · дозорный",
+  "shape": {
+    "skull": 0.48,
+    "brow": 0.72,
+    "jaw": 0.64,
+    "snout": 0.43,
+    "shoulders": 0.79,
+    "hump": 0.49,
+    "asym": -0.5,
+    "waist": -0.51,
+    "elbows": 0.55,
+    "talons": 0.74,
+    "ribs": 0.5
+  },
+  "stamps": [],
+  "equipment": {
+    "armor": "tacticalArmor",
+    "weapon": "field_cleaver",
+    "feet": "survivor_feet",
+    "hands": "survivor_hands",
+    "legs": "survivor_legs"
+  },
+  "hidden": [
+    "ScavengerHood",
+    "Cowl"
+  ],
+  "materials": {
+    "scavenger_cloth": {
+      "tint": "#8c8584"
+    },
+    "spatial_scavenger": {
+      "tint": "#ccd1ce",
+      "normal": 1.36
+    }
+  },
+  "ao": 0.72,
+  "clip": "Guard",
+  "phase": 0.73,
+  "yaw": 34,
+  "zoom": 1,
+  "focus": "all",
+  "quality": "high",
+  "key": "#c3dbf3",
+  "rim": "#ff7445",
+  "angle": -44,
+  "elevation": 39,
+  "power": 3.1,
+  "edge": 5.2,
+  "env": 0.37,
+  "exposure": 1,
+  "shadow": 0.46
+}

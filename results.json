@@ -1,0 +1,32 @@
+{
+  "male": {
+    "triangles": 38704,
+    "vertices": 36309,
+    "bones": 55,
+    "clips": 26,
+    "samples": 35880,
+    "maxWeightError": 4.470348358154297e-08,
+    "bytes": 22045928,
+    "textures": 29
+  },
+  "scavenger": {
+    "triangles": 70066,
+    "vertices": 52233,
+    "bones": 49,
+    "clips": 13,
+    "samples": 32214,
+    "maxWeightError": 4.3879481381736696e-08,
+    "bytes": 20686368,
+    "textures": 27
+  },
+  "female": {
+    "triangles": 42268,
+    "vertices": 38679,
+    "bones": 55,
+    "clips": 26,
+    "samples": 36582,
+    "maxWeightError": 4.470348358154297e-08,
+    "bytes": 21661916,
+    "textures": 29
+  }
+}
