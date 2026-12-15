@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Astra · Environment A12.1</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
+<title>Astra · Environment A12.3</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
 <body data-lab="environment">
-<header><div><b>ASTRA</b><span> / ENVIRONMENT A12.1</span></div><small>DEV · Лаборатория окружения</small></header>
+<header><div><b>ASTRA</b><span> / ENVIRONMENT A12.3</span></div><small>DEV · Лаборатория окружения</small></header>
 <main><section class="view"><div id="stage" aria-label="Арена с живыми 3D-моделями"></div>
 <div class="below"><span id="status" role="status">Загрузка моделей…</span><div class="view-actions"><button id="device-start">Замер 20 с</button><button id="review-view" aria-pressed="false">Чистая арена</button><button id="pause">Пауза</button></div></div><div class="below"><span id="device-info" role="status">Замер частоты отправки кадров (не FPS дисплея).</span><button id="device-save" disabled>Отчёт JSON</button></div></section>
 <aside><h2>Профили сцены A12</h2>
@@ -18,6 +18,8 @@
 <p id="benchmark-info">CPU и завершение кадра измеряются отдельно. Это не FPS экрана.</p>
 <h2>Окружение</h2><label>Фон<select id="background"><option value="clinic">Медкомплекс</option><option value="street">Разрушенная улица</option></select></label>
 <label class="upload">Загрузить свой фон<input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<p id="background-cache-info" role="status">Стандартный фон. Загруженный файл сохраняется только в этом браузере.</p>
+<button id="background-clear">Вернуть стандартный фон</button>
 <label>Кадр<select id="aspect"><option value="wide">Горизонтальный</option><option value="portrait">Вертикальный</option></select></label>
 <label>Линия пола <input id="floor" type="range" min=".42" max=".9" step=".01" value=".79"></label>
 <label>Кадрирование по высоте<input id="crop" type="range" min="0" max="100" step="1" value="60"></label>
