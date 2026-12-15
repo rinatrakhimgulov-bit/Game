@@ -7,6 +7,7 @@ export function createMoisture(){
  function reset(){absorbed=0;film=0;elapsed=0;}
  function step(seconds,{rain=0,exposure=1,wind=0}={}){
   const dt=Number.isFinite(seconds)?Math.max(0,Math.min(3600,seconds)):0;
+  if(dt===0)return stats(); // Exact no-op, including invalid or zero elapsed time.
   const input=unit(rain)*unit(exposure),dry=1+.8*unit(wind);
   // Rain and drying compete continuously; retained moisture dries slower than surface water.
   const aIn=.16*input,aOut=.035*dry*(1-input);
