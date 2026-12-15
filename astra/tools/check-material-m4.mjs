@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {createMoisture} from '../labs/moisture.js';
+const a=createMoisture(),b=createMoisture(),w={rain:.85,exposure:1,wind:.2};
+const dry=a.stats();a.step(10,w);for(let i=0;i<600;i++)b.step(1/60,w);
+assert(Math.abs(a.stats().absorbed-b.stats().absorbed)<1e-10);
+assert(Math.abs(a.stats().film-b.stats().film)<1e-10);
+const wet=a.stats();assert(wet.film>wet.absorbed&&wet.absorbed>0);
+a.step(10,{rain:0,wind:.2});const after=a.stats();
+assert(after.absorbed>0&&after.absorbed<wet.absorbed);
+assert(after.film>0&&after.film<wet.film);
+assert(after.film/wet.film<after.absorbed/wet.absorbed);
+const shield=createMoisture();shield.step(10,{rain:1,exposure:0});assert.equal(shield.stats().film,0);
+const calm=createMoisture(),wind=createMoisture();calm.step(20,w);wind.step(20,w);calm.step(10,{rain:0});wind.step(10,{rain:0,wind:1});assert(wind.stats().absorbed<calm.stats().absorbed);
+a.step(-10,w);assert.deepEqual(a.stats(),after);
+a.reset();assert.deepEqual(a.stats(),dry);
+console.log({dry,wet,after});
