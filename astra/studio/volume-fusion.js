@@ -57,7 +57,10 @@ export function fuseVolumes(volumes,{resolution=84,blend=.012}={}){
  const positions=[],indices=[],uv=[],edges=new Map();
  function edge(a,b){
   const key=Math.min(a,b)*N+Math.max(a,b);let i=edges.get(key);if(i!==undefined)return i;
-  const p=at(a),q=at(b),t=field[a]/(field[a]-field[b]),r=p.map((v,k)=>v+(q[k]-v)*t);
+  // Keep intersections a small fraction of a cell away from its corners.
+  // This preserves the sign topology and shared edge indices while avoiding
+  // near-zero triangles and Float32 vertex collapse on small metric meshes.
+  const p=at(a),q=at(b),t=clamp(field[a]/(field[a]-field[b]),.005,.995),r=p.map((v,k)=>v+(q[k]-v)*t);
   i=positions.length/3;positions.push(...r);edges.set(key,i);return i;
  }
  function tri(a,b,c,inside,outside){
