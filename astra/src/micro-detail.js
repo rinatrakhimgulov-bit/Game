@@ -46,7 +46,7 @@ diffuseColor.rgb*=clamp(1.+m2Relief*.055-m2Patch*m2Dark,.65,1.08);
 roughnessFactor=clamp(roughnessFactor+m2Relief*.035+m2Patch*.11,.045,1.);
 `;
 export function patchMicroShader(shader,u){
- const required=[['vertexShader','#include <begin_vertex>'],['fragmentShader','#include <roughnessmap_fragment>'],['fragmentShader','#include <normal_fragment_maps>']];
+ const required=[['vertexShader','#include <begin_vertex>'],['fragmentShader','#include <roughnessmap_fragment>'],['fragmentShader','#include <normal_fragment_maps>'],['fragmentShader','void main() {']];
  for(const [k,s] of required)if(!shader[k].includes(s))throw Error('M2 unsupported shader: '+s);
  Object.assign(shader.uniforms,u);
  shader.vertexShader='varying vec3 m2Local;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nm2Local=position;');
@@ -66,7 +66,7 @@ export function createMicroDetail(){
    m.needsUpdate=true;
   }
  }
- function restore(){setEnabled(false);records.clear();}
+ function restore(){setEnabled(false);records.clear();settings={strength:0,grime:0};}
  function attach(roots){
   restore();
   for(const root of roots.filter(Boolean))root.traverse(o=>{
@@ -80,8 +80,11 @@ export function createMicroDetail(){
   });
  }
  function configure(o){
-  settings={strength:unit(o?.strength),grime:unit(o?.grime)};
-  for(const r of records.values()){r.uniforms.m2Strength.value=settings.strength;r.uniforms.m2Grime.value=settings.grime;}
+  const next={strength:unit(o?.strength),grime:unit(o?.grime)};
+  if(next.strength!==settings.strength||next.grime!==settings.grime){
+   settings=next;
+   for(const r of records.values()){r.uniforms.m2Strength.value=settings.strength;r.uniforms.m2Grime.value=settings.grime;}
+  }
   setEnabled(o?.enabled===true&&(settings.strength>0||settings.grime>0));
  }
  return {attach,restore,configure,stats:()=>({enabled,count:records.size,...settings})};
