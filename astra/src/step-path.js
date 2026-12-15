@@ -5,7 +5,7 @@ export function stepWindow(t,contact,leg,options={}){
  const c=clamp(contact),out=t<=c,u=out?(c?t/c:1):(c<1?(t-c)/(1-c):1);
  const first=(leg===0)===(options.rightFirst===true);
  const leading=out?first:!first,overlap=options.overlap??.15;
- const start=leading?0: .5-overlap,end=leading?.5+overlap:1;
+ const start=leading?0: .5-overlap,end=leading ? .5+overlap : 1;
  const phase=clamp((u-start)/(end-start));
  return {out,phase,progress:smooth(phase),lift:Math.sin(Math.PI*phase)**2,planted:phase===0||phase===1};
 }
