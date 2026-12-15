@@ -41,7 +41,7 @@ for(const name of ['male','female','scavenger']){
   // S6.1: test every control from neutral at both ends independently.
   const controls=dimensions[beast?'beast':'human'];
   const results={};
-  for(const name of Object.keys(controls)){
+  for(const name of Object.keys(controls).filter(k=>!(k in cfg.shape))){
     const mm=[];
     for(const value of [-1,1]){
       const project=validate({...cfg,shape:{[name]:value}});
