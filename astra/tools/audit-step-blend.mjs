@@ -39,7 +39,7 @@ for(const [id,spec] of Object.entries({...config.heroes,...config.enemies})){
    action.time=clip.duration*i/480;mixer.update(0);stepModel.updateMatrixWorld(true);
    samples.push({q:stepBones.map(b=>b.quaternion.clone()),feet:stepFeet.map(pos)});
   }
-  cache[kind]={samples,loop:Math.max(...samples[0].q.map((q,j)=>deg(q.angleTo(samples[480].q[j])))<1};
+  cache[kind]={samples,loop:Math.max(...samples[0].q.map((q,j)=>deg(q.angleTo(samples[480].q[j]))))<1};
   sourceClips.push({actor:id,clip:name,duration:clip.duration,footHeightRangeM:[0,1].map(j=>Math.max(...samples.map(s=>s.feet[j].y))-Math.min(...samples.map(s=>s.feet[j].y))),footForwardRangeM:[0,1].map(j=>Math.max(...samples.map(s=>s.feet[j].z))-Math.min(...samples.map(s=>s.feet[j].z))),endpointAngleDeg:Math.max(...samples[0].q.map((q,j)=>deg(q.angleTo(samples[480].q[j]))))});
   action.stop();mixer.update(0);
  }
