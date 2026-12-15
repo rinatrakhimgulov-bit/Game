@@ -144,6 +144,11 @@ def compose(job, work, out, *, studio=None):
     model = "assets/enemies/" + id + ".glb"
     motion = "assets/animations/" + id + "_motion.glb"
     actor.save(out / ("enemies_" + id + ".glb"))
+    if job.get("portablePBR", False):
+        from .pbr_export import embed_pbr
+        report = embed_pbr(actor, surfaces, out)
+        actor.save(out / ("preview_" + id + "_pbr.glb"))
+        write(out / "portable_pbr_report.json", report)
     path = out / ("animations_" + id + "_motion.glb")
     library = job["animation"].get("library")
     if library:

@@ -244,6 +244,7 @@
       "maxItems": 8,
       "uniqueItems": true
     },
+    "portablePBR": {"type": "boolean"},
     "surfaceQuality": {
       "enum": ["legacy", "detail_v1"]
     },
