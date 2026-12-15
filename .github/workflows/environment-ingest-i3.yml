@@ -1,0 +1,98 @@
+name: Astra Environment Ingest I3
+on:
+  push:
+    branches: [astra/environment-ingest-i3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/astra/environment-ingest-i3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          npm test --prefix astra
+          npm run build --prefix astra
+          python3 -m pip install playwright==1.51.0 pillow
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+      - name: I1 image analysis and live scene assembly
+        run: |
+          node astra/tools/check-environment-ingest.mjs
+          python3 astra/tools/check_environment_ingest.py review/ingest
+      - name: I2 surface masks and pixel-level isolation
+        run: |
+          node astra/tools/check-environment-surfaces.mjs
+          python3 astra/tools/check_environment_surfaces.py review/surfaces
+      - name: I3 generic spatial-layer tooling
+        run: |
+          node astra/tools/check-environment-layers.mjs
+          python3 astra/tools/check_environment_layers.py review/layers
+      - name: Legacy puddle regression
+        run: python3 astra/tools/check_environment_puddles.py review/puddles
+      - name: Prior cinematic regression
+        run: |
+          python3 astra/tools/check_cinematic_c5.py review/c5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: I3-ingest-proof
+          path: review/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: I3-ingest-workspace
+          path: astra/dist/
+          if-no-files-found: error
+      - name: Recoverable source archive
+        run: |
+          mkdir -p backup
+          git archive --format=zip --prefix=Game/ HEAD > backup/Astra-I3-ingest-source.zip
+          unzip -tq backup/Astra-I3-ingest-source.zip
+          cd backup
+          sha256sum *.zip > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Astra-I3-ingest-full-source
+          path: backup/
+  preview:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          name: I3-ingest-workspace
+          path: web
+      - name: Publish isolated ingest preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag="astra-env-ingest-${GITHUB_SHA}"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/workspace.index"
+          git -C web add -f --sparse --all .
+          tree=$(git write-tree --prefix=web/)
+          rev=$(git commit-tree "$tree" -m "Environment Ingest I3 DEV from $GITHUB_SHA")
+          unset GIT_INDEX_FILE
+          if ! git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null; then
+            git push origin "$rev:refs/tags/$tag"
+          fi
+          echo "[Environment Ingest I3](https://raw.githack.com/$GITHUB_REPOSITORY/$tag/environment-ingest-i3.html)" >> "$GITHUB_STEP_SUMMARY"
