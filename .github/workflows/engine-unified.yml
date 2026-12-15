@@ -6,6 +6,26 @@ on:
 permissions:
   contents: read
 jobs:
+  integrated_source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preserve cumulative integrated sources independently of diagnostics
+        run: |
+          mkdir -p integrated
+          git archive --format=zip --prefix=Game/ HEAD > integrated/Astra-Engine-U1-source.zip
+          unzip -tq integrated/Astra-Engine-U1-source.zip
+          printf 'commit=%s\nstatus=UNVERIFIED\nworkflow_run=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > integrated/STATUS.txt
+          cd integrated
+          sha256sum Astra-Engine-U1-source.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Engine-U1-integrated-source
+          path: integrated/
+          if-no-files-found: error
   inventory:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
