@@ -148,8 +148,16 @@ function update(){
   panel.replaceChildren();
   if(tab==='form'){
     section('Анатомия');
-    group({base:'Исходная',variant:'Вариант 01'},'',k=>{
-      cfg.shape=k==='base'?{}:{...looks[cfg.who]};cfg.stamps=[];sculpt();update();
+    group({base:'Исходная',variant:'Вариант 01',anatomy:'S6.1 · Рельеф'},'',k=>{
+      const detail=cfg.who==='scavenger'
+        ?{temple:.25,zygoma:.45,jawAngle:.35,neckSinew:.35,deltoid:.4,triceps:.3,forearmRidge:.45,quadriceps:.2}
+        :{temple:-.2,noseBridge:.3,noseTip:.25,cheekHollow:.35,muzzle:.12,jawAngle:.3,
+          trapezius:.25,deltoid:.4,triceps:.3,oblique:.25,quadriceps:.3};
+      const oldShape=cfg.shape,oldStamps=cfg.stamps;
+      cfg.shape=k==='base'?{}:k==='anatomy'?{...looks[cfg.who],...detail}:{...looks[cfg.who]};
+      cfg.stamps=[];
+      try{sculpt();update();}
+      catch(e){cfg.shape=oldShape;cfg.stamps=oldStamps;status(e.message,true);}
     });
     for(const [k,title] of Object.entries(engine.controls))range(cfg.shape,k,sculpt,title,[-1,1]);
     section('Локальная скульптура');
