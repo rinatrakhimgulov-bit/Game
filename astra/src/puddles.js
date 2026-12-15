@@ -28,8 +28,8 @@ vec2 wetWave(vec2 p,float t,float rain){
  float seed=wetHash(cell),phase=fract(t*(.7+seed*.8)+seed*13.);
  vec2 center=vec2(.22+.56*wetHash(cell+7.1),.22+.56*wetHash(cell+23.4));
  vec2 d=f-center;float dist=length(d),radius=.04+phase*.31;
- float active=step(seed,clamp(rain*1.15,0.,1.));
- float fade=(1.-phase)*active*rain;
+ float impactGate=step(seed,clamp(rain*1.15,0.,1.));
+ float fade=(1.-phase)*impactGate*rain;
  float ring=(1.-smoothstep(.014,.045,abs(dist-radius)))*fade;
  float splash=(1.-smoothstep(.025,.075,dist))*(1.-smoothstep(.02,.17,phase))*fade;
  return vec2(ring,splash);
