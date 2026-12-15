@@ -1,0 +1,138 @@
+name: Astra Cinematic C4
+on:
+  push:
+    branches: [astra/cinematic-c4]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/astra/cinematic-c4'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          npm test --prefix astra
+          npm run build --prefix astra
+          python3 -m pip install playwright==1.51.0 pillow
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+      - name: M1 material calibration and visual proof
+        run: |
+          node astra/tools/check-material-m1.mjs
+          python3 astra/tools/check_material_m1.py review/m1
+      - name: M2 procedural detail and shader regression
+        run: |
+          node astra/tools/check-material-m2.mjs
+          python3 astra/tools/check_material_m2.py review/m2
+      - name: M3 wet film and shader combinations
+        run: |
+          node astra/tools/check-material-m3.mjs
+          python3 astra/tools/check_material_m3.py review/m3
+      - name: M4 moisture and weather coupling
+        run: |
+          node astra/tools/check-material-m4.mjs
+          python3 astra/tools/check_material_m4.py review/m4
+      - name: M5 full scene material comparison
+        run: |
+          python3 astra/tools/check_material_m5.py review/m5
+      - name: M5 paired device cadence
+        run: |
+          node astra/tools/check-material-device-pair.mjs
+          python3 astra/tools/check_material_device_pair.py review/m5-device
+      - name: C1 unified color grade and PNG export
+        run: |
+          node astra/tools/check-cinematic-grade.mjs
+          python3 astra/tools/check_cinematic_grade.py review/c1
+      - name: C2 selective highlight glow and export
+        run: |
+          node astra/tools/check-cinematic-bloom.mjs
+          python3 astra/tools/check_cinematic_bloom.py review/c2
+      - name: C3 bounded exposure adaptation
+        run: |
+          node astra/tools/check-cinematic-exposure.mjs
+          python3 astra/tools/check_cinematic_exposure.py review/c3
+      - name: C4 depth-aware backdrop focus
+        run: |
+          python3 astra/tools/check_cinematic_focus.py review/c4
+      - name: A1–A12 regression and sustained review
+        run: |
+          python3 astra/tools/visual.py review/a1
+          python3 astra/tools/check_environment_a2.py review/a2
+          python3 astra/tools/check_environment_a3.py review/a3
+          python3 astra/tools/check_environment_a4.py review/a4
+          python3 astra/tools/check_environment_a5.py review/a5
+          python3 astra/tools/check_environment_a6.py review/a6
+          python3 astra/tools/check_environment_a7.py review/a7
+          python3 astra/tools/check_environment_a8.py review/a8
+          python3 astra/tools/check_environment_safari.py review/safari
+          python3 astra/tools/check_environment_a9.py review/a9
+          python3 astra/tools/check_environment_a10.py review/a10
+          python3 astra/tools/check_environment_a11.py review/a11
+          python3 astra/tools/check_environment_a12.py review/a12
+          node astra/tools/check-device-review.mjs
+          python3 astra/tools/check_environment_device_review.py review/device
+          python3 astra/tools/check_environment_puddles.py review/puddles
+          python3 astra/tools/check_environment_background_cache.py review/background-cache
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: C4-visual-proof
+          path: review/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: C4-workspace
+          path: astra/dist/
+          if-no-files-found: error
+      - name: Recoverable source archive
+        run: |
+          mkdir -p backup
+          git archive --format=zip --prefix=Game/ HEAD > backup/Astra-C4-source.zip
+          unzip -tq backup/Astra-C4-source.zip
+          cd backup
+          sha256sum *.zip > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Astra-C4-full-source
+          path: backup/
+  preview:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          name: C4-workspace
+          path: web
+      - name: Publish isolated cinematic preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag="astra-cinematic-${GITHUB_SHA}"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/workspace.index"
+          git -C web add -f --sparse --all .
+          tree=$(git write-tree --prefix=web/)
+          rev=$(git commit-tree "$tree" -m "Cinematic C4 DEV from $GITHUB_SHA")
+          unset GIT_INDEX_FILE
+          if ! git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null; then
+            git push origin "$rev:refs/tags/$tag"
+          fi
+          echo "[Cinematic Studio](https://raw.githack.com/$GITHUB_REPOSITORY/$tag/cinematic-c4.html)" >> "$GITHUB_STEP_SUMMARY"
