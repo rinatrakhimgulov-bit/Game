@@ -1,0 +1,162 @@
+name: Astra Engine Unified U1
+on:
+  push:
+    branches: [astra/engine-unified]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 astra/tools/check_engine_inventory.py
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore and build the cumulative engine
+        run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          npm test --prefix astra
+          npm run engine --prefix astra
+      - name: Geometry, materials, motion and authoring CPU regressions
+        run: |
+          for f in astra/tools/check-studio-a{1,2,3,4}.mjs astra/tools/check-sculpt.mjs astra/tools/check-environment-{ingest,surfaces,layers}.mjs astra/tools/check-material-m{1,2,3,4}.mjs astra/tools/check-material-device-pair.mjs astra/tools/check-cinematic-{grade,bloom,exposure}.mjs astra/tools/check-device-review.mjs astra/tools/check-motion-me2.mjs astra/tools/check-render-core.mjs astra/tools/check-step-path.mjs; do node "$f" || exit $?; done
+      - name: Browser prerequisites
+        run: |
+          python3 -m pip install playwright==1.51.0 pillow
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+      - name: Unified entry and actual shared engine API
+        run: python3 astra/tools/check_engine_unified.py review/engine
+      - name: All new character authoring tools, browser exports
+        run: |
+          python3 astra/tools/check_studio_a2.py review/body
+          python3 astra/tools/check_studio_a3.py review/digits
+          python3 astra/tools/check_studio_a4.py review/head
+          python3 astra/tools/check_s61.py review/concept
+      - name: Environment and persistent-source regression
+        run: |
+          python3 astra/tools/check_environment_ingest.py review/ingest
+          python3 astra/tools/check_environment_surfaces.py review/surfaces
+          python3 astra/tools/check_environment_layers.py review/layers
+          python3 astra/tools/check_environment_background_cache.py review/cache
+          python3 astra/tools/check_environment_puddles.py review/puddles
+      - name: Integrated material, cinematic and motion regression
+        run: |
+          python3 astra/tools/check_material_m5.py review/material
+          python3 astra/tools/check_cinematic_c5.py review/cinematic
+          python3 astra/tools/check_motion_me1.py review/motion-me1
+          python3 astra/tools/check_motion_runtime.py review/motion-runtime
+      - name: Experimental R1 full replay check (reported separately)
+        id: r1
+        continue-on-error: true
+        run: python3 astra/tools/check_render_core_r1.py review/experimental-r1
+      - name: Report experimental status
+        if: always()
+        run: |
+          echo "R1 experimental browser regression: ${{ steps.r1.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Engine-U1-proof
+          path: review/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Engine-U1-workspace
+          path: astra/dist-engine/
+          if-no-files-found: error
+  factory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      VTK_SMP_MAX_THREADS: '2'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing production dependencies
+        run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          python -m pip install -r factory/requirements.txt
+      - name: Verify native and workshop package coexistence
+        run: |
+          python factory/workshop.py doctor
+          python factory/studio.py --help
+          python factory/tests/contracts.py
+          python factory/tests/creatures.py
+          python factory/tests/workshop.py
+          python factory/tests/studio.py review/native-studio
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Engine-U1-factory-proof
+          path: review/
+          if-no-files-found: warn
+  preview:
+    needs: [inventory,engine,factory]
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          name: Engine-U1-workspace
+          path: web
+      - name: Publish isolated unified engine
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag="astra-engine-${GITHUB_SHA}"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/workspace.index"
+          git -C web add -f --sparse --all .
+          tree=$(git write-tree --prefix=web/)
+          rev=$(git commit-tree "$tree" -m "Unified Astra Engine U1 from $GITHUB_SHA")
+          unset GIT_INDEX_FILE
+          if ! git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null; then
+            git push origin "$rev:refs/tags/$tag"
+          fi
+          echo "[Astra Engine U1](https://raw.githack.com/$GITHUB_REPOSITORY/$tag/engine.html)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Archive cumulative source
+        run: |
+          mkdir -p backup
+          git archive --format=zip --prefix=Game/ HEAD > backup/Astra-Engine-U1-source.zip
+          unzip -tq backup/Astra-Engine-U1-source.zip
+          cd backup
+          sha256sum *.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Engine-U1-full-source
+          path: backup/
