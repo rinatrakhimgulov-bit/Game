@@ -358,5 +358,5 @@ $('export').onclick=()=>run('Экспорт модели…',async()=>{
   status('GLB проверен  ·  '+(data.byteLength/1048576).toFixed(1)+' МБ  ·  '+report.clips+' аним.');
 });
 new ResizeObserver(render).observe(canvas);
-window.studio={engine,preset,get cfg(){return cfg;},get busy(){return busy;},get referenceFit(){return fitResult;},mount,render};
+window.studio={engine,preset,get cfg(){return cfg;},get busy(){return busy;},get referenceFit(){return fitResult;},mount,render,pause};
 run('Подготовка модели…',()=>mount(cfg));

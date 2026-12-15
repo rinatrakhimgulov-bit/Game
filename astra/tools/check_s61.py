@@ -41,6 +41,12 @@ def proof(page,url,out):
         idle()
         report[who]={'before':before,'after':after,'shape':page.evaluate('studio.cfg.shape'),
                      'export':page.evaluate('studio.lastExport')}
+    # Advanced reference tool is part of the same workshop; lazy dialog avoids duplicate canvas selectors.
+    page.locator('#from-image').click()
+    assert page.locator('#ref-dialog').is_visible()
+    assert page.locator('#ref-go').is_disabled()
+    page.locator('#ref-close').click()
+    assert not page.locator('#ref-dialog').is_visible()
     (out/'s61-review.json').write_text(json.dumps(report,indent=2))
 
 if __name__=='__main__':

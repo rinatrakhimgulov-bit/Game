@@ -39,6 +39,7 @@ jobs:
       - name: Geometry, materials, motion and authoring CPU regressions
         run: |
           cd astra
+          node tools/check-image-import.mjs
           for f in tools/check-studio-a{1,2,3,4}.mjs tools/check-sculpt.mjs tools/check-environment-{ingest,surfaces,layers}.mjs tools/check-material-m{1,2,3,4}.mjs tools/check-material-device-pair.mjs tools/check-cinematic-{grade,bloom,exposure}.mjs tools/check-device-review.mjs tools/check-motion-me2.mjs tools/check-render-core.mjs tools/check-step-path.mjs; do node "$f" || exit $?; done
       - name: Browser prerequisites
         run: |
@@ -114,6 +115,7 @@ jobs:
           python factory/workshop.py doctor
           python factory/studio.py --help
           python factory/test_uv_gate.py
+          python factory/studio_modules.py astra/concept/scavenger --recipe factory/recipes/s62-modules.json --output /tmp/astra-s62-anatomy.glb
           python factory/tests/contracts.py
           python factory/tests/creatures.py
           python factory/tests/workshop.py
