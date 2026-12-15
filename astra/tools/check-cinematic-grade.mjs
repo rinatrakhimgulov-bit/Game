@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {gradeMatrix,gradePixels,identityGrade} from '../labs/cinematic-grade.js';
+assert.deepEqual(gradeMatrix({enabled:false,contrast:1.3}),identityGrade);
+assert.deepEqual(gradeMatrix({enabled:true}),identityGrade);
+const a=new Uint8ClampedArray([77,120,165,255,255,0,50,128]);
+assert.deepEqual(gradePixels(a.slice(),identityGrade),a);
+const m=gradeMatrix({enabled:true,saturation:0});
+const b=gradePixels(a.slice(),m);
+assert.equal(b[0],b[1]);assert.equal(b[1],b[2]);assert.equal(b[7],128);
+const cold=gradePixels(new Uint8ClampedArray([128,128,128,255]),gradeMatrix({enabled:true,warmth:-1}));
+assert(cold[0]<cold[2]);assert.equal(cold[3],255);
+assert(gradeMatrix({enabled:true,contrast:Infinity,exposure:NaN}).every(Number.isFinite));
+console.log('C1 matrix, neutral reset and preserved alpha passed');
