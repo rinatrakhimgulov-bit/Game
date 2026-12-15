@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Astra · Environment A3</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
+<title>Astra · Environment A4</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
 <body data-lab="environment">
-<header><div><b>ASTRA</b><span> / ENVIRONMENT A3</span></div><small>DEV · Лаборатория окружения</small></header>
+<header><div><b>ASTRA</b><span> / ENVIRONMENT A4</span></div><small>DEV · Лаборатория окружения</small></header>
 <main><section class="view"><div id="stage" aria-label="Арена с живыми 3D-моделями"></div>
 <div class="below"><span id="status" role="status">Загрузка моделей…</span><button id="pause">Пауза</button></div></section>
 <aside><h2>Окружение</h2><label>Фон<select id="background"><option value="clinic">Медкомплекс</option><option value="street">Разрушенная улица</option></select></label>
@@ -10,6 +10,15 @@
 <label>Кадр<select id="aspect"><option value="wide">Горизонтальный</option><option value="portrait">Вертикальный</option></select></label>
 <label>Линия пола <input id="floor" type="range" min=".42" max=".9" step=".01" value=".79"></label>
 <label>Кадрирование по высоте<input id="crop" type="range" min="0" max="100" step="1" value="60"></label>
+<h2>Глубина окружения</h2>
+<label>Параллакс<input id="depth-enabled" type="checkbox" checked></label>
+<label>Глубина<input id="depth-amount" type="range" min="0" max="1" step=".01" value=".45"></label>
+<label>Камера X<input id="camera-x" type="range" min="-1" max="1" step=".01" value="0"></label>
+<label>Камера Y<input id="camera-y" type="range" min="-1" max="1" step=".01" value="0"></label>
+<label>Просмотр глубины<input id="depth-debug" type="checkbox"></label>
+<label class="upload">Карта глубины (белое — ближе)<input id="depth-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button id="depth-clear">Вернуть базовую глубину</button>
+<p>Без карты используется приближённая глубина пола. Карта должна иметь пропорции фона.</p>
 <h2>Свет и атмосфера</h2><label>Режим<select id="quality"><option value="high">High · A1 тени</option><option value="mobile">Mobile · A1</option><option value="off">Исходный свет</option></select></label>
 <label>Эффекты A2<input id="enabled" type="checkbox" checked></label>
 <label>Приземный туман<input id="fog" type="range" min="0" max="1" step=".01" value=".65"></label>
