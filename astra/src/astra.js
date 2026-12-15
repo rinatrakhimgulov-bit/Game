@@ -91,6 +91,10 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
           ? 1.91
           : 2.04;
     let cx = hub ? -0.28 : 0;
+    if (arena && !request.hybrid && !inspection && request.environmentCamera) {
+      cx += T.MathUtils.clamp(request.environmentCamera.x || 0,-1,1)*span*.035;
+      origin += T.MathUtils.clamp(request.environmentCamera.y || 0,-1,1)*span*.035;
+    }
     let hybridX;
     if (arena && request.hybrid) {
       const svg = host.querySelector('svg[data-graphic-stage]');
