@@ -111,6 +111,9 @@ def execute(name, action, workspace, code):
 
 
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=='anatomy-fuse':
+        from anatomy_solid import main as anatomy_main
+        return anatomy_main(sys.argv[2:])
     if len(sys.argv)>1 and sys.argv[1]=='research':
         from research import main as research_main
         return research_main(sys.argv[2:])

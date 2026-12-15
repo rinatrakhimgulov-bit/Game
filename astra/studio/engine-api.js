@@ -13,4 +13,5 @@ export * as layers from '../labs/environment-layers.js';
 export * as lighting from '../labs/light-analysis.js';
 export * as materials from '../labs/scene-materials.js';
 export * as assembly from './assembly.js';
+export * as solidAnatomy from './anatomy-solid.js';
 export const engineAuthoringVersion='U1';

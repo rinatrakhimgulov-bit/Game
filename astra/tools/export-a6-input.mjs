@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import {generateAssembly,normalizeAssemblyDetails} from '../studio/assembly.js';
+import {normalizeRecipe} from '../studio/recipe.js';
+import {normalizeSurfaceSettings} from '../studio/anatomy-surface.js';
+const [input,output]=process.argv.slice(2);
+if(!input||!output)throw Error('Usage: node export-a6-input.mjs recipe.json output.json');
+const raw=JSON.parse(fs.readFileSync(input,'utf8'));
+const recipe={...normalizeRecipe(raw),surface:{mode:'assembled',...normalizeSurfaceSettings(raw.surface)},details:normalizeAssemblyDetails(raw.details)};
+const m=generateAssembly(recipe,recipe.surface,recipe.details);
+fs.writeFileSync(output,JSON.stringify({schema:'astra.a6.input.v1',recipe,anchors:m.anchors,segments:m.segments}),{flag:'wx'});
