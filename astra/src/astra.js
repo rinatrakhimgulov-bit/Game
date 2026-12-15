@@ -196,7 +196,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
       const points={};for(const name of names){const b=actor.root.getObjectByName(name);if(b)points[name]=b.getWorldPosition(new T.Vector3()).toArray();}
       const edge=new T.Vector3(),tip=actor.edge(edge)?edge.toArray():null;
       const model=actor.root.children.find(n=>n.isGroup)||actor.root.children[0];
-      return {points,tip,breathing:actor.breathingStats(),modelPosition:model?.getWorldPosition(new T.Vector3()).toArray()??null};
+      return {points,tip,breathing:actor.breathingStats(),support:actor.supportStats(),modelPosition:model?.getWorldPosition(new T.Vector3()).toArray()??null};
     };
     return {hero:inspect(hero,getRequest().set.spec),enemy:inspect(enemy,getRequest().foe?.spec)};
   }
