@@ -1,7 +1,7 @@
 // A3: a real secondary camera render of the current animated actors.
 // The ground is an invisible planar proxy over a photographic backdrop.
 import * as T from 'three';
-import {puddleGLSL} from './puddles.js';
+import {puddleGLSL,wetUniforms,configureWetUniforms} from './puddles.js';
 const vertex=`
 uniform mat4 reflectionMatrix;
 varying vec4 vProject;
@@ -47,7 +47,7 @@ void main(){
 `;
 export function createWetReflection(renderer,scene){
   const mirrored=new T.OrthographicCamera();
-  const uniforms={reflectionMap:{value:null},reflectionMatrix:{value:new T.Matrix4()},texel:{value:new T.Vector2(1,1)},
+  const uniforms={...wetUniforms(),reflectionMap:{value:null},reflectionMatrix:{value:new T.Matrix4()},texel:{value:new T.Vector2(1,1)},
     strength:{value:0},roughness:{value:.65},time:{value:0},rain:{value:0},masked:{value:0},viewport:{value:new T.Vector2(1,1)}};
   const ground=new T.Mesh(new T.PlaneGeometry(24,12),new T.ShaderMaterial({
     uniforms,vertexShader:vertex,fragmentShader:fragment,transparent:true,depthWrite:false,depthTest:true,
@@ -57,7 +57,8 @@ export function createWetReflection(renderer,scene){
   let target=null,settings=null,passes=0;
   const pos=new T.Vector3(),dir=new T.Vector3(),up=new T.Vector3(),look=new T.Vector3();
   function configure(options){
-    const value=options?.enabled===true&&Number.isFinite(options.reflection)?Math.max(0,Math.min(1,options.reflection)):0;
+    configureWetUniforms(uniforms,options?.customWetRegions);
+    const value=options?.enabled===true&&!(options.puddleMask===true&&uniforms.customWetCount.value===0)&&Number.isFinite(options.reflection)?Math.max(0,Math.min(1,options.reflection)):0;
     settings=value>0?{strength:value,roughness:Number.isFinite(options.roughness)?Math.max(0,Math.min(1,options.roughness)):.65,quality:options.reflectionQuality==='mobile'?'mobile':'high',motion:options.motion!==false,masked:options.puddleMask===true,rain:Number.isFinite(options.rain)?Math.max(0,Math.min(1,options.rain)):0}:null;
     ground.visible=!!settings;
   }
