@@ -7,17 +7,26 @@ export const puddleRegions=Object.freeze([
  [.49,.88,.15,.062],[.79,.75,.095,.044],[.80,.88,.115,.073],
  [.92,.69,.06,.025]
 ].map(Object.freeze));
-export function puddleMask(x,y){
+export function puddleMask(x,y,regions=puddleRegions){
  let m=0;
- for(const [cx,cy,rx,ry] of puddleRegions){
+ for(const [cx,cy,rx,ry] of regions){
   const d=Math.hypot((x-cx)/rx,(y-cy)/ry),t=Math.max(0,Math.min(1,(d-.65)/.35));
   m=Math.max(m,1-t*t*(3-2*t));
  }return m;
 }
+export function wetUniforms(){return {customWetCount:{value:-1},customWetRegions:{value:Array.from({length:12},()=>new T.Vector4(0,0,1,1))}};}
+export function configureWetUniforms(u,regions){
+ const list=Array.isArray(regions)?regions.slice(0,12).filter(r=>Array.isArray(r)&&r.length===4&&r.every(Number.isFinite)&&r[2]>0&&r[3]>0):null;
+ u.customWetCount.value=list===null?-1:list.length;
+ if(list)list.forEach((r,i)=>u.customWetRegions.value[i].set(...r));
+}
 export const puddleGLSL=`
+uniform int customWetCount;
+uniform vec4 customWetRegions[12];
 float wetEllipse(vec2 p,vec2 c,vec2 r){return 1.-smoothstep(.65,1.,length((p-c)/r));}
 float wetMask(vec2 p){
  float m=0.;
+ if(customWetCount>=0){for(int i=0;i<12;i++){if(i<customWetCount)m=max(m,wetEllipse(p,customWetRegions[i].xy,customWetRegions[i].zw));}return m;}
  ${puddleRegions.map(([x,y,rx,ry])=>`m=max(m,wetEllipse(p,vec2(${x},${y}),vec2(${rx},${ry})));`).join('\n')}
  return m;
 }
@@ -54,16 +63,17 @@ void main(){
 }
 `;
 export function createPuddles(scene){
- const u={viewport:{value:new T.Vector2(1,1)},time:{value:0},rain:{value:0},amount:{value:0}};
+ const u={...wetUniforms(),viewport:{value:new T.Vector2(1,1)},time:{value:0},rain:{value:0},amount:{value:0}};
  const mesh=new T.Mesh(new T.PlaneGeometry(24,16),new T.ShaderMaterial({uniforms:u,vertexShader:vertex,fragmentShader:fragment,transparent:true,depthTest:true,depthWrite:false,toneMapped:false,side:T.DoubleSide}));
  mesh.name='A12 masked puddle impacts';mesh.rotation.x=-Math.PI/2;mesh.position.y=.006;mesh.renderOrder=-2;mesh.visible=false;scene.add(mesh);
  let motion=true;
  function configure(o){
-  const active=o?.enabled===true&&o?.puddleMask===true;
+  configureWetUniforms(u,o?.customWetRegions);
+  const active=o?.enabled===true&&o?.puddleMask===true&&u.customWetCount.value!==0;
   u.rain.value=active?T.MathUtils.clamp(Number(o.rain)||0,0,1):0;
   u.amount.value=active?T.MathUtils.clamp(Number(o.puddleAmount)||0,0,1):0;
   motion=o?.motion!==false;mesh.visible=u.rain.value>0&&u.amount.value>0;
  }
  function paint(w,h,seconds){if(!mesh.visible)return;u.viewport.value.set(w,h);u.time.value=motion?seconds:0;}
- return {configure,paint,stats:()=>({active:mesh.visible,regions:mesh.visible?puddleRegions.length:0,rain:u.rain.value,amount:u.amount.value})};
+ return {configure,paint,stats:()=>({active:mesh.visible,regions:mesh.visible?(u.customWetCount.value<0?puddleRegions.length:u.customWetCount.value):0,rain:u.rain.value,amount:u.amount.value})};
 }
