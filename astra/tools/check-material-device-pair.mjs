@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {createMaterialDevicePair} from '../labs/material-device-pair.js';
+const p=createMaterialDevicePair({duration:1000,warmup:100});
+const meta={signature:'fixed',fpsCap:60,scale:1,width:800,height:450};
+p.start(meta);assert.equal(p.phase,'baseline');assert(p.warming);
+for(let t=0;t<=1100;t+=20)p.sample(t,'fixed');
+assert.equal(p.phase,'enhanced');assert(p.warming);
+for(let t=1120;t<=2240;t+=40)p.sample(t,'fixed');
+assert.equal(p.result.status,'complete');assert.equal(p.result.baseline.submittedFramesPerSecond,50);assert.equal(p.result.enhanced.submittedFramesPerSecond,25);
+assert.equal(p.result.deltaSubmittedFramesPerSecond,-25);assert(!('signature' in p.result.baseline.meta));assert(!p.active);
+p.start(meta);p.sample(0,'changed');assert.equal(p.result.status,'cancelled');
+p.start(meta);p.cancel('hidden');assert.equal(p.result.reason,'hidden');
+console.log('M5 paired device controller tests passed');
