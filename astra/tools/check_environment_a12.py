@@ -44,6 +44,13 @@ def proof(page,url,out):
       return n;
     }""")
     assert report['motionPixels']>100,report
+    if page.locator('#review-art').count():
+        page.click('#review-art')
+        page.wait_for_function('environmentLab.ready')
+        report['art']=snap('art')
+        assert report['art']['geometry']['objects']==0
+        assert report['art']['volume']['active'] and report['art']['weather']['rain']>0
+        assert report['art']['reflection']['size'] and report['art']['interaction']['local']>0
     page.click('#review-view')
     assert not page.locator('aside').is_visible()
     page.set_viewport_size({'width':844,'height':390})
