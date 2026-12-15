@@ -113,6 +113,7 @@ jobs:
         run: |
           python factory/workshop.py doctor
           python factory/studio.py --help
+          python factory/test_uv_gate.py
           python factory/tests/contracts.py
           python factory/tests/creatures.py
           python factory/tests/workshop.py
