@@ -1,0 +1,167 @@
+import {createBackdropDepth} from './depth-backdrop.js';
+import {decodeSafeImage} from './safe-image.js';
+import {analyzeImage} from './light-analysis.js';
+import {createFrameBudget,benchmark} from './frame-budget.js';
+const $=id=>document.getElementById(id);
+const {prepare,catalog,wardrobe,opponent}=window.Astra.lab;
+const host=$('stage'),status=$('status');
+const depthStatus=$('depth-status');
+let depthError=null,backdrop={load:async()=>{},loadDepth:async()=>{throw Error('Глубина недоступна');},clearDepth(){},paint(){},ready:false,custom:false,canvas:null};
+function initDepth(){
+  try{backdrop=createBackdropDepth(host);}
+  catch(e){depthError=e;depthStatus.textContent='Глубина недоступна · обычный фон';console.warn('Astra depth init',e);}
+}
+const budget=createFrameBudget();let previousPaint=null,lastStats=0,stopped=false;
+let backgroundURL=null,lightProfile=null,lightSerial=0;
+let stage,request,blob=null,paused=false,busy=false,frame=0,last=0,clock=0;
+const settings=()=>({enabled:$('enabled').checked,fog:+$('fog').value,rays:+$('rays').value,glow:+$('glow').value,motion:$('motion').checked,reflection:+$('reflection').value,roughness:+$('roughness').value,reflectionQuality:$('quality').value==='mobile'?'mobile':'high',rain:+$('rain').value,smoke:+$('smoke').value,ash:+$('ash').value,embers:+$('embers').value,wind:+$('wind').value,volumeSmoke:+$('volume-smoke').value,volumeBeam:+$('volume-beam').value,geometryMode:$('geometry-mode').value,propX:+$('prop-x').value,propZ:+$('prop-z').value,autoLight:$('auto-light').checked,lightMix:+$('light-mix').value,lightProfile});
+async function refreshLight(url){
+  const n=++lightSerial;lightProfile=null;
+  $('light-info').textContent='Анализ цвета и яркости…';
+  try{
+    const p=await analyzeImage(url);if(n!==lightSerial)return;
+    lightProfile=p;
+    $('light-info').textContent='Ключ '+p.key+' · Заполнение '+p.fill+' · Контур '+p.rim+' · Направление '+(p.direction<-.15?'слева':p.direction>.15?'справа':'центр')+' · Выраженность '+Math.round(p.confidence*100)+'%';
+    for(const k of ['key','fill','rim','ground'])$('swatch-'+k).style.backgroundColor=p[k];
+    paintAt(clock);
+  }catch(e){if(n===lightSerial)$('light-info').textContent='Анализ недоступен: '+e.message;}
+}
+function background(){
+  const url=blob||catalog.arenas[$('background').value].map;
+  host.style.backgroundImage='url("'+url+'")';host.style.backgroundPosition='50% '+$('crop').value+'%';
+  if(url!==backgroundURL){
+    backgroundURL=url;depthError=null;$('depth-file').value='';
+    refreshLight(url);
+    depthStatus.textContent='Подготовка глубины…';
+    backdrop.load(url).then(()=>{if(url===backgroundURL)depthStatus.textContent=backdrop.ready?'Глубина готова':'Глубина недоступна · обычный фон';}).catch(e=>{if(url===backgroundURL){depthError=e;depthStatus.textContent='Глубина недоступна · обычный фон';console.warn('Astra depth load',e);}});
+  }
+}
+function depthSettings(){return {enabled:$('depth-enabled').checked,amount:+$('depth-amount').value,x:+$('camera-x').value,y:+$('camera-y').value,crop:+$('crop').value/100,debug:$('depth-debug').checked,quality:$('quality').value==='mobile'?'mobile':'high'};}
+$('depth-file').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>16*1024*1024){status.textContent='Карта глубины: PNG/JPEG/WebP до 16 МиБ';return;}
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();img.src=url;await img.decode();if(img.naturalWidth*img.naturalHeight>16000000)throw Error('Карта слишком большая');await backdrop.loadDepth(url);status.textContent='Карта глубины загружена';}
+  catch(e){status.textContent=e.message;}finally{URL.revokeObjectURL(url);}
+};
+$('depth-clear').onclick=()=>{backdrop.clearDepth();$('depth-file').value='';};
+function paintAt(t){
+  if(!stage||!request?.ready||busy)return;
+  request.environmentFloor=+$('floor').value;
+  request.environmentSpan=+$('frame-span').value;
+  request.renderScale=budget.stats().scale;
+  const depth=depthSettings();
+  try{backdrop.paint(depth);}catch(e){depthError=e;depthStatus.textContent='Глубина отключена · обычный фон';if(backdrop.canvas)backdrop.canvas.hidden=true;$('depth-enabled').checked=false;console.warn('Astra depth paint',e);}
+  const depthActive=depth.enabled&&backdrop.ready&&!depthError;
+  request.environmentCamera={x:depthActive?depth.x*depth.amount:0,y:depthActive?depth.y*depth.amount:0};
+  stage.setEnvironment(settings());
+  stage.paint(t);
+}
+function tick(t){
+  if(stopped)return;
+  if(!last)last=t;
+  if(!paused&&!document.hidden)clock+=Math.min(100,t-last);
+  last=t;
+  if(!document.hidden&&!busy&&request?.ready&&budget.accept(t)){
+    if(previousPaint!==null)budget.observe(t-previousPaint);
+    previousPaint=t;paintAt(clock);
+    if(t-lastStats>500){
+      const b=budget.stats(),r=stage.renderStats();
+      $('performance-info').textContent='Масштаб '+Math.round(b.scale*100)+'% · '+r.width+' × '+r.height+' · Интервал '+(b.medianMs===null?'—':b.medianMs.toFixed(1)+' мс')+' · '+r.calls+' вызовов основного прохода';
+      lastStats=t;
+    }
+  }else if(document.hidden||busy)previousPaint=null;
+  frame=requestAnimationFrame(tick);
+}
+$('performance-mode').onchange=()=>{budget.setMode($('performance-mode').value);previousPaint=null;paintAt(clock);};
+$('benchmark').onclick=()=>{
+  if(busy||!request?.ready)return;
+  try{
+    const result=benchmark(stage,paintAt);
+    $('benchmark-info').textContent='12 кадров: CPU '+result.submissionMedianMs.toFixed(1)+' мс · завершение '+result.completionMedianMs.toFixed(1)+' мс · P95 '+result.completionP95Ms.toFixed(1)+' мс · '+result.pixels+' пикселей';
+  }catch(e){$('benchmark-info').textContent=e.message;}finally{paintAt(clock);previousPaint=null;}
+};
+async function mount(){
+  if(busy)return;busy=true;status.textContent='Подготовка сцены…';
+  try{
+    const quality=$('quality').value;
+    request={host,view:'battle',location:catalog.arenas[$('background').value],
+      foe:opponent('sentinel'),set:wardrobe({sex:'male',equipment:{armor:'tacticalArmor',weapon:'arcBlade',legs:'survivor_legs',hands:'survivor_hands',feet:'survivor_feet'}}),
+      environment:settings(),environmentFloor:+$('floor').value,
+      atmosphere:quality==='off'?null:{preset:'clinic',quality}};
+    if(!request.set||!request.foe)throw Error('Не найдены модели в каталоге');
+    await stage.mount(request);status.textContent='3D-сцена готова · Environment A10';
+  }catch(e){status.textContent='3D: '+e.message;console.error(e);}
+  finally{busy=false;paintAt(clock);}
+}
+function release(){if(blob){URL.revokeObjectURL(blob);blob=null;}}
+$('file').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>16*1024*1024){status.textContent='PNG/JPEG/WebP до 16 МиБ';return;}
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();img.src=url;await img.decode();
+    if(img.naturalWidth*img.naturalHeight>16000000)throw Error('Слишком большое изображение');
+    release();blob=url;background();status.textContent='Локальный фон: '+file.name;
+  }catch(e){URL.revokeObjectURL(url);status.textContent=e.message;}
+};
+$('background').onchange=()=>{release();$('file').value='';background();mount();};
+$('crop').oninput=background;
+$('frame-span').oninput=()=>paintAt(clock);
+$('aspect').onchange=()=>{host.classList.toggle('portrait',$('aspect').value==='portrait');$('floor').value=$('aspect').value==='portrait'?'.66':'.79';paintAt(clock);};
+const presets={clear:[0,0,0,0,0],rain:[.8,.15,0,0,.4],ruins:[0,.7,.5,.18,.25],fire:[0,.7,.3,.75,.3]};
+$('weather-preset').onchange=()=>{const values=presets[$('weather-preset').value];if(values)for(const [i,k] of ['rain','smoke','ash','embers','wind'].entries())$(k).value=values[i];paintAt(clock);};
+for(const k of ['rain','smoke','ash','embers','wind'])$(k).oninput=()=>{$('weather-preset').value='custom';paintAt(clock);};
+$('clinic-look').onclick=()=>{
+  $('aspect').value='wide';host.classList.remove('portrait');
+  const p={floor:.73,'frame-span':1.20,crop:60,'depth-amount':.15,'camera-x':0,'camera-y':0,fog:.30,rays:.15,glow:.12,reflection:.50,roughness:.80,'light-mix':.45,rain:0,smoke:0,ash:0,embers:0,wind:0};
+  for(const [k,v] of Object.entries(p))$(k).value=v;
+  $('enabled').checked=true;$('auto-light').checked=true;$('depth-debug').checked=false;
+  $('weather-preset').value='clear';$('quality').value='high';background();mount();
+};
+async function captureFrame(){
+  if(!stage||!request?.ready||busy)throw Error('Сцена ещё загружается');
+  // Decode before rendering; WebGL canvases must be copied in the same task as the render.
+  const source=backgroundURL,img=await decodeSafeImage(source);
+  if(source!==backgroundURL||busy)throw Error('Фон изменился');
+  const canvas=document.createElement('canvas'),w=host.clientWidth,h=host.clientHeight;
+  canvas.width=w;canvas.height=h;
+  const g=canvas.getContext('2d');paintAt(clock);
+  if(backdrop.canvas&&!backdrop.canvas.hidden)g.drawImage(backdrop.canvas,0,0,w,h);
+  else{
+    const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight),iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;
+    g.drawImage(img,(w-iw)/2,(h-ih)*Number($('crop').value)/100,iw,ih);
+  }
+  g.drawImage(stage.canvas,0,0,w,h);
+  const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!png)throw Error('Не удалось сохранить PNG');
+  return png;
+}
+$('capture').onclick=async()=>{
+  try{const png=await captureFrame(),url=URL.createObjectURL(png),a=document.createElement('a');a.href=url;a.download='astra-arena.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);$('capture-info').textContent='Кадр сохранён';}
+  catch(e){$('capture-info').textContent=e.message;}
+};
+$('volume-smoke').oninput=$('volume-beam').oninput=()=>paintAt(clock);
+$('geometry-mode').onchange=$('prop-x').oninput=$('prop-z').oninput=()=>paintAt(clock);
+$('layout-file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(!stage||!request?.ready)throw Error('Сначала дождитесь сцены');
+  if(file.size>65536)throw Error('JSON до 64 КиБ');
+  const data=JSON.parse(await file.text());
+  const items=stage.setGeometryLayout(Array.isArray(data)?data:data.objects);
+  $('geometry-mode').value='custom';
+  $('geometry-info').textContent='Загружено объектов: '+items.length;
+  paintAt(clock);
+ }catch(e){$('geometry-info').textContent=e.message;}
+};
+$('quality').onchange=mount;
+$('auto-light').onchange=()=>paintAt(clock);
+$('light-mix').oninput=()=>paintAt(clock);
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Продолжить':'Пауза';};
+$('reset').onclick=()=>{$('enabled').checked=true;$('motion').checked=true;$('volume-smoke').value=0;$('volume-beam').value=0;$('geometry-mode').value='off';$('prop-x').value=-.91;$('prop-z').value=.8;$('performance-mode').value='full';budget.setMode('full');$('frame-span').value=1;previousPaint=null;$('auto-light').checked=false;$('light-mix').value=.75;$('depth-enabled').checked=true;$('depth-amount').value=.45;$('camera-x').value=0;$('camera-y').value=0;$('depth-debug').checked=false;backdrop.clearDepth();$('depth-file').value='';$('fog').value=.65;$('rays').value=.45;$('glow').value=.35;$('weather-preset').value='clear';for(const k of ['rain','smoke','ash','embers','wind'])$(k).value=0;$('reflection').value=.60;$('roughness').value=.65;$('crop').value=60;$('floor').value=$('aspect').value==='portrait'?'.66':'.79';$('quality').value='high';background();mount();};
+$('save').onclick=()=>{const data={version:1,objects:stage?.getGeometryLayout()??[],performance:budget.stats(),location:$('background').value,localBackground:!!blob,aspect:$('aspect').value,floor:+$('floor').value,frameSpan:+$('frame-span').value,crop:+$('crop').value,quality:$('quality').value,depth:{...depthSettings(),custom:backdrop.custom},...settings()};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='astra-environment-a10.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
+window.environmentLab={get ready(){return !!request?.ready&&!busy;},get stage(){return stage;},get depthError(){return depthError?.message||null;},get lightProfile(){return lightProfile;},paintAt,get backdrop(){return backdrop;},captureFrame,performance:()=>budget.stats(),benchmark:()=>benchmark(stage,paintAt),stop(){stopped=true;cancelAnimationFrame(frame);},settings};
+host.style.backgroundImage='url("'+catalog.arenas[$('background').value].map+'")';
+try{stage=await prepare(()=>request,(_,canvas)=>host.prepend(canvas),()=>{status.textContent='3D: потерян контекст WebGL';});await mount();}
+catch(e){status.textContent='3D: '+e.message;console.error(e);}
+initDepth();background();frame=requestAnimationFrame(tick);
