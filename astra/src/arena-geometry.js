@@ -35,30 +35,30 @@ export function validateLayout(input){
 export function createArenaGeometry(scene){
  const root=new T.Group();root.name='A10 authored environment props';root.visible=false;scene.add(root);
  const materials=Object.fromEntries(Object.entries(surfaces).map(([k,v])=>[k,new T.MeshStandardMaterial(v)]));
- const box=new T.BoxGeometry(1,1,1),cylinder=new T.CylinderGeometry(1,1,1,12);
+ const box=new T.BoxGeometry(1,1,1),cylinder=new T.CylinderGeometry(.5,.5,1,12);
  const probe=new T.Mesh(box,materials.concrete);probe.name='occlusion-test';probe.castShadow=true;probe.receiveShadow=true;
  probe.scale.set(.72,1.15,.28);probe.position.set(-.91,.575,.8);root.add(probe);
- const group=new T.Group();root.add(group);
- let layout=validateLayout(clinicLayout);
- function build(){
-  group.clear();
-  for(const item of layout){
+ const group=new T.Group(),customGroup=new T.Group();root.add(group,customGroup);
+ let layout=[];
+ function build(target,items){
+  target.clear();
+  for(const item of items){
    const mesh=new T.Mesh(item.type==='box'?box:cylinder,materials[item.surface]);
    mesh.name=item.id;mesh.position.fromArray(item.position);mesh.scale.fromArray(item.size);mesh.rotation.y=item.yaw;
-   mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+   mesh.castShadow=true;mesh.receiveShadow=true;target.add(mesh);
   }
  }
- build();
+ build(group,validateLayout(clinicLayout));
  let mode='off';
- function setLayout(items){layout=validateLayout(items);build();return layout.map(o=>({...o,position:[...o.position],size:[...o.size]}));}
+ function setLayout(items){layout=validateLayout(items);build(customGroup,layout);return layout.map(o=>({...o,position:[...o.position],size:[...o.size]}));}
  function configure(o){
   mode=o?.enabled===true&&['clinic','custom','probe'].includes(o.geometryMode)?o.geometryMode:'off';
-  root.visible=mode!=='off';group.visible=mode==='clinic'||mode==='custom';probe.visible=mode==='probe';
+  root.visible=mode!=='off';group.visible=mode==='clinic';customGroup.visible=mode==='custom';probe.visible=mode==='probe';
   if(mode==='probe'){
    probe.position.x=Number.isFinite(o.propX)?clamp(o.propX,-2.5,2.5):-.91;
    probe.position.z=Number.isFinite(o.propZ)?clamp(o.propZ,-2.5,2.5):.8;
   }
  }
- function stats(){return {mode,objects:mode==='probe'?1:root.visible?group.children.length:0,probe:probe.position.toArray()};}
+ function stats(){return {mode,objects:mode==='probe'?1:mode==='clinic'?group.children.length:mode==='custom'?customGroup.children.length:0,probe:probe.position.toArray()};}
  return {root,configure,setLayout,stats,getLayout:()=>layout.map(o=>({...o,position:[...o.position],size:[...o.size]}))};
 }
