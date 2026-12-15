@@ -1,16 +1,29 @@
 import {createBackdropDepth} from './depth-backdrop.js';
+import {analyzeImage} from './light-analysis.js';
 const $=id=>document.getElementById(id);
 const {prepare,catalog,wardrobe,opponent}=window.Astra.lab;
 const host=$('stage'),status=$('status');
 const backdrop=createBackdropDepth(host);
-let backgroundURL=null;
+let backgroundURL=null,lightProfile=null,lightSerial=0;
 let stage,request,blob=null,paused=false,busy=false,frame=0,last=0,clock=0;
-const settings=()=>({enabled:$('enabled').checked,fog:+$('fog').value,rays:+$('rays').value,glow:+$('glow').value,motion:$('motion').checked,reflection:+$('reflection').value,roughness:+$('roughness').value,reflectionQuality:$('quality').value==='mobile'?'mobile':'high',rain:+$('rain').value,smoke:+$('smoke').value,ash:+$('ash').value,embers:+$('embers').value,wind:+$('wind').value});
+const settings=()=>({enabled:$('enabled').checked,fog:+$('fog').value,rays:+$('rays').value,glow:+$('glow').value,motion:$('motion').checked,reflection:+$('reflection').value,roughness:+$('roughness').value,reflectionQuality:$('quality').value==='mobile'?'mobile':'high',rain:+$('rain').value,smoke:+$('smoke').value,ash:+$('ash').value,embers:+$('embers').value,wind:+$('wind').value,autoLight:$('auto-light').checked,lightMix:+$('light-mix').value,lightProfile});
+async function refreshLight(url){
+  const n=++lightSerial;lightProfile=null;
+  $('light-info').textContent='Анализ цвета и яркости…';
+  try{
+    const p=await analyzeImage(url);if(n!==lightSerial)return;
+    lightProfile=p;
+    $('light-info').textContent='Ключ '+p.key+' · Заполнение '+p.fill+' · Контур '+p.rim+' · Направление '+(p.direction<-.15?'слева':p.direction>.15?'справа':'центр')+' · Выраженность '+Math.round(p.confidence*100)+'%';
+    for(const k of ['key','fill','rim','ground'])$('swatch-'+k).style.backgroundColor=p[k];
+    paintAt(clock);
+  }catch(e){if(n===lightSerial)$('light-info').textContent='Анализ недоступен: '+e.message;}
+}
 function background(){
   const url=blob||catalog.arenas[$('background').value].map;
   host.style.backgroundImage='url("'+url+'")';host.style.backgroundPosition='50% '+$('crop').value+'%';
   if(url!==backgroundURL){
     backgroundURL=url;$('depth-file').value='';
+    refreshLight(url);
     backdrop.load(url).catch(e=>{status.textContent='Глубина: '+e.message;});
   }
 }
@@ -40,7 +53,7 @@ async function mount(){
       foe:opponent('sentinel'),set:wardrobe({sex:'male',equipment:{armor:'tacticalArmor',weapon:'arcBlade',legs:'survivor_legs',hands:'survivor_hands',feet:'survivor_feet'}}),
       environment:settings(),environmentFloor:+$('floor').value,
       atmosphere:quality==='off'?null:{preset:'clinic',quality}};
-    await stage.mount(request);status.textContent='3D-сцена готова · Environment A5';
+    await stage.mount(request);status.textContent='3D-сцена готова · Environment A6';
   }catch(e){status.textContent='Ошибка: '+e.message;console.error(e);}
   finally{busy=false;paintAt(clock);}
 }
@@ -61,10 +74,12 @@ const presets={clear:[0,0,0,0,0],rain:[.8,.15,0,0,.4],ruins:[0,.7,.5,.18,.25],fi
 $('weather-preset').onchange=()=>{const values=presets[$('weather-preset').value];if(values)for(const [i,k] of ['rain','smoke','ash','embers','wind'].entries())$(k).value=values[i];paintAt(clock);};
 for(const k of ['rain','smoke','ash','embers','wind'])$(k).oninput=()=>{$('weather-preset').value='custom';paintAt(clock);};
 $('quality').onchange=mount;
+$('auto-light').onchange=()=>paintAt(clock);
+$('light-mix').oninput=()=>paintAt(clock);
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Продолжить':'Пауза';};
-$('reset').onclick=()=>{$('enabled').checked=true;$('motion').checked=true;$('depth-enabled').checked=true;$('depth-amount').value=.45;$('camera-x').value=0;$('camera-y').value=0;$('depth-debug').checked=false;backdrop.clearDepth();$('depth-file').value='';$('fog').value=.65;$('rays').value=.45;$('glow').value=.35;$('weather-preset').value='clear';for(const k of ['rain','smoke','ash','embers','wind'])$(k).value=0;$('reflection').value=.60;$('roughness').value=.65;$('crop').value=60;$('floor').value=$('aspect').value==='portrait'?'.66':'.79';$('quality').value='high';background();mount();};
-$('save').onclick=()=>{const data={version:1,location:$('background').value,localBackground:!!blob,aspect:$('aspect').value,floor:+$('floor').value,crop:+$('crop').value,quality:$('quality').value,depth:{...depthSettings(),custom:backdrop.custom},...settings()};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='astra-environment-a5.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
-window.environmentLab={get ready(){return !!request?.ready&&!busy;},get stage(){return stage;},paintAt,backdrop,stop(){cancelAnimationFrame(frame);},settings};
+$('reset').onclick=()=>{$('enabled').checked=true;$('motion').checked=true;$('auto-light').checked=false;$('light-mix').value=.75;$('depth-enabled').checked=true;$('depth-amount').value=.45;$('camera-x').value=0;$('camera-y').value=0;$('depth-debug').checked=false;backdrop.clearDepth();$('depth-file').value='';$('fog').value=.65;$('rays').value=.45;$('glow').value=.35;$('weather-preset').value='clear';for(const k of ['rain','smoke','ash','embers','wind'])$(k).value=0;$('reflection').value=.60;$('roughness').value=.65;$('crop').value=60;$('floor').value=$('aspect').value==='portrait'?'.66':'.79';$('quality').value='high';background();mount();};
+$('save').onclick=()=>{const data={version:1,location:$('background').value,localBackground:!!blob,aspect:$('aspect').value,floor:+$('floor').value,crop:+$('crop').value,quality:$('quality').value,depth:{...depthSettings(),custom:backdrop.custom},...settings()};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='astra-environment-a6.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
+window.environmentLab={get ready(){return !!request?.ready&&!busy;},get stage(){return stage;},get lightProfile(){return lightProfile;},paintAt,backdrop,stop(){cancelAnimationFrame(frame);},settings};
 background();
 try{stage=await prepare(()=>request,(_,canvas)=>host.prepend(canvas),()=>{status.textContent='WebGL недоступен';});await mount();frame=requestAnimationFrame(tick);}
 catch(e){status.textContent='Ошибка: '+e.message;console.error(e);}
