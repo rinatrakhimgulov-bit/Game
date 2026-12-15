@@ -3,6 +3,7 @@ import {decodeSafeImage} from './safe-image.js';
 import {analyzeImage} from './light-analysis.js';
 import {createFrameBudget,benchmark} from './frame-budget.js';
 import {reviewPreset} from './review-preset.js';
+import {createDeviceReview} from './device-review.js';
 const $=id=>document.getElementById(id);
 const {prepare,catalog,wardrobe,opponent}=window.Astra.lab;
 const host=$('stage'),status=$('status');
@@ -12,6 +13,7 @@ function initDepth(){
   try{backdrop=createBackdropDepth(host);}
   catch(e){depthError=e;depthStatus.textContent='Глубина недоступна · обычный фон';console.warn('Astra depth init',e);}
 }
+const deviceReview=createDeviceReview();
 const budget=createFrameBudget();let previousPaint=null,lastStats=0,stopped=false;
 let backgroundURL=null,lightProfile=null,lightSerial=0;
 let stage,request,blob=null,paused=false,busy=false,frame=0,last=0,clock=0;
@@ -58,6 +60,35 @@ function paintAt(t){
   stage.setEnvironment(settings());
   stage.paint(t);
 }
+function reviewSignature(){
+ return JSON.stringify({settings:settings(),depth:depthSettings(),location:$('background').value,background:backgroundURL,aspect:$('aspect').value,floor:+$('floor').value,span:+$('frame-span').value,quality:$('quality').value,mode:budget.stats().mode,scale:budget.stats().scale,w:host.clientWidth,h:host.clientHeight,paused,reviewTier,layout:stage?.getGeometryLayout()??[]});
+}
+function showDeviceReview(){
+ const r=deviceReview.result;
+ $('device-save').disabled=!r||r.status!=='complete';
+ $('device-start').textContent=deviceReview.active?'Отменить замер':'Замер 20 с';
+ $('device-info').textContent=deviceReview.active?'Замер '+Math.floor(deviceReview.elapsed/1000)+' / 20 с':r?.status==='complete'?
+   'Отправлено '+r.submittedFramesPerSecond+' кадр/с · P95 '+r.p95IntervalMs+' мс · длинных интервалов '+r.lateIntervals+'/'+r.intervalCount:
+   r?.status==='cancelled'?'Замер отменён: '+r.reason:'Замер частоты отправки кадров (не FPS дисплея).';
+}
+$('device-start').onclick=()=>{
+ if(deviceReview.active){deviceReview.cancel('Остановлено пользователем');showDeviceReview();return;}
+ if(!stage||!request?.ready||busy||stopped||paused||document.hidden){$('device-info').textContent='Нужна активная анимированная сцена';return;}
+ if(budget.stats().mode==='auto'){$('device-info').textContent='Для сравнения выберите фиксированный режим Full, Balanced или Low';return;}
+ const signature=reviewSignature(),b=budget.stats(),r=stage.renderStats();
+ deviceReview.start({signature,tier:reviewTier,fpsCap:b.fpsCap,scale:b.scale,width:r.width,height:r.height,
+ location:$('background').value,localBackground:!!blob,depthFallback:!backdrop.ready||!!depthError,viewport:{width:innerWidth,height:innerHeight},
+ devicePixelRatio:window.devicePixelRatio,settings:settings(),depth:depthSettings(),startedAt:new Date().toISOString()});
+ showDeviceReview();
+};
+$('device-save').onclick=()=>{
+ const r=deviceReview.result;if(r?.status!=='complete')return;
+ // Do not export the local blob URL / internal signature.
+ const {signature,...meta}=r.meta;
+ const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,...r,meta},null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='astra-device-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&deviceReview.active){deviceReview.cancel('Вкладка скрыта');showDeviceReview();}});
 function tick(t){
   if(stopped)return;
   if(!last)last=t;
@@ -66,16 +97,18 @@ function tick(t){
   if(!document.hidden&&!busy&&request?.ready&&budget.accept(t)){
     if(previousPaint!==null)budget.observe(t-previousPaint);
     previousPaint=t;paintAt(clock);
+    if(deviceReview.active){deviceReview.sample(t,reviewSignature());showDeviceReview();}
     if(t-lastStats>500){
       const b=budget.stats(),r=stage.renderStats();
       $('performance-info').textContent='Масштаб '+Math.round(b.scale*100)+'% · '+r.width+' × '+r.height+' · Интервал '+(b.medianMs===null?'—':b.medianMs.toFixed(1)+' мс')+' · '+r.calls+' вызовов основного прохода';
       lastStats=t;
     }
-  }else if(document.hidden||busy)previousPaint=null;
+  }else if(document.hidden||busy){previousPaint=null;if(deviceReview.active){deviceReview.cancel('Сцена недоступна');showDeviceReview();}}
   frame=requestAnimationFrame(tick);
 }
 $('performance-mode').onchange=()=>{budget.setMode($('performance-mode').value);previousPaint=null;paintAt(clock);};
 $('benchmark').onclick=()=>{
+  if(deviceReview.active){deviceReview.cancel('Запущен отдельный benchmark');showDeviceReview();}
   if(busy||!request?.ready)return;
   try{
     const result=benchmark(stage,paintAt);
@@ -91,7 +124,7 @@ async function mount(){
       environment:settings(),environmentFloor:+$('floor').value,
       atmosphere:quality==='off'?null:{preset:'clinic',quality}};
     if(!request.set||!request.foe)throw Error('Не найдены модели в каталоге');
-    await stage.mount(request);status.textContent='3D-сцена готова · Environment A12';
+    await stage.mount(request);status.textContent='3D-сцена готова · Environment A12.1';
   }catch(e){status.textContent='3D: '+e.message;console.error(e);}
   finally{busy=false;paintAt(clock);}
 }
@@ -186,8 +219,8 @@ $('light-mix').oninput=()=>paintAt(clock);
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Продолжить':'Пауза';};
 $('reset').onclick=()=>{reviewTier=null;$('review-info').textContent='Контрольный режим';setReviewView(false);$('enabled').checked=true;$('motion').checked=true;$('volume-smoke').value=0;$('volume-beam').value=0;$('geometry-mode').value='off';$('weather-interaction').checked=false;$('surface-wetness').value=.65;$('fixture-light').value=.35;$('prop-x').value=-.91;$('prop-z').value=.8;$('performance-mode').value='full';budget.setMode('full');$('frame-span').value=1;previousPaint=null;$('auto-light').checked=false;$('light-mix').value=.75;$('depth-enabled').checked=true;$('depth-amount').value=.45;$('camera-x').value=0;$('camera-y').value=0;$('depth-debug').checked=false;backdrop.clearDepth();$('depth-file').value='';$('fog').value=.65;$('rays').value=.45;$('glow').value=.35;$('weather-preset').value='clear';for(const k of ['rain','smoke','ash','embers','wind'])$(k).value=0;$('reflection').value=.60;$('roughness').value=.65;$('crop').value=60;$('floor').value=$('aspect').value==='portrait'?'.66':'.79';$('quality').value='high';background();mount();};
 $('save').onclick=()=>{const data={version:1,reviewTier,objects:stage?.getGeometryLayout()??[],performance:budget.stats(),location:$('background').value,localBackground:!!blob,aspect:$('aspect').value,floor:+$('floor').value,frameSpan:+$('frame-span').value,crop:+$('crop').value,quality:$('quality').value,depth:{...depthSettings(),custom:backdrop.custom},...settings()};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='astra-environment-a12.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
-window.environmentLab={get ready(){return !!request?.ready&&!busy;},get stage(){return stage;},get depthError(){return depthError?.message||null;},get lightProfile(){return lightProfile;},paintAt,applyReview,setReviewView,get reviewTier(){return reviewTier;},get backdrop(){return backdrop;},captureFrame,performance:()=>budget.stats(),benchmark:()=>benchmark(stage,paintAt),stop(){stopped=true;cancelAnimationFrame(frame);},settings};
+window.environmentLab={get ready(){return !!request?.ready&&!busy;},get stage(){return stage;},get depthError(){return depthError?.message||null;},get lightProfile(){return lightProfile;},paintAt,applyReview,setReviewView,get reviewTier(){return reviewTier;},get backdrop(){return backdrop;},captureFrame,performance:()=>budget.stats(),benchmark:()=>benchmark(stage,paintAt),stop(){stopped=true;cancelAnimationFrame(frame);if(deviceReview.active){deviceReview.cancel('Рендер остановлен');showDeviceReview();}},settings};
 host.style.backgroundImage='url("'+catalog.arenas[$('background').value].map+'")';
-try{stage=await prepare(()=>request,(_,canvas)=>host.prepend(canvas),()=>{status.textContent='3D: потерян контекст WebGL';});await mount();}
+try{stage=await prepare(()=>request,(_,canvas)=>host.prepend(canvas),()=>{status.textContent='3D: потерян контекст WebGL';if(deviceReview.active){deviceReview.cancel('Потерян контекст WebGL');showDeviceReview();}});await mount();}
 catch(e){status.textContent='3D: '+e.message;console.error(e);}
 initDepth();background();frame=requestAnimationFrame(tick);
