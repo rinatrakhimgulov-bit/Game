@@ -2,6 +2,7 @@ import * as T from 'three';
 import {createCharacter,preset,subjects,slots,wardrobeLabels,lighting,looks,outfits,
   geometryInfo,maps,paintDefaults} from './character.js';
 import {stamp} from './sculpt.js';
+import {readReference,fitReference} from './reference.js';
 import {bakeAO,clearAO} from './occlusion.js';
 import {makeGLB,checkGLB} from './export.js';
 import {sheet} from './sheet.js';
@@ -14,6 +15,7 @@ const who=new URLSearchParams(location.search).get('who');
 let cfg=preset(Object.hasOwn(subjects,who)?who:'male');
 let playing=false,busy=false,tab='form',mode='beauty',mat='',revision=0,playId;
 const brush={enabled:false,radius:69,amount:8,mirror:true};
+let reference=null,fitResult=null,referenceYaw=0;
 const status=(s,error=false)=>{$('message').textContent=s;$('message').classList.toggle('error',error);};
 const progress=s=>$('task').textContent=s;
 function syncCamera(){
@@ -141,7 +143,7 @@ function update(){
   choices($('clip'),Object.fromEntries(engine.clips.map(n=>[n,n])),cfg.clip,k=>{cfg.clip=k;cfg.phase=.35;render();});
   buttons($('styles'),views,mode,k=>{mode=k;update();});
   buttons($('camera'),focusOptions,cfg.focus,k=>{cfg.focus=k;cfg.zoom=1;update();});
-  buttons($('tabs'),{form:'Форма',outfit:'Модули',pbr:'Материал',light:'Свет'},tab,k=>{
+  buttons($('tabs'),{form:'Форма',outfit:'Модули',pbr:'Материал',light:'Свет',reference:'Образ'},tab,k=>{
     tab=k;brush.enabled=false;panel.scrollTop=0;update();
   });
   const scroll=panel.scrollTop;
@@ -236,6 +238,52 @@ function update(){
       else run('Расчёт затенения…',async()=>{await ambient();update();});
     });
     node(panel,'p','16 лучей на вершину в исходной позе. Изменение формы или комплекта сбрасывает запекание.');
+  }else if(tab==='reference'){
+    section('Image-to-Character · I1');
+    node(panel,'p','Фигура целиком, в спокойной стойке, без обрезки; прозрачный PNG или однотонный фон. Файл остаётся на устройстве.');
+    node(panel,'button','Загрузить изображение','reference-upload').onclick=()=>pick('image/png,image/jpeg,image/webp',file=>run('Выделение силуэта…',async()=>{
+      const next=await readReference(file);reference=next;fitResult=null;update();
+      status('Силуэт выделен. Выберите ракурс и запустите подбор.');
+    }));
+    if(reference){
+      const img=node(panel,'img','','reference-preview');img.src=reference.preview;img.alt='Загруженный референс';
+      node(panel,'p',reference.name);
+      const angles={front:'Спереди',quarter:'¾',side:'Сбоку'};
+      group(angles,referenceYaw===0?'front':referenceYaw===35?'quarter':'side',k=>{
+        referenceYaw={front:0,quarter:35,side:90}[k];fitResult=null;update();
+      });
+      node(panel,'p','Подбор заменяет текущую конфигурацию. Перед запуском сохраните проект и GLB, если редактировали модель.');
+      node(panel,'button','Собрать по силуэту','reference-fit').onclick=()=>run('Сравнение реальных 3D-моделей…',async()=>{
+        const previous=structuredClone(cfg),oldMode=mode;
+        const candidates=[];
+        for(const who of Object.keys(subjects)){
+          for(const outfit of who==='scavenger'?['field']:['base','field','patrol']){
+            const c=preset(who);
+            Object.assign(c,{yaw:referenceYaw,zoom:1,focus:'all',quality:'mobile',shadow:0,ao:0,phase:.28});
+            if(who!=='scavenger'){c.equipment={...outfits[outfit]};c.clip=outfit==='base'?'Stand':'StandBlade';}
+            candidates.push(c);
+          }
+        }
+        try{
+          const result=await fitReference(engine,reference.target,candidates,n=>progress('Сравнение силуэтов · '+n));
+          const next=validate({...result.cfg,title:'Персонаж по референсу',shadow:.46});
+          await mount(next,true);
+          fitResult={score:result.score,baseline:result.baseline,attempts:result.attempts};
+          mode='beauty';update();
+          status('Подбор завершён. Оценка силуэта не является оценкой сходства лица.');
+        }catch(e){
+          await engine.mount(previous);cfg=previous;mode=oldMode;
+          if(previous.ao)await ambient(previous.ao);
+          update();throw e;
+        }
+      });
+      if(fitResult){
+        node(panel,'p','Перекрытие силуэтов (IoU): '+(fitResult.score*100).toFixed(1)+'% · до подгонки '+(fitResult.baseline*100).toFixed(1)+'% · сравнений '+fitResult.attempts);
+        node(panel,'button','Сохранить рецепт','reference-save').onclick=()=>
+          download(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}),'recipe.json');
+      }
+    }
+    node(panel,'p','I1 подбирает существующую основу и комплект по силуэту, затем пробует четыре параметра формы. Не распознаёт лицо, одежду или оружие семантически, не создаёт новую геометрию.');
   }else{
     section('Свет на модели');
     group({graphite:'Графит',ember:'Уголь',bone:'Кость'},'',k=>{Object.assign(cfg,lighting[k]);update();});
@@ -310,5 +358,5 @@ $('export').onclick=()=>run('Экспорт модели…',async()=>{
   status('GLB проверен  ·  '+(data.byteLength/1048576).toFixed(1)+' МБ  ·  '+report.clips+' аним.');
 });
 new ResizeObserver(render).observe(canvas);
-window.studio={engine,preset,get cfg(){return cfg;},get busy(){return busy;},mount,render};
+window.studio={engine,preset,get cfg(){return cfg;},get busy(){return busy;},get referenceFit(){return fitResult;},mount,render};
 run('Подготовка модели…',()=>mount(cfg));
