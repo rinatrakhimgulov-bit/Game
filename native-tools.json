@@ -1,0 +1,79 @@
+{
+  "schema": "astra.native-tools.v1",
+  "engine": "U1",
+  "launcher": "python factory/workshop.py research",
+  "tools": [
+    {
+      "id": "grip",
+      "version": "S4.2",
+      "title": "Калибровка хвата",
+      "source": "factory/studio_grip.py",
+      "args": "recipe --out DIR",
+      "status": "research",
+      "runtime": "native"
+    },
+    {
+      "id": "grip-ik",
+      "version": "S4.2.1",
+      "title": "Обратная кинематика пальцев",
+      "source": "factory/studio_grip_ik.py",
+      "args": "recipe --out DIR",
+      "status": "research",
+      "runtime": "native"
+    },
+    {
+      "id": "grip-envelope",
+      "version": "S4.2.1",
+      "title": "Оболочка контакта",
+      "source": "factory/studio_grip_envelope.py",
+      "args": "recipe --out DIR",
+      "status": "research",
+      "runtime": "native"
+    },
+    {
+      "id": "grip-components",
+      "version": "S4.2.1",
+      "title": "Контакт с частями предмета",
+      "source": "factory/studio_grip_components.py",
+      "args": "recipe --out DIR",
+      "status": "research",
+      "runtime": "native"
+    },
+    {
+      "id": "grip-refine",
+      "version": "S4.2.2",
+      "title": "Уточнение контакта",
+      "source": "factory/studio_grip_refine.py",
+      "args": "recipe prior --out DIR",
+      "status": "research",
+      "runtime": "native"
+    },
+    {
+      "id": "grip-trust",
+      "version": "S4.2.3",
+      "title": "Уточнение в доверительной области",
+      "source": "factory/studio_grip_trust.py",
+      "args": "recipe prior --out DIR",
+      "status": "research",
+      "runtime": "native"
+    },
+    {
+      "id": "grip-inspect",
+      "version": "S4.2.1",
+      "title": "Независимый аудит контакта",
+      "source": "factory/inspect_grip_contacts.py",
+      "args": "recipe report OUTPUT.json",
+      "status": "research",
+      "runtime": "native"
+    },
+    {
+      "id": "body-audit",
+      "version": "H1",
+      "title": "Аудит деформации человеческой анатомии",
+      "source": "factory/humans/audit_body_archive.py",
+      "args": "--out DIR",
+      "status": "research",
+      "runtime": "native"
+    }
+  ]
+}

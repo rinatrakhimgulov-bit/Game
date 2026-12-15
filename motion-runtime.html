@@ -1,0 +1,12 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Astra · Motion Runtime Audit</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head><body data-lab="motion-runtime">
+<header><div><b>ASTRA</b> / MOTION AUDIT</div><small>DEV · Действующие анимации, без изменения механики</small></header>
+<main><section class="view"><div id="stage"></div><div class="below"><span id="status">Загрузка моделей…</span><button id="play">Воспроизвести</button></div><p id="telemetry"></p></section><aside>
+<h2>Состояние боя</h2><label>Персонаж<select id="sex"><option value="male">Мужчина</option><option value="female">Женщина</option></select></label>
+<label>Атакующий<select id="actor"><option value="hero">Герой</option><option value="enemy">Искажённый</option></select></label>
+<label>Направление<select id="direction"><option value="up">Верх</option><option value="mid" selected>Центр</option><option value="down">Низ</option></select></label>
+<label>Результат<select id="result"><option value="hit">Попадание</option><option value="block">Блок</option><option value="miss">Промах</option></select></label>
+<label>Фаза удара<input id="phase" type="range" min="0" max="1" step=".001" value="0"></label>
+<label>Момент контакта<input id="contact" type="range" min=".25" max=".75" step=".01" value=".5"></label>
+<button id="idle">Боевая стойка</button><button id="hit">Момент контакта</button><button id="audit">Измерить 121 позу</button><button id="save" disabled>Отчёт JSON</button>
+<p>Диагностика мировых координат суставов и кончика клинка. Не измерение физического столкновения. Измеряется действующий рендерер, включая смешивание анимаций и перемещение модели. Боевые события тестовые.</p></aside></main>
+<script src="astra.js"></script><script type="module" src="motion-runtime.js"></script></body></html>
