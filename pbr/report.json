@@ -1,0 +1,53 @@
+{
+  "rift_biped": {
+    "size": 2048,
+    "coverage": 0.34191060066223145,
+    "covered": 1434077,
+    "overlappingSamples": 0,
+    "degenerateUVFaces": 0,
+    "facesWithTexelCenter": 27996,
+    "triangles": 28000,
+    "paddingTexels": 332197,
+    "maxNormalAngleDeg": 38.04874094260419,
+    "normalLengthError": 2.220446049250313e-16,
+    "heightRangeMm": [
+      -0.7288874206016012,
+      1.7126846639819358
+    ],
+    "masks": []
+  },
+  "male": {
+    "size": 2048,
+    "coverage": 0.6241095066070557,
+    "covered": 2617705,
+    "overlappingSamples": 0,
+    "degenerateUVFaces": 0,
+    "facesWithTexelCenter": 26422,
+    "triangles": 26756,
+    "paddingTexels": 118112,
+    "maxNormalAngleDeg": 13.880479651962325,
+    "normalLengthError": 2.220446049250313e-16,
+    "heightRangeMm": [
+      -0.25024142980813685,
+      0.5378846600585891
+    ],
+    "masks": []
+  },
+  "female": {
+    "size": 2048,
+    "coverage": 0.6241095066070557,
+    "covered": 2617705,
+    "overlappingSamples": 0,
+    "degenerateUVFaces": 0,
+    "facesWithTexelCenter": 26422,
+    "triangles": 26756,
+    "paddingTexels": 118112,
+    "maxNormalAngleDeg": 10.08414984001189,
+    "normalLengthError": 2.220446049250313e-16,
+    "heightRangeMm": [
+      -0.16933549682649812,
+      0.3856833632929026
+    ],
+    "masks": []
+  }
+}

@@ -1,0 +1,456 @@
+{
+  "version": 2,
+  "heroes": {
+    "male": {
+      "model": "assets/characters/male.glb",
+      "motion": "assets/animations/male.glb",
+      "rig": "mpfb55",
+      "socket": "male",
+      "base": [
+        "Body",
+        "Eyes",
+        "Lashes"
+      ],
+      "hair": [
+        "Undercut",
+        "Crop"
+      ],
+      "packs": {
+        "kit": "assets/equipment/male.glb",
+        "dust": "assets/equipment/dust_male.glb"
+      },
+      "wardrobe": "field",
+      "layers": {
+        "shirt": {
+          "on": [
+            "Shirt"
+          ],
+          "off": [
+            "BaseTop"
+          ]
+        },
+        "pants": {
+          "on": [
+            "Pants",
+            "Belt"
+          ],
+          "off": [
+            "BaseShorts"
+          ]
+        },
+        "shoes": {
+          "on": [
+            "Boots"
+          ],
+          "off": [],
+          "replacedBy": "feet"
+        }
+      }
+    },
+    "female": {
+      "model": "assets/characters/female.glb",
+      "motion": "assets/animations/female.glb",
+      "rig": "mpfb55",
+      "socket": "female",
+      "base": [
+        "Body",
+        "Eyes",
+        "Brows",
+        "Lashes"
+      ],
+      "hair": [
+        "Pony"
+      ],
+      "packs": {
+        "kit": "assets/equipment/female.glb",
+        "dust": "assets/equipment/dust_female.glb"
+      },
+      "wardrobe": "field",
+      "layers": {
+        "shirt": {
+          "on": [
+            "Shirt"
+          ],
+          "off": [
+            "BaseTop"
+          ]
+        },
+        "pants": {
+          "on": [
+            "Pants",
+            "Belt"
+          ],
+          "off": [
+            "BaseShorts"
+          ]
+        },
+        "shoes": {
+          "on": [
+            "Boots"
+          ],
+          "off": [],
+          "replacedBy": "feet"
+        }
+      }
+    }
+  },
+  "enemies": {
+    "sentinel": {
+      "model": "assets/enemies/sentinel.glb",
+      "motion": "assets/animations/sentinel.glb",
+      "rig": "mpfb55",
+      "base": [
+        "Face",
+        "Arms",
+        "Eyes",
+        "Shroud",
+        "Pants",
+        "Boots",
+        "Skull",
+        "Growths",
+        "Embers",
+        "Filaments"
+      ],
+      "label": "Искажённый",
+      "travel": 0.335
+    }
+  },
+  "wardrobes": {
+    "field": {
+      "head": {
+        "default": {
+          "hair": true
+        },
+        "survivor_head": {
+          "pack": "kit",
+          "parts": [
+            "Helmet",
+            "Comms",
+            "GuardMask"
+          ]
+        },
+        "r10_headset": {
+          "pack": "kit",
+          "parts": [
+            "Helmet",
+            "Visor",
+            "Comms",
+            "Lenses",
+            "Breather"
+          ]
+        },
+        "r10_helmet": {
+          "pack": "kit",
+          "parts": [
+            "Helmet",
+            "Comms"
+          ]
+        },
+        "r10_visor": {
+          "pack": "kit",
+          "parts": [
+            "Visor",
+            "Lenses"
+          ],
+          "hair": true
+        },
+        "r10_resp": {
+          "pack": "kit",
+          "parts": [
+            "Breather"
+          ],
+          "hair": true
+        },
+        "r10_mask": {
+          "pack": "kit",
+          "parts": [
+            "GuardMask"
+          ],
+          "hair": true
+        },
+        "hunger_head": {
+          "pack": "dust",
+          "parts": [
+            "Dust"
+          ],
+          "hair": true
+        }
+      },
+      "armor": {
+        "default": {},
+        "lightArmor": {
+          "pack": "kit",
+          "parts": [
+            "Harness"
+          ]
+        },
+        "tacticalArmor": {
+          "pack": "kit",
+          "parts": [
+            "Hauberk",
+            "Webbing"
+          ]
+        },
+        "b214_vest": {
+          "pack": "kit",
+          "parts": [
+            "Carrier",
+            "Cowl"
+          ]
+        },
+        "aegisArmor": {
+          "pack": "kit",
+          "parts": [
+            "Hauberk",
+            "Webbing",
+            "Pauldrons"
+          ]
+        }
+      },
+      "hands": {
+        "default": {},
+        "survivor_hands": {
+          "pack": "kit",
+          "parts": [
+            "Gloves",
+            "Cuffs"
+          ]
+        }
+      },
+      "feet": {
+        "default": {},
+        "survivor_feet": {
+          "pack": "kit",
+          "parts": [
+            "Treads"
+          ]
+        }
+      },
+      "legs": {
+        "default": {},
+        "survivor_legs": {
+          "pack": "kit",
+          "parts": [
+            "Greaves"
+          ]
+        }
+      },
+      "weapon": {
+        "default": {},
+        "basicBlade": {
+          "prop": "assets/weapons/relic.glb",
+          "style": "Blade",
+          "travel": 0.14,
+          "length": 0.44
+        },
+        "pulseBlade": {
+          "prop": "assets/weapons/pulse.glb",
+          "style": "Blade",
+          "travel": 0.055,
+          "length": 0.54
+        },
+        "arcBlade": {
+          "prop": "assets/weapons/salvage.glb",
+          "style": "Blade",
+          "travel": 0.095,
+          "length": 0.495
+        },
+        "nailBat": {
+          "prop": "assets/weapons/scrapper.glb",
+          "style": "Blade",
+          "length": 0.516,
+          "travel": 0.079
+        },
+        "field_cleaver": {
+          "prop": "assets/weapons/field_cleaver.glb",
+          "style": "Blade",
+          "length": 0.491,
+          "travel": 0.095
+        }
+      },
+      "backpack": {
+        "default": {},
+        "p01_cape": {
+          "mantle": true
+        }
+      },
+      "accessory": {
+        "default": {},
+        "b214_optic": {
+          "pack": "kit",
+          "parts": [
+            "Optic"
+          ]
+        }
+      }
+    }
+  },
+  "surfaces": {
+    "male": {
+      "map": "assets/textures/male.webp",
+      "color": "#b59e92"
+    },
+    "female": {
+      "map": "assets/textures/female.webp",
+      "color": "#e7d4ca"
+    },
+    "sentinel": {
+      "map": "assets/textures/sentinel.webp",
+      "color": "#796c6c",
+      "effect": "rift"
+    },
+    "Eyes": {
+      "map": "assets/textures/eyes.webp",
+      "color": "#b4a697"
+    },
+    "Pants": {
+      "map": "assets/textures/pants.webp",
+      "color": "#c8b3a5",
+      "effect": "rift"
+    },
+    "Boots": {
+      "map": "assets/textures/boots.webp",
+      "color": "#88796c"
+    },
+    "Treads": {
+      "map": "assets/textures/treads.webp",
+      "color": "#857973"
+    },
+    "Shroud": {
+      "map": "assets/textures/maleshirt.webp",
+      "effect": "rift",
+      "color": "#b38a88"
+    },
+    "Pony": {
+      "map": "assets/textures/pony.webp",
+      "color": "#c89b83"
+    },
+    "Crop": {
+      "map": "assets/textures/crop.webp",
+      "color": "#392f29"
+    },
+    "Brows": {
+      "map": "assets/textures/brows.webp"
+    },
+    "Lashes": {
+      "map": "assets/textures/lashes.webp"
+    },
+    "Skull": {
+      "map": "assets/textures/skull.webp",
+      "color": "#987c74",
+      "effect": "rift"
+    },
+    "Helmet": {
+      "map": "assets/textures/iron_diffuse.webp",
+      "roughnessMap": "assets/textures/iron_rough.webp",
+      "normalMap": "assets/textures/iron_nor_gl.webp",
+      "color": "#c3c4c6"
+    },
+    "hide": {
+      "color": "#54463c",
+      "map": "assets/textures/male.webp",
+      "effect": "weave"
+    },
+    "patina": {
+      "map": "assets/textures/iron_diffuse.webp",
+      "normalMap": "assets/textures/iron_nor_gl.webp",
+      "roughnessMap": "assets/textures/iron_rough.webp",
+      "effect": "wear",
+      "tile": true
+    },
+    "steel": {},
+    "fabric": {
+      "effect": "weave"
+    },
+    "maleshirt": {
+      "map": "assets/textures/maleshirt.webp",
+      "effect": "weave",
+      "color": "#bdb6af"
+    },
+    "maleweave": {
+      "map": "assets/textures/malepants.webp",
+      "effect": "weave",
+      "color": "#d5cec3"
+    },
+    "malevest": {
+      "map": "assets/textures/malevest.webp",
+      "effect": "weave"
+    },
+    "maleboots": {
+      "map": "assets/textures/maleboots.webp",
+      "effect": "weave",
+      "color": "#afa494"
+    },
+    "femaleshirt": {
+      "map": "assets/textures/femaleshirt.webp",
+      "effect": "weave",
+      "color": "#bdb6af"
+    },
+    "femaleweave": {
+      "map": "assets/textures/femalepants.webp",
+      "effect": "weave",
+      "color": "#d5cec3"
+    },
+    "femalevest": {
+      "map": "assets/textures/femalevest.webp",
+      "effect": "weave"
+    },
+    "femaleboots": {
+      "map": "assets/textures/femaleboots.webp",
+      "effect": "weave",
+      "color": "#afa494"
+    },
+    "sinew": {
+      "effect": "rift"
+    },
+    "outlaw": {
+      "map": "assets/textures/male.webp",
+      "detailMap": "assets/textures/outlaw.webp",
+      "effect": "face"
+    },
+    "chitin": {
+      "map": "assets/textures/iron_diffuse.webp",
+      "tile": true,
+      "effect": "wear"
+    },
+    "Undercut": {
+      "map": "assets/textures/undercut.webp",
+      "color": "#6a5441"
+    },
+    "Rags": {
+      "map": "assets/textures/malepants.webp",
+      "color": "#82767c"
+    },
+    "FieldCleaverSteel": {
+      "map": "assets/textures/iron_diffuse.webp",
+      "normalMap": "assets/textures/iron_nor_gl.webp",
+      "roughnessMap": "assets/textures/iron_rough.webp"
+    },
+    "RibKnit": {
+      "effect": "knit"
+    }
+  },
+  "arenas": {
+    "clinic": {
+      "map": "assets/environment/ward.webp",
+      "label": "Медкомплекс",
+      "key": "#f6dcc6",
+      "rim": "#ace0fc",
+      "floor": 0.66
+    },
+    "street": {
+      "map": "assets/environment/street.webp",
+      "label": "Разбитая улица",
+      "key": "#ffdcac",
+      "rim": "#91ceff",
+      "floor": 0.69
+    }
+  },
+  "effects": {
+    "blade": {
+      "core": "#e3faff",
+      "glow": "#43acff",
+      "duration": 0.42
+    }
+  }
+}
