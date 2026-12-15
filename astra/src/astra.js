@@ -91,6 +91,9 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
           : close
             ? 1.28
             : 2.24;
+    if (arena && !request.hybrid && !inspection && Number.isFinite(request.environmentSpan)) {
+      span *= T.MathUtils.clamp(request.environmentSpan,.85,1.35);
+    }
     let origin = arena
       ? span * (Number.isFinite(request.environmentFloor) ? T.MathUtils.clamp(request.environmentFloor, .42, .90) : aspect > 1 ? 0.82 : (request.location?.floor ?? 0.69))
       : hub
@@ -165,7 +168,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     weather.paint(camera, canvas.height, reduced.matches ? 0 : now / 1000);
     renderer.render(scene, camera);
   }
-  return { canvas, mount, paint, warm, setEnvironment: configureEnvironment, renderStats: () => ({width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}), lightStats: () => lightMatch.stats(), weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
+  return { canvas, mount, paint, warm, setEnvironment: configureEnvironment, cameraStats: () => ({left:camera.left,right:camera.right,top:camera.top,bottom:camera.bottom}), renderStats: () => ({width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}), lightStats: () => lightMatch.stats(), weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
 }
 
 function fail(error) {
