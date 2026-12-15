@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Astra · Environment A10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
+<title>Astra · Environment A11</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
 <body data-lab="environment">
-<header><div><b>ASTRA</b><span> / ENVIRONMENT A10</span></div><small>DEV · Лаборатория окружения</small></header>
+<header><div><b>ASTRA</b><span> / ENVIRONMENT A11</span></div><small>DEV · Лаборатория окружения</small></header>
 <main><section class="view"><div id="stage" aria-label="Арена с живыми 3D-моделями"></div>
 <div class="below"><span id="status" role="status">Загрузка моделей…</span><button id="pause">Пауза</button></div></section>
 <aside><h2>Производительность A7</h2>
@@ -58,6 +58,11 @@
 <label>Пепел<input id="ash" type="range" min="0" max="1" step=".01" value="0"></label>
 <label>Искры<input id="embers" type="range" min="0" max="1" step=".01" value="0"></label>
 <label>Ветер<input id="wind" type="range" min="-1" max="1" step=".01" value="0"></label>
+<h2>Взаимодействие среды A11</h2>
+<label>Реакция окружения<input id="weather-interaction" type="checkbox"></label>
+<label>Намокание объектов<input id="surface-wetness" type="range" min="0" max="1" step=".01" value=".65"></label>
+<label>Локальные фонари<input id="fixture-light" type="range" min="0" max="1" step=".01" value=".35"></label>
+<p>Дождь учитывает верхние поверхности простых объектов; мокрые материалы меняют цвет и шероховатость. Свет двух локальных источников действует и на бойцов. Геометрию можно включить выше.</p>
 <h2>Мокрые поверхности</h2><label>Отражения<input id="reflection" type="range" min="0" max="1" step=".01" value=".60"></label>
 <label>Шероховатость<input id="roughness" type="range" min="0" max="1" step=".01" value=".65"></label>
 <label>Движение атмосферы<input id="motion" type="checkbox" checked></label>
