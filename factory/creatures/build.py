@@ -98,11 +98,11 @@ def compose(job, work, out, *, studio=None):
         p, t, w = parts.mesh(name)
         src, faces, uv = unwrap(p, t)
         colors = paint(p, t, job, mat)
-        if job["materials"].get("paintProfile") == "anatomical_v1":
+        if job["materials"].get("paintProfile") in ("anatomical_v1", "pigment_v2"):
             painted = surface_paint(p, job, r, mat)
             if painted is not None:
                 colors = painted
-        if name == "Organic" and r.sculpt_profile == "withered_skull_v2" and job["materials"].get("paintProfile") != "anatomical_v1":
+        if name == "Organic" and r.sculpt_profile == "withered_skull_v2" and job["materials"].get("paintProfile") not in ("anatomical_v1", "pigment_v2"):
             colors = shade_recesses(colors, p, r)
         shade = color(job["materials"], mat)
         surfaces[alias] = {**(fabric if mat == "cloth" else maps), "tile": True} if mat not in ("glow", "cavity") else {}

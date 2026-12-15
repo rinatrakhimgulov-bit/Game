@@ -39,6 +39,8 @@ def surface_paint(p,job,rig,mat):
         return v[:,None]*np.ones((1,3))
     if mat!="skin":
         return None
+    if job['materials'].get('paintProfile')=='pigment_v2':
+        return pigment(p,job,rig)
     h=rig.j["head"]
     pale=falloff(p,h+[0,.015,.05],[.12,.15,.15])
     grime=np.zeros(len(p))
@@ -57,3 +59,22 @@ def surface_paint(p,job,rig,mat):
         cheek=falloff(p,h+[s*.07,-.020,.075],[.036,.051,.056])
         rgb*=1-np.maximum(.58*eye,.24*cheek)[:,None]
     return np.clip(rgb,.03,1)
+
+def pigment(p,job,rig):
+    """Bind-space pigments only; no normal, view or light dependent terms."""
+    seed=job["seed"]
+    p=np.asarray(p,float)
+    h=rig.j["head"]
+    broad=noise3(p,8,seed+101)-.5
+    grain=noise3(p,57,seed+102)-.5
+    # Subtle variation, not baked shadows in eye sockets or on downward faces.
+    value=np.clip(.89+.16*broad+.035*grain,.76,1.)
+    red=falloff(p,h+[0,-.015,.035],[.15,.12,.15])*.10
+    for side in ("_l","_r"):
+        red=np.maximum(red,.10*falloff(p,rig.j["hand"+side],[.12,.18,.13]))
+    warp=np.column_stack([noise3(p,11,seed+k)-.5 for k in (111,112,113)])*.018
+    veins=np.maximum(0,1-abs(noise3(p+warp,16,seed+114)-.5)/.045)*.11
+    rgb=value[:,None]*np.ones((1,3))
+    rgb*=1-red[:,None]*np.array([.04,.45,.50])
+    rgb*=1-veins[:,None]*np.array([.34,.19,.08])
+    return np.clip(rgb,0,1)

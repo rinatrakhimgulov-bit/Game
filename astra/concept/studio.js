@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {createCharacter,preset,subjects,slots,wardrobeLabels,lighting,looks,outfits,
-  geometryInfo,maps,paintDefaults} from './character.js';
+  geometryInfo,maps,paintDefaults,skinMaterials} from './character.js';
 import {stamp} from './sculpt.js';
 import {readReference,fitReference} from './reference.js';
 import {bakeAO,clearAO} from './occlusion.js';
@@ -205,6 +205,7 @@ function update(){
     const paint=()=>{cfg.materials[mat]=options;engine.paint(cfg);render();};
     color(options,'tint',paint);
     for(const k of ['normal','roughness','metalness'])range(options,k,paint);
+    if(skinMaterials.includes(mat))range(options,'skinScatter',paint);
     section('Карты PBR');
     const material=engine.meshes.find(m=>m.material.name===mat).material;
     if(material.map){

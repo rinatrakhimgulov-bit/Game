@@ -31,3 +31,15 @@ assert stats==again and stats['normalCovered']==size*size and stats['normalDegen
 assert image.dtype==np.uint8 and image.shape==(size,size,3)
 assert np.any(image!=[128,128,255])
 print('R4/R5: deterministic raster, overlap rejection, mirrored tangent basis, exact normal coverage PASS')
+
+# Noncoplanar asymmetric fixture: A6.1 angle weighting differs from area,
+# and duplicate UV vertices preserve the source normal.
+q=np.array([[0.,0.,0.],[2.,0.,0.],[0.,1.,0.],[0.,0.,.5]])
+src=np.array([0,1,2,0,3,1])
+ft=np.array([[0,1,2],[3,4,5]])
+area=source_normals(q,src,ft)
+weighted=source_normals(q,src,ft,'area_angle')
+assert np.max(abs(area-weighted))>.01
+np.testing.assert_allclose(weighted[0],weighted[3])
+np.testing.assert_allclose(np.linalg.norm(weighted,axis=1),1)
+print('A6.3 atlas normal weighting PASS')

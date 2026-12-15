@@ -4,12 +4,12 @@ import {dimensions} from './sculpt.js';
 export const ranges={
   yaw:[-180,180,1],zoom:[.6,2.4],phase:[0,1,.001],angle:[-175,175,1],elevation:[8,85,1],
   power:[0,8],edge:[0,10],env:[0,2],shadow:[0,1],exposure:[.25,2.2],
-  roughness:[.05,2],metalness:[0,1],normal:[0,5],ao:[0,1.3]
+  roughness:[.05,2],metalness:[0,1],normal:[0,5],ao:[0,1.3],skinScatter:[0,1]
 };
 export const labels={
   zoom:'Масштаб',yaw:'Ракурс',angle:'Азимут',elevation:'Высота',key:'Основной',rim:'Контровой',
   power:'Мощность',edge:'Контур',env:'Заполнение',shadow:'Тень',exposure:'Экспозиция',
-  tint:'Тон',normal:'Рельеф',roughness:'Шероховатость',metalness:'Металл',
+  tint:'Тон',normal:'Рельеф',roughness:'Шероховатость',metalness:'Металл',skinScatter:'Рассеивание кожи',
   map:'Альбедо',normalMap:'Нормали',roughnessMap:'Шероховатость',metalnessMap:'Металл',aoMap:'Затенение',
   ScavengerHood:'Капюшон',ScavengerMantle:'Нагрудный покров',ScavengerBelt:'Пояс',ScavengerLappets:'Лоскуты',
   Paws:'Стопы',Claws:'Когти',Digits:'Пальцы',Sinew:'Мышцы',Ribs:'Рёбра',Mandible:'Челюсть',Teeth:'Зубы',Mouth:'Ротовая полость',

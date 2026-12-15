@@ -18,12 +18,21 @@ def unit(v):
     return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-12)
 
 
-def source_normals(p, source, faces):
+def source_normals(p, source, faces, mode='area'):
     # Match File.mesh: accumulate oriented triangle area on original vertices,
     # before UV splitting, so chart boundaries do not split geometric normals.
     a,b,c=p[source[faces]].transpose(1,0,2)
     n=np.zeros_like(p,dtype=float)
-    np.add.at(n,source[faces].ravel(),np.repeat(np.cross(b-a,c-a),3,axis=0))
+    cross=np.cross(b-a,c-a)
+    if mode=='area':
+        np.add.at(n,source[faces].ravel(),np.repeat(cross,3,axis=0))
+    elif mode=='area_angle':
+        for i,(x,y,z) in enumerate(((a,b,c),(b,c,a),(c,a,b))):
+            u,v=y-x,z-x
+            angle=np.arctan2(np.linalg.norm(np.cross(u,v),axis=1),np.einsum("ij,ij->i",u,v))
+            np.add.at(n,source[faces[:,i]],cross*angle[:,None])
+    else:
+        raise ValueError('Unknown normal weighting mode')
     n[np.linalg.norm(n,axis=1)<1e-10]=[0,1,0]
     return unit(n)[source]
 

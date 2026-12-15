@@ -221,8 +221,10 @@ def bake_skin(p,t,job,rig,out,size=2048):
     del pos
     normal=None
     if job['materials'].get('normalProfile')=='bind_microrelief_v1':
+        mode='area_angle' if job.get('surfaceQuality')=='detail_v1' else 'area'
         normal,normal_stats=bake_normal(p[src],faces,uv*[1,-1]+[0,1],
-                                        source_normals(p,src,faces),size,valid,seed)
+                                        source_normals(p,src,faces,mode),size,valid,seed)
+        stats['normalWeighting']=mode
         stats.update(normal_stats)
         ensure(normal_stats['normalDegenerateUV']==0,'Degenerate UV in normal atlas')
     distance,indices=distance_transform_edt(~valid,return_indices=True)

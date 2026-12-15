@@ -181,7 +181,8 @@
         "paintProfile": {
           "enum": [
             "standard",
-            "anatomical_v1"
+            "anatomical_v1",
+            "pigment_v2"
           ]
         },
         "normalProfile": {

@@ -15,3 +15,5 @@ export * as materials from '../labs/scene-materials.js';
 export * as assembly from './assembly.js';
 export * as solidAnatomy from './anatomy-solid.js';
 export const engineAuthoringVersion='U1';
+
+export * as skinLighting from '../labs/skin-light.js';

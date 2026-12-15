@@ -7,6 +7,7 @@ import modules from './scavenger/modules.json' with {type:'json'};
 import { fields,sculpt,dimensions } from './sculpt.js';
 import { fabric } from './surface.js';
 import { clearAO } from './occlusion.js';
+import { setSkinScatter } from '../labs/skin-light.js';
 
 // This catalog instance lives only inside concept.js, never in the R12 bundle.
 Object.assign(catalog.enemies,draft.enemies);
@@ -58,7 +59,8 @@ export function geometryInfo(meshes){
   return {triangles,vertices,bones:bones.size};
 }
 
-export const paintDefaults={finish:'off',tint:'#ffffff',normal:1,roughness:1,metalness:0};
+export const paintDefaults={finish:'off',tint:'#ffffff',normal:1,roughness:1,metalness:0,skinScatter:0};
+export const skinMaterials=['spatial_scavenger','outlaw','female'];
 export const maps=['map','normalMap','roughnessMap','metalnessMap','aoMap'];
 export function createCharacter(canvas){
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
@@ -94,6 +96,7 @@ export function createCharacter(canvas){
       mat.roughness=Math.min(1,(textures.has(name+'/roughnessMap')||finish?1:src.roughness)*opts.roughness);
       mat.metalness=textures.has(name+'/metalnessMap')?1:Math.max(src.metalness,opts.metalness);
       mat.normalScale.setScalar(opts.normal);
+      if(skinMaterials.includes(name))setSkinScatter(mat,opts.skinScatter,T.ShaderChunk.lights_physical_pars_fragment);
     }
   }
   function reshape(cfg){
