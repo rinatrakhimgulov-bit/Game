@@ -1,0 +1,92 @@
+{
+  "files": {
+    "assets/textures/spatial_scavenger_map.webp": {
+      "bytes": 360290,
+      "file": "spatial_scavenger_map.webp",
+      "sha256": "7bed4936d6e1e0b380654e04994a06b3a8ac83cb87a494dc2c2a476e12bac2ab"
+    },
+    "assets/textures/spatial_scavenger_metalnessmap.webp": {
+      "bytes": 86,
+      "file": "spatial_scavenger_metalnessmap.webp",
+      "sha256": "a1ed7b803b8e8da0ea07676a7601d2e455dd54bf069646f305c5062399502da7"
+    },
+    "assets/textures/spatial_scavenger_normalmap.webp": {
+      "bytes": 166172,
+      "file": "spatial_scavenger_normalmap.webp",
+      "sha256": "6601ef51a33369087328a9873e675af1d190b1400127c127dbc257511a093496"
+    },
+    "assets/textures/spatial_scavenger_roughnessmap.webp": {
+      "bytes": 231620,
+      "file": "spatial_scavenger_roughnessmap.webp",
+      "sha256": "88fd12fee8634d481c99b011eb5d7a666bd56ab145fc8718452ff4103983557c"
+    }
+  },
+  "id": "spatial_scavenger",
+  "limitations": [
+    "Existing UV only; overlap test at texel centers with 0.2 mm spatial tolerance, not continuous triangle proof",
+    "No automatic seam/mipmap guarantee",
+    "No artistic approval",
+    "No external materials imported"
+  ],
+  "model": {
+    "modelSha256": "796fa68e00eec6dc9a9537fbfcb2537cef00ec75a8eee0c75da8452a24dfab89",
+    "part": "Organic",
+    "sourceSha256": "bce28892b6fc4c21a646ff1eb9813b73219794b1e278fa76010fd59c1ca81e35",
+    "triangles": 28000,
+    "vertexTintDetached": false,
+    "vertices": 16919
+  },
+  "stats": {
+    "coverage": 0.3418731689453125,
+    "covered": 358480,
+    "degenerateUVFaces": 0,
+    "facesWithTexelCenter": 27969,
+    "heightRangeMm": [
+      -0.08096111399072899,
+      0.1546007550370177
+    ],
+    "masks": [
+      {
+        "centerMm": [
+          0.0,
+          1480.9199571609497,
+          -50.00000037252903
+        ],
+        "joint": "chest",
+        "maxOpacity": 0.4915755259379523,
+        "meanOpacity": 0.013456905144531803,
+        "profile": "chitin"
+      },
+      {
+        "centerMm": [
+          -372.83357977867126,
+          1077.1078491210938,
+          -169.60066556930542
+        ],
+        "joint": "forearm_r",
+        "maxOpacity": 0.8243092319642894,
+        "meanOpacity": 0.01739474954853989,
+        "profile": "scar"
+      },
+      {
+        "centerMm": [
+          0.0,
+          1683.92005443573,
+          244.99999403953552
+        ],
+        "joint": "head",
+        "maxOpacity": 0.6919120018664755,
+        "meanOpacity": 0.014694671953903555,
+        "profile": "skin"
+      }
+    ],
+    "maxNormalAngleDeg": 3.9980841283125055,
+    "normalLengthError": 2.220446049250313e-16,
+    "overlappingSamples": 0,
+    "paddingTexels": 165517,
+    "size": 1024,
+    "triangles": 28000
+  },
+  "status": "staged_not_installed",
+  "textureBytes": 758168
+}
