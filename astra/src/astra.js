@@ -5,6 +5,7 @@ import * as T from 'three';
 import { lightRig } from './light-rig.js';
 import { createEnvironmentEffects } from './environment-effects.js';
 import { createWetReflection } from './wet-reflection.js';
+import { createWeather } from './weather.js';
 import { library, wardrobe, opponent } from './content.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -32,7 +33,8 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
   const { key, rim, atmosphere } = lightRig(renderer, scene);
   const environment = createEnvironmentEffects(scene);
   const reflection = createWetReflection(renderer, scene);
-  function configureEnvironment(options) { environment.configure(options); reflection.configure(options); }
+  const weather = createWeather(scene);
+  function configureEnvironment(options) { environment.configure(options); reflection.configure(options); weather.configure(options); }
   const load = library();
   let hero, enemy;
   function warm(set, foe) { return Promise.all([load(set), foe && load(foe)]); }
@@ -154,9 +156,10 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     strike(hero, arena ? event : null, t, c, reduced.matches);
     environment.paint(camera, reduced.matches ? 0 : now / 1000);
     reflection.paint(camera, [hero.root, enemy?.root], reduced.matches ? 0 : now / 1000);
+    weather.paint(camera, canvas.height, reduced.matches ? 0 : now / 1000);
     renderer.render(scene, camera);
   }
-  return { canvas, mount, paint, warm, setEnvironment: configureEnvironment, reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
+  return { canvas, mount, paint, warm, setEnvironment: configureEnvironment, weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
 }
 
 function fail(error) {
