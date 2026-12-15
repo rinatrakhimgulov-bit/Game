@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {validateRegions,ellipseFromDrag,viewportRegions,suggestWater} from '../labs/environment-surfaces.js';
+import {puddleMask,wetUniforms,configureWetUniforms,puddleRegions} from '../src/puddles.js';
+const r=ellipseFromDrag({x:.3,y:.8},{x:.7,y:.9},.6);
+assert.deepEqual(r,[.5,.85,.2,.05]);
+assert.throws(()=>validateRegions([[.5,.5,.1,.1]],.6));
+assert.throws(()=>validateRegions(Array(13).fill(r),.6));
+const v=viewportRegions([r],[.8,.5,.1,.5])[0];
+assert(Math.abs(v[0]-.5)<1e-10&&Math.abs(v[1]-.7)<1e-10&&Math.abs(v[2]-.25)<1e-10&&Math.abs(v[3]-.1)<1e-10);
+assert.equal(puddleMask(.5,.7,[v]),1);
+assert.equal(puddleMask(.05,.05,[v]),0);
+assert.equal(puddleMask(.22,.72,[]),0);
+assert.equal(puddleMask(.22,.72),1);
+const u=wetUniforms();configureWetUniforms(u,[v]);assert.equal(u.customWetCount.value,1);
+configureWetUniforms(u,[]);assert.equal(u.customWetCount.value,0);
+configureWetUniforms(u,null);assert.equal(u.customWetCount.value,-1);
+const w=192,h=108,p=new Uint8ClampedArray(w*h*4);
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){let k=(y*w+x)*4,v=x>80&&x<96&&y>88&&y<94?180:45;p[k]=p[k+1]=p[k+2]=v;p[k+3]=255;}
+const a=suggestWater(p,w,h,.6);assert.deepEqual(a,suggestWater(p,w,h,.6));assert(a.length>0&&a.length<=6);
+assert(a.every(q=>q.region[1]-q.region[3]>=.6));
+console.log('I2_MASK_UNIT',JSON.stringify({region:r,viewport:v,candidates:a.length,legacyCount:puddleRegions.length}));
