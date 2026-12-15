@@ -10,12 +10,31 @@ export function weatherSettings(o){
 const vertex=`
 attribute vec4 seed;
 uniform float time,wind,kind,pixels;
+uniform int obstacleCount;
+uniform vec4 obstacleCenter[48],obstacleShape[48];
+float roofAt(vec2 p){
+ float roof=0.;
+ for(int i=0;i<48;i++){
+  if(i>=obstacleCount)break;
+  vec4 a=obstacleCenter[i],b=obstacleShape[i];
+  vec2 d=p-a.xy;
+  vec2 q=vec2(b.z*d.x-b.w*d.y,b.w*d.x+b.z*d.y)/b.xy;
+  bool inside=a.w>.5?dot(q,q)<=1.:max(abs(q.x),abs(q.y))<=1.;
+  if(inside)roof=max(roof,a.z);
+ }
+ return roof;
+}
 varying float life,variation;
 void main(){
  float t=time,phase=fract(seed.w+t*(kind<.5?.7:kind<1.5?.09:kind<2.5?.12:.35));
  float x=mod(seed.x*12.+wind*t*(kind<.5?.75:.22)+12.,12.)-6.;
  float z=seed.z*5.-2.5;
  float y=kind<.5?(1.-phase)*4.5:kind<1.5?.15+phase*2.7:kind<2.5?.1+phase*3.2:.003;
+ if(obstacleCount>0&&(kind<.5||kind>=3.)){
+  float roof=roofAt(vec2(x,z));
+  if(kind<.5)y=mix(min(roof,4.5),4.5,1.-phase);
+  else y=roof+.006;
+ }
  if(kind> .5 && kind<2.5)x+=sin(phase*6.28+seed.y*15.)*.25;
  life=phase;variation=seed.y;
  vec4 mv=modelViewMatrix*vec4(x,y,z,1.);
@@ -50,7 +69,18 @@ void main(){
 `;
 export function createWeather(scene){
  const group=new T.Group();group.name='Astra weather A5';group.visible=false;scene.add(group);
- let state=weatherSettings(null);
+ let state=weatherSettings(null),obstacles=[];
+ const centers=Array.from({length:48},()=>new T.Vector4());
+ const shapes=Array.from({length:48},()=>new T.Vector4(1,1,1,0));
+ function setObstacles(items){
+  obstacles=items.slice(0,48);
+  obstacles.forEach((o,i)=>{centers[i].set(o.x,o.z,o.top,+o.cylinder);shapes[i].set(o.hx,o.hz,o.c,o.s);});
+ }
+ function surfaceHeight(x,z){
+  let roof=0;
+  for(const o of obstacles){const dx=x-o.x,dz=z-o.z,qx=(o.c*dx-o.s*dz)/o.hx,qz=(o.s*dx+o.c*dz)/o.hz;if(o.cylinder?qx*qx+qz*qz<=1:Math.max(Math.abs(qx),Math.abs(qz))<=1)roof=Math.max(roof,o.top);}
+  return roof;
+ }
  function stream(kind,count,seedBase){
    const geo=new T.BufferGeometry(),seeds=new Float32Array(count*4);
    let rng=seedBase>>>0;
@@ -59,7 +89,7 @@ export function createWeather(scene){
    geo.setAttribute('position',new T.BufferAttribute(new Float32Array(count*3),3));
    geo.setAttribute('seed',new T.BufferAttribute(seeds,4));
    const material=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
-     uniforms:{time:{value:0},wind:{value:0},kind:{value:kind},pixels:{value:100},strength:{value:0}},
+     uniforms:{time:{value:0},wind:{value:0},kind:{value:kind},pixels:{value:100},strength:{value:0},obstacleCount:{value:0},obstacleCenter:{value:centers},obstacleShape:{value:shapes}},
      transparent:true,depthWrite:false,depthTest:true,toneMapped:false});
    const points=new T.Points(geo,material);points.frustumCulled=false;points.visible=false;
    points.renderOrder=kind>=3?-1:10;group.add(points);
@@ -81,10 +111,11 @@ export function createWeather(scene){
    for(const {points} of Object.values(streams)){
      if(!points.visible)continue;
      const u=points.material.uniforms;
+     u.obstacleCount.value=obstacles.length;
      u.time.value=state.motion?seconds:0;u.wind.value=state.wind;
      u.pixels.value=height/(camera.top-camera.bottom);
    }
  }
  function stats(){return Object.fromEntries(Object.entries(streams).map(([k,s])=>[k,group.visible&&s.points.visible?s.points.geometry.drawRange.count:0]));}
- return {configure,paint,stats};
+ return {configure,paint,stats,setObstacles,surfaceHeight,get obstacleCount(){return obstacles.length;}};
 }
