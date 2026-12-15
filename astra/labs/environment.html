@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Astra · Environment A4</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
+<title>Astra · Environment A5</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
 <body data-lab="environment">
-<header><div><b>ASTRA</b><span> / ENVIRONMENT A4</span></div><small>DEV · Лаборатория окружения</small></header>
+<header><div><b>ASTRA</b><span> / ENVIRONMENT A5</span></div><small>DEV · Лаборатория окружения</small></header>
 <main><section class="view"><div id="stage" aria-label="Арена с живыми 3D-моделями"></div>
 <div class="below"><span id="status" role="status">Загрузка моделей…</span><button id="pause">Пауза</button></div></section>
 <aside><h2>Окружение</h2><label>Фон<select id="background"><option value="clinic">Медкомплекс</option><option value="street">Разрушенная улица</option></select></label>
@@ -24,6 +24,13 @@
 <label>Приземный туман<input id="fog" type="range" min="0" max="1" step=".01" value=".65"></label>
 <label>Световые лучи<input id="rays" type="range" min="0" max="1" step=".01" value=".45"></label>
 <label>Свечение<input id="glow" type="range" min="0" max="1" step=".01" value=".35"></label>
+<h2>Погода и частицы</h2>
+<label>Пресет<select id="weather-preset"><option value="clear">Без осадков</option><option value="rain">Дождь</option><option value="ruins">Пепел и дым</option><option value="fire">Пожар</option><option value="custom">Ручной</option></select></label>
+<label>Дождь<input id="rain" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Дым<input id="smoke" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Пепел<input id="ash" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Искры<input id="embers" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Ветер<input id="wind" type="range" min="-1" max="1" step=".01" value="0"></label>
 <h2>Мокрые поверхности</h2><label>Отражения<input id="reflection" type="range" min="0" max="1" step=".01" value=".60"></label>
 <label>Шероховатость<input id="roughness" type="range" min="0" max="1" step=".01" value=".65"></label>
 <label>Движение атмосферы<input id="motion" type="checkbox" checked></label>
