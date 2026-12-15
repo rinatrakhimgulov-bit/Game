@@ -25,7 +25,7 @@ export function createFrameBudget(){
   if(!modes[mode].adaptive)return;
   const target=1000/modes[mode].fps;
   if(ms>target*1.10){slow++;fast=0;}
-  else if(ms<target*.72){fast++;slow=0;}
+  else if(ms<=target*1.03){fast++;slow=0;}
   else{fast=slow=0;}
   if(slow>=12){scale=clamp(Math.round((scale-.10)*100)/100,.55,1);slow=fast=0;}
   if(fast>=90){scale=clamp(Math.round((scale+.05)*100)/100,.55,1);slow=fast=0;}
