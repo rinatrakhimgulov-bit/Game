@@ -49,7 +49,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     key.color.set(request.location?.key ?? '#ffe2cc');
     rim.color.set(request.location?.rim ?? '#91ceff');
     if (request.view === 'battle' && !request.hybrid && !request.inspection) {
-      atmosphere.apply(atmosphereOptions(window.location.search), [hero.root, enemy?.root]);
+      atmosphere.apply(request.atmosphere ?? atmosphereOptions(window.location.search), [hero.root, enemy?.root]);
       environment.configure(request.environment);
     }
     onMount(request, canvas);
@@ -81,7 +81,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
             ? 1.28
             : 2.24;
     let origin = arena
-      ? span * (aspect > 1 ? 0.82 : (request.location?.floor ?? 0.69))
+      ? span * (Number.isFinite(request.environmentFloor) ? T.MathUtils.clamp(request.environmentFloor, .42, .90) : aspect > 1 ? 0.82 : (request.location?.floor ?? 0.69))
       : hub
         ? 1.97
         : close
