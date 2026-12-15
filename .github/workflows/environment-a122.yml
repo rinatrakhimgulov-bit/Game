@@ -1,0 +1,99 @@
+name: Astra Environment A12.2
+on:
+  push:
+    branches: [astra/environment-a12-puddles]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/astra/environment-a12-puddles'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          npm test --prefix astra
+          npm run build --prefix astra
+          python3 -m pip install playwright==1.51.0 pillow
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+      - name: A1–A12 regression and sustained review
+        run: |
+          python3 astra/tools/visual.py review/a1
+          python3 astra/tools/check_environment_a2.py review/a2
+          python3 astra/tools/check_environment_a3.py review/a3
+          python3 astra/tools/check_environment_a4.py review/a4
+          python3 astra/tools/check_environment_a5.py review/a5
+          python3 astra/tools/check_environment_a6.py review/a6
+          python3 astra/tools/check_environment_a7.py review/a7
+          python3 astra/tools/check_environment_a8.py review/a8
+          python3 astra/tools/check_environment_safari.py review/safari
+          python3 astra/tools/check_environment_a9.py review/a9
+          python3 astra/tools/check_environment_a10.py review/a10
+          python3 astra/tools/check_environment_a11.py review/a11
+          python3 astra/tools/check_environment_a12.py review/a12
+          node astra/tools/check-device-review.mjs
+          python3 astra/tools/check_environment_device_review.py review/device
+          python3 astra/tools/check_environment_puddles.py review/puddles
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: A122-visual-proof
+          path: review/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: A122-workspace
+          path: astra/dist/
+          if-no-files-found: error
+      - name: Recoverable source archive
+        run: |
+          mkdir -p backup
+          git archive --format=zip --prefix=Game/ HEAD > backup/Astra-A122-source.zip
+          unzip -tq backup/Astra-A122-source.zip
+          cd backup
+          sha256sum *.zip > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Astra-A122-full-source
+          path: backup/
+  preview:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          name: A122-workspace
+          path: web
+      - name: Publish isolated environment preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag="astra-env-${GITHUB_SHA}"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/workspace.index"
+          git -C web add -f --sparse --all .
+          tree=$(git write-tree --prefix=web/)
+          rev=$(git commit-tree "$tree" -m "Environment A12.2 DEV from $GITHUB_SHA")
+          unset GIT_INDEX_FILE
+          if ! git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null; then
+            git push origin "$rev:refs/tags/$tag"
+          fi
+          echo "[Environment Studio](https://raw.githack.com/$GITHUB_REPOSITORY/$tag/environment.html)" >> "$GITHUB_STEP_SUMMARY"
