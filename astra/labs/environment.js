@@ -5,7 +5,7 @@ const host=$('stage'),status=$('status');
 const backdrop=createBackdropDepth(host);
 let backgroundURL=null;
 let stage,request,blob=null,paused=false,busy=false,frame=0,last=0,clock=0;
-const settings=()=>({enabled:$('enabled').checked,fog:+$('fog').value,rays:+$('rays').value,glow:+$('glow').value,motion:$('motion').checked,reflection:+$('reflection').value,roughness:+$('roughness').value,reflectionQuality:$('quality').value==='mobile'?'mobile':'high'});
+const settings=()=>({enabled:$('enabled').checked,fog:+$('fog').value,rays:+$('rays').value,glow:+$('glow').value,motion:$('motion').checked,reflection:+$('reflection').value,roughness:+$('roughness').value,reflectionQuality:$('quality').value==='mobile'?'mobile':'high',rain:+$('rain').value,smoke:+$('smoke').value,ash:+$('ash').value,embers:+$('embers').value,wind:+$('wind').value});
 function background(){
   const url=blob||catalog.arenas[$('background').value].map;
   host.style.backgroundImage='url("'+url+'")';host.style.backgroundPosition='50% '+$('crop').value+'%';
@@ -40,7 +40,7 @@ async function mount(){
       foe:opponent('sentinel'),set:wardrobe({sex:'male',equipment:{armor:'tacticalArmor',weapon:'arcBlade',legs:'survivor_legs',hands:'survivor_hands',feet:'survivor_feet'}}),
       environment:settings(),environmentFloor:+$('floor').value,
       atmosphere:quality==='off'?null:{preset:'clinic',quality}};
-    await stage.mount(request);status.textContent='3D-сцена готова · Environment A4';
+    await stage.mount(request);status.textContent='3D-сцена готова · Environment A5';
   }catch(e){status.textContent='Ошибка: '+e.message;console.error(e);}
   finally{busy=false;paintAt(clock);}
 }
@@ -57,10 +57,13 @@ $('file').onchange=async e=>{
 $('background').onchange=()=>{release();$('file').value='';background();mount();};
 $('crop').oninput=background;
 $('aspect').onchange=()=>{host.classList.toggle('portrait',$('aspect').value==='portrait');$('floor').value=$('aspect').value==='portrait'?'.66':'.79';paintAt(clock);};
+const presets={clear:[0,0,0,0,0],rain:[.8,.15,0,0,.4],ruins:[0,.7,.5,.18,.25],fire:[0,.7,.3,.75,.3]};
+$('weather-preset').onchange=()=>{const values=presets[$('weather-preset').value];if(values)for(const [i,k] of ['rain','smoke','ash','embers','wind'].entries())$(k).value=values[i];paintAt(clock);};
+for(const k of ['rain','smoke','ash','embers','wind'])$(k).oninput=()=>{$('weather-preset').value='custom';paintAt(clock);};
 $('quality').onchange=mount;
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Продолжить':'Пауза';};
-$('reset').onclick=()=>{$('enabled').checked=true;$('motion').checked=true;$('depth-enabled').checked=true;$('depth-amount').value=.45;$('camera-x').value=0;$('camera-y').value=0;$('depth-debug').checked=false;backdrop.clearDepth();$('depth-file').value='';$('fog').value=.65;$('rays').value=.45;$('glow').value=.35;$('reflection').value=.60;$('roughness').value=.65;$('crop').value=60;$('floor').value=$('aspect').value==='portrait'?'.66':'.79';$('quality').value='high';background();mount();};
-$('save').onclick=()=>{const data={version:1,location:$('background').value,localBackground:!!blob,aspect:$('aspect').value,floor:+$('floor').value,crop:+$('crop').value,quality:$('quality').value,depth:{...depthSettings(),custom:backdrop.custom},...settings()};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='astra-environment-a4.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
+$('reset').onclick=()=>{$('enabled').checked=true;$('motion').checked=true;$('depth-enabled').checked=true;$('depth-amount').value=.45;$('camera-x').value=0;$('camera-y').value=0;$('depth-debug').checked=false;backdrop.clearDepth();$('depth-file').value='';$('fog').value=.65;$('rays').value=.45;$('glow').value=.35;$('weather-preset').value='clear';for(const k of ['rain','smoke','ash','embers','wind'])$(k).value=0;$('reflection').value=.60;$('roughness').value=.65;$('crop').value=60;$('floor').value=$('aspect').value==='portrait'?'.66':'.79';$('quality').value='high';background();mount();};
+$('save').onclick=()=>{const data={version:1,location:$('background').value,localBackground:!!blob,aspect:$('aspect').value,floor:+$('floor').value,crop:+$('crop').value,quality:$('quality').value,depth:{...depthSettings(),custom:backdrop.custom},...settings()};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='astra-environment-a5.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
 window.environmentLab={get ready(){return !!request?.ready&&!busy;},get stage(){return stage;},paintAt,backdrop,stop(){cancelAnimationFrame(frame);},settings};
 background();
 try{stage=await prepare(()=>request,(_,canvas)=>host.prepend(canvas),()=>{status.textContent='WebGL недоступен';});await mount();frame=requestAnimationFrame(tick);}
