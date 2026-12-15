@@ -9,7 +9,7 @@ export function exposureTarget(profile,amount=1){
  const mid=srgb(clamp(profile.median,0,1)),high=srgb(clamp(profile.highlight,0,1));
  const desire=Math.log2(.25/Math.max(.035,mid));
  const ceiling=Math.log2(.91/Math.max(.1,high));
- return clamp(Math.min(desire,ceiling),-.28,.18)*clamp(finite(amount,1),0,1);
+ return (clamp(Math.min(desire,ceiling),-.28,.18)*clamp(finite(amount,1),0,1))||0;
 }
 export function createExposure(){
  let profile=null,source='none',enabled=false,amount=.65,current=0,target=0;
@@ -28,6 +28,6 @@ export function createExposure(){
   if(Math.abs(current-target)<.0001)current=target;
  }
  function settle(){current=target;}
- function stats(){return {enabled,amount,source,target,current,applied:Math.round(current*100)/100,meter:profile?{median:profile.median,highlight:profile.highlight}:null};}
+ function stats(){return {enabled,amount,source,target,current,applied:(Math.round(current*100)/100)||0,meter:profile?{median:profile.median,highlight:profile.highlight}:null};}
  return {meter,configure,step,settle,stats};
 }
