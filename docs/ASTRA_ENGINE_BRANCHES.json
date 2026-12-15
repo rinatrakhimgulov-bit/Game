@@ -1,0 +1,323 @@
+{
+  "schema": "astra.engine.integration",
+  "version": "U1",
+  "base": "92f55e1a931b76cc2d892c67ee3d8491911e3fe2",
+  "scope": "All Astra branches as observed at integration; excludes main and Claude branches",
+  "branches": [
+    {
+      "branch": "astra/atmosphere-a1",
+      "sha": "03cc5a5caa7692c5d9c584ec5dfa0b5e675d95ce",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/atmosphere-a2-concept",
+      "sha": "4b2aa8a72b428603c2962ab3c6d9ea5e21c3ab4c",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/character-studio-s1",
+      "sha": "abb78a70807c51b3b50d80c92960b5c2365c2ecc",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/character-studio-s2",
+      "sha": "ce19116c8b30b6a46b344a5b3c1186eac38f9e81",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/character-studio-s3",
+      "sha": "ca5f8ea078af67e840bb71e9930ee406da00a8ad",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/character-studio-s4",
+      "sha": "4c61d522a776c71ab286efac26b98b89986a8573",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/character-studio-s4-2-3",
+      "sha": "9165835f5d9e7067330aff0d7492c0b7b0a11840",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/character-studio-s5",
+      "sha": "d062025b60bb5c878b9bc78cac8ddea2a5c63065",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/character-studio-s5-2",
+      "sha": "b13d6519fa527a288730db858645b113ca90ae89",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/character-studio-s5-2-uv-repair",
+      "sha": "f4f38b06d8586dcdbf600394770406a51b1e9f60",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/character-studio-s6-1",
+      "sha": "a6a13ea13ff3b496047f11fa7ca85a30f5b69fe7",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/cinematic-c1",
+      "sha": "7e92a0e5552713173f1c21e1e2e9057319eb4320",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/cinematic-c2",
+      "sha": "4e32729e874597c349d0885c56fc7baaebda3c82",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/cinematic-c3",
+      "sha": "8bd3f1a7cd456802d63e3323177a3eba3a5f3cd0",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/cinematic-c4",
+      "sha": "2f52941b2c42f1b2ca40a47b4690fc99ac86b9e6",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/cinematic-c5",
+      "sha": "097e8799fa4b236968450525e131dd86e76245e7",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a10-geometry",
+      "sha": "4367c7a4491f26416c1ca67c1e25c5e6dae8a346",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a11-interaction",
+      "sha": "d2472c1984e09a472e4f0308911f7f2c27a0e7b1",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a12-device-review",
+      "sha": "7600bcc538b00f954072e5a6ddb488552902b33a",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a12-persistence",
+      "sha": "3f8757a50cd579d200f950bb65de7cbd49d4fce3",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a12-puddles",
+      "sha": "d507db6cda2f414b3529ee3c2c3adc6c8d4eaa74",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a12-review",
+      "sha": "5b0ef95c9132571b1e3f2ad9d7a40f4648878526",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a2",
+      "sha": "71d556de46ffc8b2d702978679452b6d7edf61ea",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a3",
+      "sha": "6cfcdca3244d219111bd675d76c35d179c2b52ef",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a4",
+      "sha": "8ceda93e137b3b12c2805c6e4cdccdf77815bfd9",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a5",
+      "sha": "bc1284aba39fda293357f8e3a7d46d3156e77ecc",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a6",
+      "sha": "f316a82d1bd9529b4f6d0aac58c2865e666cc44b",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a7",
+      "sha": "6562cab041cb0295b38cb1c7d6d91a2b57da5594",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a8-composition",
+      "sha": "ff1d15b216e43510984148126d0b462b15e96df4",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a8-safari",
+      "sha": "0962ae3e5cb69f5592bf74009bc67c25385ecee1",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-a9-volume",
+      "sha": "63aa3ad75e941409e7e91d512896f48a6d19b019",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-ingest-i1",
+      "sha": "e909cb77ffcdcefa2b49cf6b45701fe0c44ee52e",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-ingest-i2",
+      "sha": "9092a108a0070e95db232a0595316a9abb70e9d3",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/environment-ingest-i3",
+      "sha": "61f8bdc90b3df2229781fa3d13f4bcee87ade8c0",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/external-character-pipeline",
+      "sha": "9c1c006c6757d437be6d791f60b555240e77afe0",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/human-factory-h1",
+      "sha": "638faa558506f6a043e9e7ada37c4b25dc0831e8",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/image-to-character-i1",
+      "sha": "8b9129cd318899b0524792c728802960856ad824",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/m9-grounded-down",
+      "sha": "3610dfacd093661bab08a4030b2045ad663bbd44",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/m9-workshop-audit",
+      "sha": "273a55a211aa87229c268068887509b87b33657d",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/material-m1",
+      "sha": "185f99cfc6998e3e52dc47845c56c7b6524eea2d",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/material-m2",
+      "sha": "e0a375e400b56eeab040647cc4f3b06411f5bf49",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/material-m3",
+      "sha": "2149f431fd7283d97ddeda4975cedd1184bf71f8",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/material-m4",
+      "sha": "d9539bd4d75913b9c3490268987fcd2550736826",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/material-m5",
+      "sha": "5b40242b67910508d304e4bcf1f902114d682ae6",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/material-m5-device",
+      "sha": "fd9d84068e121197efcd775ec5d0eeca91cf53de",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/modular-integration-i1",
+      "sha": "dc66e46f04cf5d1c1ad05ecfa8372eb4194b22e0",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/motion-audit",
+      "sha": "f0dde98c21ba3c8cd811971a85b56aa887cf3dd1",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/motion-me1",
+      "sha": "e0b2c783b0de7823e1a8e2ef72ee03745df5b707",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/motion-me2",
+      "sha": "aba81fed0f53ab36089b0e45c11f1020eb6dd2f0",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/motion-me2-anchor",
+      "sha": "3f13545d35256972180610bec28efcfb519c70f2",
+      "status": "research-only"
+    },
+    {
+      "branch": "astra/motion-me2-audit",
+      "sha": "a602234d2befc6921109b4f6d64aa74a8a1c16d5",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/motion-me2-coordinated",
+      "sha": "80343fe08bfd1fa301cf2d0157d2ff781b0c4daf",
+      "status": "research-only"
+    },
+    {
+      "branch": "astra/motion-me2-path",
+      "sha": "d1313debce3d4fd98979bfadaa7d60222ac75d95",
+      "status": "research-only"
+    },
+    {
+      "branch": "astra/motion-me2-step",
+      "sha": "6dac4a542227fe9080c687bae165484c92f29a8c",
+      "status": "research-only"
+    },
+    {
+      "branch": "astra/motion-me2-sync",
+      "sha": "f61b9f7531820b4284c17d39a13aae5555336adb",
+      "status": "research-only"
+    },
+    {
+      "branch": "astra/motion-runtime-audit",
+      "sha": "67c800a42488ab049425fbd083dc6b7acdbd72f2",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/r12-mobile-graphics",
+      "sha": "b13d6519fa527a288730db858645b113ca90ae89",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/render-core-r1",
+      "sha": "0b25cfd182a3444c168880e99cf7babe17d544c2",
+      "status": "experimental-opt-in"
+    },
+    {
+      "branch": "astra/studio-digits-a3",
+      "sha": "146b7650bf3a2f80d719ff14e6d418213b32703e",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/studio-foundation-a1",
+      "sha": "2aa79070d3f56ad93231b9e8ce8e2fd923a48084",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/studio-head-a4",
+      "sha": "92f55e1a931b76cc2d892c67ee3d8491911e3fe2",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/studio-surface-a2",
+      "sha": "90d5df5824f6281018643778cd6d75dd2663351d",
+      "status": "integrated-history"
+    },
+    {
+      "branch": "astra/workshop-w1",
+      "sha": "66aa5d20c2c298d6f1031a46f274d23277a823ef",
+      "status": "integrated-history"
+    }
+  ]
+}
