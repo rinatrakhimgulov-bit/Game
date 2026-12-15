@@ -4,15 +4,17 @@ import json
 
 def proof(page,url,out):
     page.set_default_timeout(120000)
-    page.add_init_script("""() => {
+    page.add_init_script("""(() => {
       const original=CanvasRenderingContext2D.prototype.getImageData;
       CanvasRenderingContext2D.prototype.getImageData=function(...args){
         // Block full-resolution backdrop pixel access, not low-res light analysis.
         if(args[2]>192||args[3]>192)throw new DOMException('The operation is insecure.','SecurityError');
         return original.apply(this,args);
       };
-    }""")
+      window.depthFaultInjectionInstalled=true;
+    })()""")
     page.goto(url+'/environment.html')
+    assert page.evaluate("window.depthFaultInjectionInstalled === true")
     page.wait_for_function("window.environmentLab && environmentLab.ready && environmentLab.depthError")
     page.evaluate('environmentLab.stop()')
     report=page.evaluate("""() => {
