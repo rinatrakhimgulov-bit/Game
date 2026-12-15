@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Astra · Environment A3</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
+<body data-lab="environment">
+<header><div><b>ASTRA</b><span> / ENVIRONMENT A3</span></div><small>DEV · Лаборатория окружения</small></header>
+<main><section class="view"><div id="stage" aria-label="Арена с живыми 3D-моделями"></div>
+<div class="below"><span id="status" role="status">Загрузка моделей…</span><button id="pause">Пауза</button></div></section>
+<aside><h2>Окружение</h2><label>Фон<select id="background"><option value="clinic">Медкомплекс</option><option value="street">Разрушенная улица</option></select></label>
+<label class="upload">Загрузить свой фон<input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>Кадр<select id="aspect"><option value="wide">Горизонтальный</option><option value="portrait">Вертикальный</option></select></label>
+<label>Линия пола <input id="floor" type="range" min=".42" max=".9" step=".01" value=".79"></label>
+<label>Кадрирование по высоте<input id="crop" type="range" min="0" max="100" step="1" value="60"></label>
+<h2>Свет и атмосфера</h2><label>Режим<select id="quality"><option value="high">High · A1 тени</option><option value="mobile">Mobile · A1</option><option value="off">Исходный свет</option></select></label>
+<label>Эффекты A2<input id="enabled" type="checkbox" checked></label>
+<label>Приземный туман<input id="fog" type="range" min="0" max="1" step=".01" value=".65"></label>
+<label>Световые лучи<input id="rays" type="range" min="0" max="1" step=".01" value=".45"></label>
+<label>Свечение<input id="glow" type="range" min="0" max="1" step=".01" value=".35"></label>
+<h2>Мокрые поверхности</h2><label>Отражения<input id="reflection" type="range" min="0" max="1" step=".01" value=".60"></label>
+<label>Шероховатость<input id="roughness" type="range" min="0" max="1" step=".01" value=".65"></label>
+<label>Движение атмосферы<input id="motion" type="checkbox" checked></label>
+<p>Движущиеся слои тумана и локальное свечение, не полноценное объёмное рассеяние. Загруженный фон остаётся локальным.</p>
+<button id="reset">Сброс параметров</button><button id="save">Сохранить параметры JSON</button>
+</aside></main><script src="astra.js"></script><script type="module" src="environment.js"></script></body></html>
