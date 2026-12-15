@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Astra · Material M1</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
+<body data-lab="material"><header><div><b>ASTRA</b><span> / MATERIAL M1</span></div><small>DEV · Лаборатория материалов</small></header>
+<main><section class="view"><div id="stage" aria-label="Живые 3D-модели для сравнения материалов"></div>
+<div class="below"><span id="status" role="status">Загрузка моделей…</span><button id="pause">Движение</button></div>
+<p>Один ракурс, один свет, одинаковые модели. Сравнение исходных материалов с настройками M1.</p>
+<div class="below"><button id="benchmark">Измерить нагрузку</button><span id="benchmark-info"></span></div></section>
+<aside><h2>Состояние поверхности</h2>
+<button id="original">Исходные материалы</button><button id="dry">Сухие</button><button id="wet">После дождя</button><button id="dirty">Мокрые и грязные</button>
+<label>Калибровка<input id="enabled" type="checkbox"></label>
+<label>Влажность<input id="wetness" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Загрязнение<input id="dirt" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Сила изменений<input id="strength" type="range" min="0" max="1" step=".01" value="1"></label>
+<label>Освещение<select id="light"><option value="clinic">Медкомплекс</option><option value="studio">Контрольное</option></select></label>
+<h2>Диагностика</h2><p id="summary"></p><div id="materials"></div>
+<button id="save">Отчёт JSON</button>
+<p>M1 меняет PBR-коэффициенты. Карты текстур, скелеты и экипировка не меняются. Грязь пока равномерный коэффициент, не отдельная карта пятен.</p>
+</aside></main><script src="astra.js"></script><script type="module" src="material.js"></script></body></html>
