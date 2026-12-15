@@ -1,0 +1,91 @@
+name: Import exact Claude S6.2 bundle
+on:
+  push:
+    branches: [claude/astra-engine-s6-2-import]
+    paths: [astra-engine-s6-2.bundle]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  import:
+    if: github.ref == 'refs/heads/claude/astra-engine-s6-2-import'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      head: ${{ steps.bundle.outputs.head }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: bundle
+        name: Validate exact bundle and publish only the isolated branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=a6a13ea13ff3b496047f11fa7ca85a30f5b69fe7
+          head=c7a4f1b5ca8f63201d8a701d8ea323c82ba9a4a4
+          target=refs/heads/claude/astra-engine-s6-2
+          echo '61203d617aebe89431d4b1f7c2bc399bbed4626cab753f989fb9fba28ddd1533  astra-engine-s6-2.bundle' | sha256sum --check
+          git bundle verify astra-engine-s6-2.bundle
+          test "$(git bundle list-heads astra-engine-s6-2.bundle)" = "$head $target"
+          git fetch --no-tags ./astra-engine-s6-2.bundle "$target:refs/claude-bundle/s6-2"
+          test "$(git rev-parse refs/claude-bundle/s6-2)" = "$head"
+          test "$(git rev-list --parents -n 1 "$head")" = "$head $base"
+          test "$(git rev-parse "$head^{tree}")" = a805ab915fba48f8d4b792c0dc8889f5adcd567f
+          git diff --name-only "$base" "$head" | sort > /tmp/actual-paths
+          printf '%s\n' astra/concept/build.py astra/concept/character.js astra/concept/concept.html astra/concept/image-import.js astra/concept/project.js astra/concept/scavenger/anatomy.glb astra/concept/scavenger/modules.json astra/concept/sheet.js astra/concept/studio.js factory/studio_modules.py | sort > /tmp/expected-paths
+          diff -u /tmp/expected-paths /tmp/actual-paths
+          git diff --stat "$base" "$head"
+          test "$(git rev-parse "$head:astra/concept/scavenger/anatomy.glb")" = 65aed0bfbc6ae9289133c19c8005c18e2c37727c
+          existing="$(git ls-remote --heads origin "$target" | cut -f1)"
+          if [ -n "$existing" ]; then
+            test "$existing" = "$head" || { echo 'Target already exists with different content. Refusing to overwrite.'; exit 1; }
+          else
+            git push origin "$head:$target"
+          fi
+          test "$(git ls-remote --heads origin "$target" | cut -f1)" = "$head"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+  verify:
+    needs: import
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.import.outputs.head }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore, test and build exact Claude commit
+        run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          npm test --prefix astra
+          node astra/tools/check-sculpt.mjs
+          npm run concept --prefix astra
+      - name: Browser and GLB regression
+        run: |
+          python3 -m pip install playwright==1.51.0
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+          python3 astra/tools/check_s61.py review/s62
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Claude-S62-proof
+          path: review/s62/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Claude-S62-workspace
+          path: astra/dist-concept/
+          if-no-files-found: error
