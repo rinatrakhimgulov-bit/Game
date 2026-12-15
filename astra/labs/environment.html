@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Astra · Environment A5</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
+<title>Astra · Environment A6</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
 <body data-lab="environment">
-<header><div><b>ASTRA</b><span> / ENVIRONMENT A5</span></div><small>DEV · Лаборатория окружения</small></header>
+<header><div><b>ASTRA</b><span> / ENVIRONMENT A6</span></div><small>DEV · Лаборатория окружения</small></header>
 <main><section class="view"><div id="stage" aria-label="Арена с живыми 3D-моделями"></div>
 <div class="below"><span id="status" role="status">Загрузка моделей…</span><button id="pause">Пауза</button></div></section>
 <aside><h2>Окружение</h2><label>Фон<select id="background"><option value="clinic">Медкомплекс</option><option value="street">Разрушенная улица</option></select></label>
@@ -24,6 +24,12 @@
 <label>Приземный туман<input id="fog" type="range" min="0" max="1" step=".01" value=".65"></label>
 <label>Световые лучи<input id="rays" type="range" min="0" max="1" step=".01" value=".45"></label>
 <label>Свечение<input id="glow" type="range" min="0" max="1" step=".01" value=".35"></label>
+<h2>Согласование света A6</h2>
+<label>Свет по фону<input id="auto-light" type="checkbox"></label>
+<label>Сила адаптации<input id="light-mix" type="range" min="0" max="1" step=".01" value=".75"></label>
+<div style="display:flex;gap:6px;margin:8px 0" aria-label="Цвета освещения"><span id="swatch-key" title="Ключ" style="flex:1;height:24px;border:1px solid #71808a"></span><span id="swatch-fill" title="Заполнение" style="flex:1;height:24px;border:1px solid #71808a"></span><span id="swatch-rim" title="Контур" style="flex:1;height:24px;border:1px solid #71808a"></span><span id="swatch-ground" title="Земля" style="flex:1;height:24px;border:1px solid #71808a"></span></div>
+<p id="light-info" aria-live="polite">Подготовка анализа…</p>
+<p>Оценка по пикселям, не восстановление HDR. Отключите для исходного света A1.</p>
 <h2>Погода и частицы</h2>
 <label>Пресет<select id="weather-preset"><option value="clear">Без осадков</option><option value="rain">Дождь</option><option value="ruins">Пепел и дым</option><option value="fire">Пожар</option><option value="custom">Ручной</option></select></label>
 <label>Дождь<input id="rain" type="range" min="0" max="1" step=".01" value="0"></label>
