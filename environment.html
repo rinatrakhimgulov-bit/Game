@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Astra · Environment A12.1</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
+<body data-lab="environment">
+<header><div><b>ASTRA</b><span> / ENVIRONMENT A12.1</span></div><small>DEV · Лаборатория окружения</small></header>
+<main><section class="view"><div id="stage" aria-label="Арена с живыми 3D-моделями"></div>
+<div class="below"><span id="status" role="status">Загрузка моделей…</span><div class="view-actions"><button id="device-start">Замер 20 с</button><button id="review-view" aria-pressed="false">Чистая арена</button><button id="pause">Пауза</button></div></div><div class="below"><span id="device-info" role="status">Замер частоты отправки кадров (не FPS дисплея).</span><button id="device-save" disabled>Отчёт JSON</button></div></section>
+<aside><h2>Профили сцены A12</h2>
+<button id="review-art">Медкомплекс · художественный профиль</button>
+<button id="review-high">Медкомплекс · High (геометрия)</button>
+<button id="review-mobile">Медкомплекс · Mobile (геометрия)</button>
+<p id="review-info" role="status">Контрольный режим</p>
+<p>Единая настройка композиции, света, дождя, дыма, отражений и объектов. Загруженный фон сохраняется. Профили пока не прошли художественную приёмку.</p>
+<h2>Производительность A7</h2>
+<label>Режим<select id="performance-mode"><option value="full">Full · до 60 кадров/с</option><option value="balanced">Balanced · 30</option><option value="low">Low · 30</option><option value="auto">Auto · 30</option></select></label>
+<p id="performance-info">Измерение…</p>
+<button id="benchmark">Измерить нагрузку</button>
+<p id="benchmark-info">CPU и завершение кадра измеряются отдельно. Это не FPS экрана.</p>
+<h2>Окружение</h2><label>Фон<select id="background"><option value="clinic">Медкомплекс</option><option value="street">Разрушенная улица</option></select></label>
+<label class="upload">Загрузить свой фон<input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>Кадр<select id="aspect"><option value="wide">Горизонтальный</option><option value="portrait">Вертикальный</option></select></label>
+<label>Линия пола <input id="floor" type="range" min=".42" max=".9" step=".01" value=".79"></label>
+<label>Кадрирование по высоте<input id="crop" type="range" min="0" max="100" step="1" value="60"></label>
+<h2>Композиция A8</h2>
+<label>Масштаб кадра<input id="frame-span" type="range" min=".85" max="1.35" step=".01" value="1"></label>
+<button id="clinic-look">Пресет · Медкомплекс 16:9</button>
+<p>Пресет оставляет больше пространства над персонажами и перед ними. Для горизонтального оригинала загрузите свой фон.</p>
+<button id="capture">Сохранить чистый кадр PNG</button>
+<p id="capture-info" role="status"></p>
+<h2>Глубина окружения</h2><p id="depth-status" role="status">Ожидание…</p>
+<label>Параллакс<input id="depth-enabled" type="checkbox" checked></label>
+<label>Глубина<input id="depth-amount" type="range" min="0" max="1" step=".01" value=".45"></label>
+<label>Камера X<input id="camera-x" type="range" min="-1" max="1" step=".01" value="0"></label>
+<label>Камера Y<input id="camera-y" type="range" min="-1" max="1" step=".01" value="0"></label>
+<label>Просмотр глубины<input id="depth-debug" type="checkbox"></label>
+<label class="upload">Карта глубины (белое — ближе)<input id="depth-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button id="depth-clear">Вернуть базовую глубину</button>
+<p>Без карты используется приближённая глубина пола. Карта должна иметь пропорции фона.</p>
+<h2>Свет и атмосфера</h2><label>Режим<select id="quality"><option value="high">High · A1 тени</option><option value="mobile">Mobile · A1</option><option value="off">Исходный свет</option></select></label>
+<label>Эффекты A2<input id="enabled" type="checkbox" checked></label>
+<label>Приземный туман<input id="fog" type="range" min="0" max="1" step=".01" value=".65"></label>
+<label>Световые лучи<input id="rays" type="range" min="0" max="1" step=".01" value=".45"></label>
+<label>Свечение<input id="glow" type="range" min="0" max="1" step=".01" value=".35"></label>
+<h2>Согласование света A6</h2>
+<label>Свет по фону<input id="auto-light" type="checkbox"></label>
+<label>Сила адаптации<input id="light-mix" type="range" min="0" max="1" step=".01" value=".75"></label>
+<div style="display:flex;gap:6px;margin:8px 0" aria-label="Цвета освещения"><span id="swatch-key" title="Ключ" style="flex:1;height:24px;border:1px solid #71808a"></span><span id="swatch-fill" title="Заполнение" style="flex:1;height:24px;border:1px solid #71808a"></span><span id="swatch-rim" title="Контур" style="flex:1;height:24px;border:1px solid #71808a"></span><span id="swatch-ground" title="Земля" style="flex:1;height:24px;border:1px solid #71808a"></span></div>
+<p id="light-info" aria-live="polite">Подготовка анализа…</p>
+<p>Оценка по пикселям, не восстановление HDR. Отключите для исходного света A1.</p>
+<h2>Геометрия арены A10</h2>
+<label>Слой<select id="geometry-mode"><option value="off">Без объектов</option><option value="clinic">Объекты медкомплекса</option><option value="probe">Проверка перекрытия</option><option value="custom">Своя геометрия</option></select></label>
+<label>Объект X<input id="prop-x" type="range" min="-2.5" max="2.5" step=".01" value="-.91"></label>
+<label>Глубина Z<input id="prop-z" type="range" min="-2.5" max="2.5" step=".01" value=".8"></label>
+<label class="upload">Импорт объектов JSON<input id="layout-file" type="file" accept=".json,application/json"></label>
+<p id="geometry-info">X/Z управляют диагностическим объектом. Медкомплекс — авторские простые пространственные элементы, не реконструкция фона.</p>
+<h2>Пространственная атмосфера A9</h2>
+<label>Объёмный дым<input id="volume-smoke" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Рассеяние света<input id="volume-beam" type="range" min="0" max="1" step=".01" value="0"></label>
+<p>Пространственный расчёт плотности в объёме позади бойцов. Приближённое рассеяние без световых теневых лучей.</p>
+<h2>Погода и частицы</h2>
+<label>Пресет<select id="weather-preset"><option value="clear">Без осадков</option><option value="rain">Дождь</option><option value="ruins">Пепел и дым</option><option value="fire">Пожар</option><option value="custom">Ручной</option></select></label>
+<label>Дождь<input id="rain" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Дым<input id="smoke" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Пепел<input id="ash" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Искры<input id="embers" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Ветер<input id="wind" type="range" min="-1" max="1" step=".01" value="0"></label>
+<h2>Взаимодействие среды A11</h2>
+<label>Реакция окружения<input id="weather-interaction" type="checkbox"></label>
+<label>Намокание объектов<input id="surface-wetness" type="range" min="0" max="1" step=".01" value=".65"></label>
+<label>Локальные фонари<input id="fixture-light" type="range" min="0" max="1" step=".01" value=".35"></label>
+<p>Дождь учитывает верхние поверхности простых объектов; мокрые материалы меняют цвет и шероховатость. Свет двух локальных источников действует и на бойцов. Геометрию можно включить выше.</p>
+<h2>Лужи и дождь</h2>
+<label>Локальные мокрые зоны<input id="puddle-mask" type="checkbox"></label>
+<label>Волны и блики<input id="puddle-amount" type="range" min="0" max="1" step=".01" value=".70"></label>
+<p>Маска рассчитана вручную для горизонтального референса медкомплекса. Это приближённые области, не автоматическое распознавание воды.</p>
+<h2>Мокрые поверхности</h2><label>Отражения<input id="reflection" type="range" min="0" max="1" step=".01" value=".60"></label>
+<label>Шероховатость<input id="roughness" type="range" min="0" max="1" step=".01" value=".65"></label>
+<label>Движение атмосферы<input id="motion" type="checkbox" checked></label>
+<p>Движущиеся слои тумана и локальное свечение, не полноценное объёмное рассеяние. Загруженный фон остаётся локальным.</p>
+<button id="reset">Сброс параметров</button><button id="save">Сохранить параметры JSON</button>
+</aside></main><script src="astra.js"></script><script type="module" src="environment.js"></script></body></html>
