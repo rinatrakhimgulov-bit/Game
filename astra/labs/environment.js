@@ -42,13 +42,14 @@ async function analyzeIngest(url=backgroundURL){
  const serial=++ingestSerial;
  try{
   const img=await decodeSafeImage(url);if(serial!==ingestSerial||url!==backgroundURL)return;
+  if(img.naturalWidth<16||img.naturalHeight<16||img.naturalWidth/img.naturalHeight<.3||img.naturalWidth/img.naturalHeight>3.5)throw Error('Для сцены нужны обычные пропорции изображения');
   const scale=Math.min(1,192/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.max(16,Math.round(img.naturalWidth*scale));c.height=Math.max(16,Math.round(img.naturalHeight*scale));
   const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,c.width,c.height);
   const rec=analyzeScene(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,img.naturalWidth,img.naturalHeight);
   ingestImage=img;ingestSource=url;ingestRecipe=rec;
   $('ingest-ground').value=rec.groundStart;$('ingest-floor').value=rec.fighterFloor;$('ingest-depth').value=rec.depthStrength;
-  const p=$('ingest-preview');p.width=480;p.height=Math.round(480*img.naturalHeight/img.naturalWidth);drawIngest();
+  const p=$('ingest-preview'),ps=480/Math.max(img.naturalWidth,img.naturalHeight);p.width=Math.round(img.naturalWidth*ps);p.height=Math.round(img.naturalHeight*ps);drawIngest();
   $('ingest-info').textContent=rec.source.width+' × '+rec.source.height+' · оценка выраженности границы '+Math.round(rec.confidence*100)+'% · нужна проверка';
   $('ingest-apply').disabled=$('ingest-save').disabled=false;
  }catch(e){if(serial===ingestSerial)$('ingest-info').textContent='Анализ: '+e.message;}
@@ -60,7 +61,7 @@ async function applyIngest(){
  const uv=coverUV(host.clientWidth,host.clientHeight,rec.source.width,rec.source.height,+$('crop').value/100);
  const floor=(normalized.fighterFloor-uv[3])/uv[1];
  if(floor<.42||floor>.90)throw Error('Линия ног вне допустимой зоны кадра; измените кадрирование');
- const d=document.createElement('canvas');d.width=256;d.height=Math.max(2,Math.round(256*rec.source.height/rec.source.width));
+ const d=document.createElement('canvas'),ds=256/Math.max(rec.source.width,rec.source.height);d.width=Math.max(2,Math.round(rec.source.width*ds));d.height=Math.max(2,Math.round(rec.source.height*ds));
  const g=d.getContext('2d'),pixels=g.createImageData(d.width,d.height);pixels.data.set(depthPixels(d.width,d.height,normalized.groundStart));g.putImageData(pixels,0,0);
  const png=await new Promise(resolve=>d.toBlob(resolve,'image/png'));if(!png)throw Error('Карта глубины не создана');
  const local=URL.createObjectURL(png);try{await backdrop.loadDepth(local);}finally{URL.revokeObjectURL(local);}
