@@ -1,0 +1,7 @@
+# A12.2 — rain interacts with puddles, not added objects
+
+Owner direction: preserve high-detail horizontal photographic environment; real 3D actors, dynamic rain, smoke, lights, shadows and reflections. Do not add decorative props. A10/A11 spatial geometry remains optional diagnostic capability.
+
+Art profile turns geometry off and masked puddles on. Seven authored soft wet regions in normalized screen coordinates approximate the 1536x864 clinic reference: left cyan reflection, central wet patches and right red reflection. A shared mask restricts reflection alpha and rain-driven procedural rings and splash glints. Old generic ripple particle stream is disabled in this mode. Time and rain strength drive short-lived procedural rings; no physical water depth, true droplets or automatic detection. The separate layer works with the actor reflection pass disabled. These are screen-aligned regions, not a traced pixel-perfect mask. Use the landscape reference, static camera and 16:9; retune for other backgrounds. Original background is still loaded through the existing upload control; no new background or geometry is generated. The technical preset is preserved unchanged with puddles off.
+
+Tests: fixed render time with rain-only and rain+puddles, count changed pixels inside/outside authored mask, reset comparison, reflection pass and animation. CI and real phone artistic acceptance remain distinct. All changes isolated in astra/environment-a12-puddles.
