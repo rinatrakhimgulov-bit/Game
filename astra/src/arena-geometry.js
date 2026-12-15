@@ -35,6 +35,12 @@ export function validateLayout(input){
 export function createArenaGeometry(scene){
  const root=new T.Group();root.name='A10 authored environment props';root.visible=false;scene.add(root);
  const materials=Object.fromEntries(Object.entries(surfaces).map(([k,v])=>[k,new T.MeshStandardMaterial(v)]));
+ const original=Object.fromEntries(Object.entries(materials).map(([k,m])=>[k,{color:m.color.clone(),roughness:m.roughness}]));
+ let wetness=0;
+ function setWetness(value){
+  if(value===wetness)return;wetness=value;
+  for(const [k,m] of Object.entries(materials)){const b=original[k];m.color.copy(b.color).multiplyScalar(1-.24*value);m.roughness=T.MathUtils.lerp(b.roughness,k==='steel'?.22:.38,value);}
+ }
  const box=new T.BoxGeometry(1,1,1),cylinder=new T.CylinderGeometry(.5,.5,1,12);
  const probe=new T.Mesh(box,materials.concrete);probe.name='occlusion-test';probe.castShadow=true;probe.receiveShadow=true;
  probe.scale.set(.72,1.15,.28);probe.position.set(-.91,.575,.8);root.add(probe);
@@ -59,6 +65,10 @@ export function createArenaGeometry(scene){
    probe.position.z=Number.isFinite(o.propZ)?clamp(o.propZ,-2.5,2.5):.8;
   }
  }
- function stats(){return {mode,objects:mode==='probe'?1:mode==='clinic'?group.children.length:mode==='custom'?customGroup.children.length:0,probe:probe.position.toArray()};}
- return {root,configure,setLayout,stats,getLayout:()=>layout.map(o=>({...o,position:[...o.position],size:[...o.size]}))};
+ function obstacles(){
+  const meshes=mode==='probe'?[probe]:mode==='clinic'?group.children:mode==='custom'?customGroup.children:[];
+  return meshes.map(m=>{const c=Math.cos(m.rotation.y),s=Math.sin(m.rotation.y);return {x:m.position.x,z:m.position.z,hx:m.scale.x*.5,hz:m.scale.z*.5,top:m.position.y+m.scale.y*.5,c,s,cylinder:m.geometry===cylinder};});
+ }
+ function stats(){return {wetness,roughness:materials.concrete.roughness,mode,objects:mode==='probe'?1:mode==='clinic'?group.children.length:mode==='custom'?customGroup.children.length:0,probe:probe.position.toArray()};}
+ return {root,configure,setWetness,obstacles,setLayout,stats,getLayout:()=>layout.map(o=>({...o,position:[...o.position],size:[...o.size]}))};
 }
