@@ -1,0 +1,7 @@
+{
+  "base":"organ",
+  "branches":[{"at":"Root","name":"tendon","start":[0,0,0],"part":"tendril"}],
+  "muscles":[{"at":"tendon_0","start":[0,0,0],"end":[-15,70,-20],"radii":[45,41]}],
+  "mesh":{"backend":"blender","voxelMm":6,"triangles":3600},
+  "tracks":[{"clip":"Pulse","bone":"tendon_1","keys":[[0,0,0,0],[0.5,-18,8,4],[1,0,0,0]]}]
+}

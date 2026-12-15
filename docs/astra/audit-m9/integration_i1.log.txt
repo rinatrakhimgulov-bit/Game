@@ -1,0 +1,30 @@
+diff --git a/astra/tools/sample-rigs.mjs b/astra/tools/sample-rigs.mjs
+index 58d23ee..09018f1 100644
+--- a/astra/tools/sample-rigs.mjs
++++ b/astra/tools/sample-rigs.mjs
+@@ -32,7 +32,9 @@ const lengths = new Map();
+ for (const clip of animations) {
+   const action = mixer.clipAction(clip).setLoop(LoopOnce, 1).play();
+   action.paused = action.clampWhenFinished = true;
+-  const times = [...new Set(clip.tracks.flatMap((track) => Array.from(track.times)))].sort((a, b) => a - b);
++  const dense = clip.name === "Down" && process.argv.includes("--dense-down");
++  const extra = dense ? Array.from({length: 121}, (_, i) => clip.duration * i / 120) : [];
++  const times = [...new Set([...clip.tracks.flatMap((track) => Array.from(track.times)), ...extra])].sort((a, b) => a - b);
+   frames[clip.name] = [];
+   for (const time of times) {
+     action.time = time;
+Traceback (most recent call last):
+  File "./factory/tests/integration_i1.py", line 19, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "./factory/tests/integration_i1.py", line 9, in main
+    run("git","diff","--exit-code",BASE,"HEAD","--","astra")
+  File "./factory/tests/integration_i1.py", line 7, in run
+    subprocess.run(a,cwd=ROOT,check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'diff', '--exit-code', '4bfc3a443e34072433af73902dd87262fb818ed9', 'HEAD', '--', 'astra')' returned non-zero exit status 1.
+
+real	0m0.083s
+user	0m0.021s
+sys	0m0.015s

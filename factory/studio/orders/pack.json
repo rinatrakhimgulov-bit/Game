@@ -1,0 +1,10 @@
+{
+  "base":"gravehound",
+  "patch":{"label":"Проба W1","shape":{"bulk":1.07},"materials":{"finish":"tendon"}},
+  "branches":[
+    {"at":"neck","start":[55,58,0],"name":"feel_l","part":"tendril"},
+    {"at":"neck","start":[-55,58,0],"name":"feel_r","part":"tendril","mirror":true}
+  ],
+  "mesh":{"triangles":20000,"voxelMm":10},
+  "tracks":[{"clip":"Guard","bone":"feel_l_1","keys":[[0,0,0,0],[0.5,8,2,-9],[1,0,0,0]]}]
+}

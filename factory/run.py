@@ -22,7 +22,7 @@ def execute(root, args, log):
         raise ValueError("Failed " + " ".join(map(str, args[:2])) + "\n" + log.read_text()[-1400:])
 
 
-def build(job, out, report):
+def build(job, out, report, *, assembled=None, render=True):
     id = job["id"]
     write(out / "job.json", job)
     shutil.copyfile(ASTRA / "tools/credits/README.md", out / "LICENSES.md")
@@ -33,7 +33,7 @@ def build(job, out, report):
             from creatures.qa import inspect as diagnose
         else:
             compiler, diagnose = compose, inspect
-        package, ref, modules, fit = compiler(job, work, out)
+        package, ref, modules, fit = assembled if assembled is not None else compiler(job, work, out)
         write(out / "draft.json", {"version": 1, "package": package})
         root = stage(work)
         path = out / "_preview.json"
@@ -47,6 +47,9 @@ def build(job, out, report):
         execute(root, ["npm", "run", "build"], log)
         report["stagedBuild"] = True
         diagnose(job, root, ref, package, fit, modules, report)
+        if not render:
+            report["status"] = "manual_review" if report["review"] else "needs_visual_check"
+            return
         from capture import capture
 
         report["screenshots"] = capture(root / "dist", job, out)

@@ -1,0 +1,6 @@
+{
+  "base":"raider",
+  "patch":{"family":"human_female","shape":{"build":0,"jaw":-1,"hair":"native"}},
+  "brush":[{"at":"pelvis","offset":[0,70,0],"radius":220,"push":[0,0,3]}],
+  "tracks":[{"clip":"GuardBlade","bone":"head","keys":[[0,0,0,0],[0.5,2,6,0],[1,0,0,0]]}]
+}

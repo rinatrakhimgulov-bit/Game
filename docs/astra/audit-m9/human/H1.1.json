@@ -1,0 +1,326 @@
+[
+  {
+    "sex": "male",
+    "sourceSha256": "17f580177dc4b71c4fe020744218710011a5f86912c4fca339aa7a77e8fa6602",
+    "blender": "4.3.2",
+    "baseline": {
+      "poses": 132,
+      "exposedFrames": 22,
+      "exposedSum": 550,
+      "exposedMax": 86,
+      "layerSums": {
+        "Pants": 48,
+        "Belt": 166,
+        "Boots": 0
+      }
+    },
+    "candidates": [
+      {
+        "passes": 2,
+        "factor": 0.5,
+        "poses": 132,
+        "exposedFrames": 22,
+        "exposedSum": 552,
+        "exposedMax": 88,
+        "layerSums": {
+          "Pants": 48,
+          "Belt": 166,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.5499055524475611,
+        "minNormalDot": 0.6145393613158945,
+        "maxMoveMm": 2.7953887275848044,
+        "regressionFrames": 2,
+        "gate": false
+      },
+      {
+        "passes": 2,
+        "factor": 1.0,
+        "poses": 132,
+        "exposedFrames": 22,
+        "exposedSum": 516,
+        "exposedMax": 83,
+        "layerSums": {
+          "Pants": 48,
+          "Belt": 162,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.3636649528942645,
+        "minNormalDot": -0.35005298415668135,
+        "maxMoveMm": 5.590777455169547,
+        "regressionFrames": 0,
+        "gate": false
+      },
+      {
+        "passes": 8,
+        "factor": 0.75,
+        "poses": 132,
+        "exposedFrames": 22,
+        "exposedSum": 554,
+        "exposedMax": 90,
+        "layerSums": {
+          "Pants": 48,
+          "Belt": 170,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.46388163259637527,
+        "minNormalDot": 0.817898299180652,
+        "maxMoveMm": 2.0950420460439227,
+        "regressionFrames": 4,
+        "gate": false
+      },
+      {
+        "passes": 8,
+        "factor": 1.5,
+        "poses": 132,
+        "exposedFrames": 22,
+        "exposedSum": 546,
+        "exposedMax": 92,
+        "layerSums": {
+          "Pants": 48,
+          "Belt": 172,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.30064333674191884,
+        "minNormalDot": -0.38184424800790145,
+        "maxMoveMm": 4.190084092087789,
+        "regressionFrames": 4,
+        "gate": false
+      },
+      {
+        "passes": 16,
+        "factor": 1.0,
+        "poses": 132,
+        "exposedFrames": 22,
+        "exposedSum": 554,
+        "exposedMax": 90,
+        "layerSums": {
+          "Pants": 48,
+          "Belt": 174,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.46463976471563007,
+        "minNormalDot": 0.8411203615992704,
+        "maxMoveMm": 1.908873497982491,
+        "regressionFrames": 4,
+        "gate": false
+      },
+      {
+        "passes": 16,
+        "factor": 2.0,
+        "poses": 132,
+        "exposedFrames": 22,
+        "exposedSum": 546,
+        "exposedMax": 90,
+        "layerSums": {
+          "Pants": 48,
+          "Belt": 172,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.3185602997053533,
+        "minNormalDot": -0.3833347710710121,
+        "maxMoveMm": 3.8177469959650194,
+        "regressionFrames": 4,
+        "gate": false
+      },
+      {
+        "passes": 32,
+        "factor": 2.0,
+        "poses": 132,
+        "exposedFrames": 22,
+        "exposedSum": 544,
+        "exposedMax": 86,
+        "layerSums": {
+          "Pants": 48,
+          "Belt": 174,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.3926671823912889,
+        "minNormalDot": 0.8303127553238727,
+        "maxMoveMm": 2.5525070812540562,
+        "regressionFrames": 2,
+        "gate": false
+      },
+      {
+        "passes": 32,
+        "factor": 3.0,
+        "poses": 132,
+        "exposedFrames": 22,
+        "exposedSum": 526,
+        "exposedMax": 86,
+        "layerSums": {
+          "Pants": 48,
+          "Belt": 174,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.21083475274014402,
+        "minNormalDot": 0.22533403331803092,
+        "maxMoveMm": 3.8287606218810843,
+        "regressionFrames": 2,
+        "gate": false
+      }
+    ]
+  },
+  {
+    "sex": "female",
+    "sourceSha256": "97ba9a4b744de0010d53a6bf00e7395706c74b936f5acce69f06970440f97675",
+    "blender": "4.3.2",
+    "baseline": {
+      "poses": 132,
+      "exposedFrames": 56,
+      "exposedSum": 892,
+      "exposedMax": 96,
+      "layerSums": {
+        "Pants": 58,
+        "Belt": 28,
+        "Boots": 0
+      }
+    },
+    "candidates": [
+      {
+        "passes": 2,
+        "factor": 0.5,
+        "poses": 132,
+        "exposedFrames": 56,
+        "exposedSum": 862,
+        "exposedMax": 92,
+        "layerSums": {
+          "Pants": 58,
+          "Belt": 28,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.4437121948984469,
+        "minNormalDot": -0.45711220357462184,
+        "maxMoveMm": 3.5829015500417944,
+        "regressionFrames": 16,
+        "gate": false
+      },
+      {
+        "passes": 2,
+        "factor": 1.0,
+        "poses": 132,
+        "exposedFrames": 92,
+        "exposedSum": 986,
+        "exposedMax": 87,
+        "layerSums": {
+          "Pants": 58,
+          "Belt": 28,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.25849227980452705,
+        "minNormalDot": -0.6971127321407281,
+        "maxMoveMm": 7.165803100083758,
+        "regressionFrames": 72,
+        "gate": false
+      },
+      {
+        "passes": 8,
+        "factor": 0.75,
+        "poses": 132,
+        "exposedFrames": 56,
+        "exposedSum": 866,
+        "exposedMax": 93,
+        "layerSums": {
+          "Pants": 58,
+          "Belt": 28,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.04713295307188806,
+        "minNormalDot": -0.5948248612267748,
+        "maxMoveMm": 2.756718975265659,
+        "regressionFrames": 4,
+        "gate": false
+      },
+      {
+        "passes": 8,
+        "factor": 1.5,
+        "poses": 132,
+        "exposedFrames": 56,
+        "exposedSum": 854,
+        "exposedMax": 88,
+        "layerSums": {
+          "Pants": 58,
+          "Belt": 28,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.3044859713218656,
+        "minNormalDot": -0.9974488513126345,
+        "maxMoveMm": 5.5134379505311815,
+        "regressionFrames": 18,
+        "gate": false
+      },
+      {
+        "passes": 16,
+        "factor": 1.0,
+        "poses": 132,
+        "exposedFrames": 56,
+        "exposedSum": 872,
+        "exposedMax": 94,
+        "layerSums": {
+          "Pants": 58,
+          "Belt": 28,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.12236166593099863,
+        "minNormalDot": 0.48394372939192254,
+        "maxMoveMm": 2.1812955752650485,
+        "regressionFrames": 4,
+        "gate": false
+      },
+      {
+        "passes": 16,
+        "factor": 2.0,
+        "poses": 132,
+        "exposedFrames": 56,
+        "exposedSum": 870,
+        "exposedMax": 89,
+        "layerSums": {
+          "Pants": 58,
+          "Belt": 30,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.3484007969995683,
+        "minNormalDot": -0.9770902249042785,
+        "maxMoveMm": 4.362591150530097,
+        "regressionFrames": 22,
+        "gate": false
+      },
+      {
+        "passes": 32,
+        "factor": 2.0,
+        "poses": 132,
+        "exposedFrames": 56,
+        "exposedSum": 878,
+        "exposedMax": 93,
+        "layerSums": {
+          "Pants": 58,
+          "Belt": 28,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.22274730402058474,
+        "minNormalDot": 0.5945815333180757,
+        "maxMoveMm": 2.438421618053022,
+        "regressionFrames": 8,
+        "gate": false
+      },
+      {
+        "passes": 32,
+        "factor": 3.0,
+        "poses": 132,
+        "exposedFrames": 132,
+        "exposedSum": 1062,
+        "exposedMax": 91,
+        "layerSums": {
+          "Pants": 58,
+          "Belt": 30,
+          "Boots": 0
+        },
+        "minAreaRatio": 0.2121816120842862,
+        "minNormalDot": -0.8272621742517986,
+        "maxMoveMm": 3.6576324270795326,
+        "regressionFrames": 126,
+        "gate": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "bake": 0.264,
+  "bake_skin": 30.197,
+  "capture": 75.509,
+  "compose": 52.785,
+  "execute": 1.661,
+  "fit_pose_rags": 20.279,
+  "inspect": 3.795,
+  "inspect_job": 0.856,
+  "sculpt": 0.567,
+  "stage": 0.225,
+  "tissue": 0.22,
+  "total": 134.013
+}

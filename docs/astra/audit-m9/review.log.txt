@@ -1,0 +1,12 @@
+male: 55 joints, 26 clips, <= 62,137 triangles before coverage masks
+female: 55 joints, 26 clips, <= 65,094 triangles before coverage masks
+sentinel: 55 joints, 13 clips, <= 35,838 triangles before coverage masks
+gravehound: 29 joints, 13 clips, <= 35,578 triangles before coverage masks
+Installed 5 files and catalog changes
+male: 55 joints, 26 clips, <= 62,137 triangles before coverage masks
+female: 55 joints, 26 clips, <= 65,094 triangles before coverage masks
+sentinel: 55 joints, 13 clips, <= 35,838 triangles before coverage masks
+raider: 55 joints, 26 clips, <= 39,482 triangles before coverage masks
+Installed 1 files and catalog changes
+gravehound review and isolated import passed
+raider review and isolated import passed

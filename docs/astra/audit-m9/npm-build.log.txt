@@ -1,0 +1,16 @@
+
+> build
+> python3 build.py
+
+male: 55 joints, 26 clips, <= 62,137 triangles before coverage masks
+female: 55 joints, 26 clips, <= 65,094 triangles before coverage masks
+sentinel: 55 joints, 13 clips, <= 35,838 triangles before coverage masks
+
+  dist/astra.js  589.9kb
+
+⚡ Done in 71ms
+./astra/dist: 953 linked assets, 42441 bytes of HTML
+
+real	0m0.707s
+user	0m0.558s
+sys	0m0.176s

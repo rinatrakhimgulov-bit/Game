@@ -1,0 +1,152 @@
+[
+  {
+    "candidates": [
+      {
+        "distalContactDigits": 2,
+        "gate": false,
+        "method": "flexion_only",
+        "overlapPairs": 24,
+        "penetrationSamples": 0,
+        "thumbOppositionDeg": 0.0,
+        "worstGapMm": -0.004494301328679742
+      },
+      {
+        "distalContactDigits": 2,
+        "gate": false,
+        "method": "opposition",
+        "overlapPairs": 78,
+        "penetrationSamples": 0,
+        "thumbOppositionDeg": 30.91419548478063,
+        "worstGapMm": -0.004494301328679742
+      }
+    ],
+    "hand": "_r",
+    "radiusMm": 12.0,
+    "selected": null
+  },
+  {
+    "candidates": [
+      {
+        "distalContactDigits": 0,
+        "gate": false,
+        "method": "flexion_only",
+        "overlapPairs": 22,
+        "penetrationSamples": 1,
+        "thumbOppositionDeg": 0.0,
+        "worstGapMm": -0.2991178604045616
+      },
+      {
+        "distalContactDigits": 1,
+        "gate": false,
+        "method": "opposition",
+        "overlapPairs": 62,
+        "penetrationSamples": 1,
+        "thumbOppositionDeg": 30.82763971006875,
+        "worstGapMm": -0.2991178604045616
+      }
+    ],
+    "hand": "_l",
+    "radiusMm": 12.0,
+    "selected": null
+  },
+  {
+    "candidates": [
+      {
+        "distalContactDigits": 0,
+        "gate": false,
+        "method": "flexion_only",
+        "overlapPairs": 9,
+        "penetrationSamples": 36,
+        "thumbOppositionDeg": 0.0,
+        "worstGapMm": -3.2470239448770535
+      },
+      {
+        "distalContactDigits": 0,
+        "gate": false,
+        "method": "opposition",
+        "overlapPairs": 71,
+        "penetrationSamples": 36,
+        "thumbOppositionDeg": 30.86716553007941,
+        "worstGapMm": -3.2470239448770535
+      }
+    ],
+    "hand": "_r",
+    "radiusMm": 16.0,
+    "selected": null
+  },
+  {
+    "candidates": [
+      {
+        "distalContactDigits": 2,
+        "gate": false,
+        "method": "flexion_only",
+        "overlapPairs": 20,
+        "penetrationSamples": 48,
+        "thumbOppositionDeg": 0.0,
+        "worstGapMm": -2.454332452314245
+      },
+      {
+        "distalContactDigits": 3,
+        "gate": false,
+        "method": "opposition",
+        "overlapPairs": 54,
+        "penetrationSamples": 48,
+        "thumbOppositionDeg": 29.14810901603539,
+        "worstGapMm": -2.454332452314245
+      }
+    ],
+    "hand": "_l",
+    "radiusMm": 16.0,
+    "selected": null
+  },
+  {
+    "candidates": [
+      {
+        "distalContactDigits": 2,
+        "gate": false,
+        "method": "flexion_only",
+        "overlapPairs": 9,
+        "penetrationSamples": 196,
+        "thumbOppositionDeg": 0.0,
+        "worstGapMm": -7.164558727900306
+      },
+      {
+        "distalContactDigits": 3,
+        "gate": false,
+        "method": "opposition",
+        "overlapPairs": 80,
+        "penetrationSamples": 196,
+        "thumbOppositionDeg": 30.507263724468512,
+        "worstGapMm": -7.164558727900306
+      }
+    ],
+    "hand": "_r",
+    "radiusMm": 20.0,
+    "selected": null
+  },
+  {
+    "candidates": [
+      {
+        "distalContactDigits": 2,
+        "gate": false,
+        "method": "flexion_only",
+        "overlapPairs": 9,
+        "penetrationSamples": 203,
+        "thumbOppositionDeg": 0.0,
+        "worstGapMm": -8.610323895238395
+      },
+      {
+        "distalContactDigits": 3,
+        "gate": false,
+        "method": "opposition",
+        "overlapPairs": 86,
+        "penetrationSamples": 203,
+        "thumbOppositionDeg": 31.574710495987446,
+        "worstGapMm": -8.610323895238395
+      }
+    ],
+    "hand": "_l",
+    "radiusMm": 20.0,
+    "selected": null
+  }
+]

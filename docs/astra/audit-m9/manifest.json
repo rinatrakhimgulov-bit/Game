@@ -1,0 +1,29 @@
+{
+  "commit": "3610dfacd093661bab08a4030b2045ad663bbd44",
+  "archive": "ISKAZHENIE_ASTRA_M9_FULL.zip",
+  "size": 134121111,
+  "sha256": "80f1a3d12c7d3710cc09a5b9671d24f1eca9d6d1e2f19af6301704f7c22ae6ee",
+  "trackedFiles": 1206,
+  "parts": [
+    {
+      "name": "ISKAZHENIE_ASTRA_M9_FULL.zip.part01",
+      "size": 40000000,
+      "sha256": "3f0c039e8e5e850fc9f074110a6af17ea6724d79c239c5d4554300caeb8c6b72"
+    },
+    {
+      "name": "ISKAZHENIE_ASTRA_M9_FULL.zip.part02",
+      "size": 40000000,
+      "sha256": "364aad7b5d7c3e7636bbdc150fb834f4b3c6a0fb9b59e576a51d0d5d55449506"
+    },
+    {
+      "name": "ISKAZHENIE_ASTRA_M9_FULL.zip.part03",
+      "size": 40000000,
+      "sha256": "53418daf4b6ab133c03f751f21bae963a8a11bc61f4e544b50a67872c0f3801b"
+    },
+    {
+      "name": "ISKAZHENIE_ASTRA_M9_FULL.zip.part04",
+      "size": 14121111,
+      "sha256": "88a3a40ce8c95f780245ca9712fb1aca471a08fdbaee8c7233dfbd4499b953f6"
+    }
+  ]
+}

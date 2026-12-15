@@ -1,0 +1,171 @@
+{
+  "scripts": {
+    "integration_i1": {
+      "exit": 1,
+      "tests": 0
+    },
+    "contracts": {
+      "exit": 0,
+      "tests": 2
+    },
+    "creatures": {
+      "exit": 0,
+      "tests": 14
+    },
+    "external_glb": {
+      "exit": 0,
+      "tests": 5
+    },
+    "module_fusion": {
+      "exit": 0,
+      "tests": 5
+    },
+    "articulated_hand": {
+      "exit": 0,
+      "tests": 4
+    },
+    "grip_diagnostics": {
+      "exit": 0,
+      "tests": 3
+    },
+    "grip_fit": {
+      "exit": 0,
+      "tests": 2
+    },
+    "reference_head": {
+      "exit": 0,
+      "tests": 1
+    },
+    "head_neck": {
+      "exit": 0,
+      "tests": 1
+    },
+    "grounded_down": {
+      "exit": 0,
+      "tests": 1
+    },
+    "grip_opposition": {
+      "exit": 0,
+      "tests": 1
+    }
+  },
+  "testCount": 39,
+  "gripProbe": {
+    "intersectingPoses": 0,
+    "noNearContactPoses": 0,
+    "penetratingPoses": 42,
+    "probe": {
+      "axis": "hand local X",
+      "centerFormula": [
+        0,
+        -0.115,
+        0.06
+      ],
+      "centerScaledBy": "palm",
+      "halfLengthMm": 110,
+      "radiusMm": 16,
+      "shape": "finite cylinder"
+    },
+    "status": "diagnostic_only",
+    "poseCount": 42
+  },
+  "M6accepted": 0,
+  "blenderProbe": {
+    "blender": "4.3.2",
+    "openvdb": true,
+    "initial": 80,
+    "evaluated": 5864,
+    "metarigBones": 159
+  },
+  "migration": {
+    "enemies": 60,
+    "astraEnemies": 1,
+    "gear": 81,
+    "coveredGear": 20,
+    "active": 18,
+    "coveredActive": 18,
+    "zones": 11,
+    "ownMaps": 2
+  },
+  "buildFiles": 969,
+  "buildBytes": 68638741,
+  "validator": "Khronos gltf-validator 2.0.0-dev.3.10",
+  "validatedWithoutErrorsOrWarnings": 75,
+  "GLBs": {
+    "pair/M5/scavenger/animations_scavenger_motion.glb": "d8a4d2365a68f5ec18d9e1e1e467fb9cf5f498d87e48681c25754652b33ec909",
+    "pair/M5/scavenger/enemies_scavenger.glb": "a7509d7b06622decd356791860d0c8891cd637d146770aa59729246f3aec0560",
+    "pair/M5/scavenger/modules/Claws.glb": "71d4604c6d3cff5c9672bf40ccfd8d24351ebe93e5f8c76f4cda1f57576ff379",
+    "pair/M5/scavenger/modules/Digits.glb": "8248a9fe73bec1aa2b59ebd88372e8fe4eb24bee6fced686ed13634a529beadd",
+    "pair/M5/scavenger/modules/Mandible.glb": "b4390b1df19b0e3aa1069ba67459f45848ba06eb0f3762dd17b01d63bc519d25",
+    "pair/M5/scavenger/modules/Mouth.glb": "4f35d48a3d193797ac0f44d0c8b2cad664fefbec8af7a12f4074c9b8b8022db7",
+    "pair/M5/scavenger/modules/Organic.glb": "cc1739934fd644e8d0ecdbd672e56ad09089044cbe11ac93c81ecdaf2c85ea70",
+    "pair/M5/scavenger/modules/Paws.glb": "2b6f57a0376e2321777016bbe49e876520e4aaada7dc9740267ff68f183d4c9e",
+    "pair/M5/scavenger/modules/Ribs.glb": "553f3551aaf54adce2f9c625fb57bbfb000921094c141f264cc7e27fbd615bc8",
+    "pair/M5/scavenger/modules/ScavengerBelt.glb": "af294dc3f347c9754707920f1206ab4bcbffa68a4054cb974c673f60b1a23cd8",
+    "pair/M5/scavenger/modules/ScavengerHood.glb": "afdf4f484a4846d0238e4c48bfdfba7b702bb5c2d66d6ce1accc5b5c4476e413",
+    "pair/M5/scavenger/modules/ScavengerLappets.glb": "f7c977e83ac4e3a52ba640550e8cb75b76bdfa5fb3bb1f21d76760a241b67c4c",
+    "pair/M5/scavenger/modules/ScavengerMantle.glb": "1fabc476fc601758473c5031add3410e851dcfef1b99b49b6a0b52e788b3952e",
+    "pair/M5/scavenger/modules/Sinew.glb": "ee7ab9f66649cbc1f86106bf292348ee5d2ed11075c2a8ee2e9e95a2297853b8",
+    "pair/M5/scavenger/modules/Teeth.glb": "27328fe31d1009028536367a7428ff492c8082eaf39506722dba472a7c9c35f1",
+    "pair/M5/scavenger/modules/scavenger_clavicles_v1_0.glb": "41e504ebaed55ee92f18af64530a0beee7a8fa5a2dae5d34abbc7aa2dfae89ec",
+    "pair/M5/scavenger/modules/scavenger_neck_sinews_0.glb": "7dc87296679bf9ea0f81a96097086f559be6d44e29069eac2a51b410834a8b61",
+    "pair/M9/scavenger/animations_scavenger_motion.glb": "15bb3962c06109ad649d492d2bec1054073564dbba11643b81fde9b42490ec0d",
+    "pair/M9/scavenger/enemies_scavenger.glb": "aab11cf6d8ea9ec97b0e86393d1c3368eb20ed9b6f969297894fc01b67fad828",
+    "pair/M9/scavenger/modules/Claws.glb": "71d4604c6d3cff5c9672bf40ccfd8d24351ebe93e5f8c76f4cda1f57576ff379",
+    "pair/M9/scavenger/modules/Digits.glb": "8248a9fe73bec1aa2b59ebd88372e8fe4eb24bee6fced686ed13634a529beadd",
+    "pair/M9/scavenger/modules/Mandible.glb": "b4390b1df19b0e3aa1069ba67459f45848ba06eb0f3762dd17b01d63bc519d25",
+    "pair/M9/scavenger/modules/Mouth.glb": "4f35d48a3d193797ac0f44d0c8b2cad664fefbec8af7a12f4074c9b8b8022db7",
+    "pair/M9/scavenger/modules/Organic.glb": "cc1739934fd644e8d0ecdbd672e56ad09089044cbe11ac93c81ecdaf2c85ea70",
+    "pair/M9/scavenger/modules/Paws.glb": "2b6f57a0376e2321777016bbe49e876520e4aaada7dc9740267ff68f183d4c9e",
+    "pair/M9/scavenger/modules/Ribs.glb": "553f3551aaf54adce2f9c625fb57bbfb000921094c141f264cc7e27fbd615bc8",
+    "pair/M9/scavenger/modules/ScavengerBelt.glb": "f168e7fd1781749fc5645c5cc4c5530cd285bdefcb1a13e672be8b34492d0ca9",
+    "pair/M9/scavenger/modules/ScavengerHood.glb": "afdf4f484a4846d0238e4c48bfdfba7b702bb5c2d66d6ce1accc5b5c4476e413",
+    "pair/M9/scavenger/modules/ScavengerLappets.glb": "dfe16ce0549ac8159f0799b844e9c7b110e282cf19ad54237e8ca77fb1337d25",
+    "pair/M9/scavenger/modules/ScavengerMantle.glb": "548ca1a584c4705e41825b317f76b4ecc3498e3f1411b8fc8e91cc44bcd46c59",
+    "pair/M9/scavenger/modules/Sinew.glb": "ee7ab9f66649cbc1f86106bf292348ee5d2ed11075c2a8ee2e9e95a2297853b8",
+    "pair/M9/scavenger/modules/Teeth.glb": "27328fe31d1009028536367a7428ff492c8082eaf39506722dba472a7c9c35f1",
+    "pair/M9/scavenger/modules/scavenger_clavicles_v1_0.glb": "41e504ebaed55ee92f18af64530a0beee7a8fa5a2dae5d34abbc7aa2dfae89ec",
+    "pair/M9/scavenger/modules/scavenger_neck_sinews_0.glb": "7dc87296679bf9ea0f81a96097086f559be6d44e29069eac2a51b410834a8b61",
+    "other/raider/animations_male.glb": "d49d52551460a91ca8cae39360116ff459b30e0706e90c2e965f5fb3e133e7a3",
+    "other/raider/enemies_raider.glb": "f3ef527d14edd48b52d5913b7d85078a9b84363fb4a9f01379c0232bd0b83ccc",
+    "other/raider/weapons_field_cleaver.glb": "44fec8a0272c2897c3cde444cd7f7f266f66f1f51c930efed613bbee7f7dfaa0",
+    "other/raider/modules/Belt.glb": "993ef3eea099d71ace9ab2d021a298f9f23363f5993dab31d00935b58cf131fa",
+    "other/raider/modules/Body.glb": "3aff9f95f10a80a3e040d969fe48198e40ebe9f07fd293f77188338d62bfda0a",
+    "other/raider/modules/Boots.glb": "062c07c70dd6dbd3684c008189ea553407dd80159647b0905b7204a1e61814f6",
+    "other/raider/modules/Eyes.glb": "8eaeb278197c77418a9c58e6d8d55d4a55ac0747028135be15eacb2cabf2b76e",
+    "other/raider/modules/Lashes.glb": "0498257c01cdbabe15061d74b30d5e0338aa7748c4f44e1dcc69b014883e86b7",
+    "other/raider/modules/Pants.glb": "098687740d575624cc34b80c346ec1edf20cfad666f9454f626e41f38d4c4c22",
+    "other/raider/modules/Shirt.glb": "8ee9e2e1df1c4ab9f88a02e80b0eaadb481b14169424c7f43567f604f7fd2074",
+    "other/raider/modules/Undercut.glb": "dae43f39b843d17a031ca4c53520f131849143e74ea37bf78bac738459218a86",
+    "other/gravehound/animations_gravehound_motion.glb": "9ace2fde55d15a527bf491b15026bbb2e126706a552e6bc2d8cd2bd52adb0a67",
+    "other/gravehound/enemies_gravehound.glb": "9ef36b94d819dd972f15065adb4b6a2fd5d4b0ad72d5594e667afdd45a6347d4",
+    "other/gravehound/modules/Brow.glb": "df669dca73085ab496375739d9feafe71c101051b81d66bddfe27fb9d3b10494",
+    "other/gravehound/modules/Carapace.glb": "109bb37405513d708bcc0e118671d0da37a587f1bda92d33bea115a78f052398",
+    "other/gravehound/modules/Claws.glb": "72e9292f68b5929e898ce5f24b16fa8e173de12d2434dacf766a6d018a32be2e",
+    "other/gravehound/modules/Eyes.glb": "55338806504bc22170b32edd51461b3436f18e24d70a84b9f59fa30d5345c166",
+    "other/gravehound/modules/Fissure.glb": "b9143820e32d8f166801353bc47fc8ff90737039853de2a9cc8a9ce6d3c359de",
+    "other/gravehound/modules/Gums.glb": "83004b36a5386be132ebf2a28b8a5a872f7d6c0a6d19aa029f55d1545526b3a7",
+    "other/gravehound/modules/JawRidge.glb": "014916ae99a87e442eb7b2c4a9adc36988949dc447a2d0c90b872b50f1f08991",
+    "other/gravehound/modules/Mandible.glb": "7415d5537df308cc5fb7155f6f530847ea4bdd461ef5b50b8d136ae27206766e",
+    "other/gravehound/modules/Mouth.glb": "6e62778dde14d4dfbfdf67f72e17784f46c09dca36a8767bd1db3018eaa4999c",
+    "other/gravehound/modules/Orbit.glb": "ff8477ecbefcda8d38aef31d947bf3f554d457d77db08edfacd84e255720c19c",
+    "other/gravehound/modules/Organic.glb": "6536b99e5e63a4e782a61d47e99299f15ee079e1001633746a1640f58442ed23",
+    "other/gravehound/modules/Paws.glb": "b6037c0e220e98533ff01f95d45a661dda366f6240cbbc7edd2ac364e7caea4f",
+    "other/gravehound/modules/Ribs.glb": "e6fbe67bad2def2e8f5960b64386c57cc39516fe84fa6c9d7347c8c916a8df76",
+    "other/gravehound/modules/Scutes.glb": "054566665fcdde2852b20a14625adb5fd86ba0334c394ccf80ecc00c17352215",
+    "other/gravehound/modules/Sinew.glb": "5e9f4b4a7c461c79c9b04113de7acec1b5c51ad844f94dc6e27951e46a9d7076",
+    "other/gravehound/modules/Spurs.glb": "d984dfcc36d24baf4b4e850d792d835d9aeb9d3d127af7efe0182eca3973184c",
+    "other/gravehound/modules/Tail.glb": "7949ef9f198bbb0f428171669f78a2b5d7f67cf95772d86b9386f516c72204f3",
+    "other/gravehound/modules/Teeth.glb": "062a99f18935e7bf800bb3e1c8cc66ea8a0b087d20a19fcae30840d1f9e0e3a2",
+    "other/gravehound/modules/Vertebrae.glb": "540d7ad8964a5b60b07cac58c7b72573eca419680eaeaffa1f221f4f1e6c1294",
+    "other/gravehound/modules/Visage.glb": "06adb3b8285e9a2fa2997d838d260591da3c1e7db23ff67606bbfb9e983ad15f",
+    "other/gravehound/modules/barbs_0.glb": "4ca3562056505028d25f1315cabd514a361828423711180b6ca7adfe43fea870",
+    "other/gravehound/modules/barbs_1.glb": "b7bc201355c01917cc2310e9a00da088a88797de35ed7a39235436a2c82b0b4b",
+    "other/gravehound/modules/mane_0.glb": "ad323e77e43b8ba1a683fd010aeb28944cf82b2b672e6b5be2d3c6b2d3500f7b",
+    "other/gravehound/modules/mane_1.glb": "638837c552ccdff88abd7ff09ed0450d892749f9e1c18989e25d580e74d68863",
+    "other/gravehound/modules/mane_2.glb": "f7c9f72e8c25685be35f425b616f269c1117da14ba76068716b6d196c0beb551",
+    "other/gravehound/modules/mane_3.glb": "cede4d319c45322531456abbc4f8ce706f9f8a45117441d9890e0101fa5c17bf",
+    "other/gravehound/modules/mane_4.glb": "e05e7fb12b96a0a3bd89413e03abce5c0a530e9738dd477448213ba9ec8138a0",
+    "other/gravehound/modules/split_tail_0.glb": "3315f8e3f20e1a9ff77a3265f950f6d2fd8c7cc1749fa951d0b27b1fae179dec"
+  }
+}
