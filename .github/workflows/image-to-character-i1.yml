@@ -1,0 +1,58 @@
+name: Astra Image-to-Character I1
+on:
+  push:
+    branches: [astra/image-to-character-i1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/astra/image-to-character-i1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          npm test --prefix astra
+          node astra/tools/check-sculpt.mjs
+          node astra/tools/check-reference.mjs
+          npm run concept --prefix astra
+          python3 -m pip install playwright==1.51.0
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+      - name: Fit an actual uploaded reference in Chromium
+        run: python3 astra/tools/check_reference.py review/i1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: I1-reference-and-proof
+          path: review/i1/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: I1-workspace
+          path: astra/dist-concept/
+          if-no-files-found: error
+      - name: Recoverable source archive
+        run: |
+          mkdir -p backup
+          git archive --format=zip --prefix=Game/ HEAD > backup/Astra-I1-source.zip
+          unzip -tq backup/Astra-I1-source.zip
+          cd backup
+          sha256sum *.zip > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Astra-I1-full-source
+          path: backup/
