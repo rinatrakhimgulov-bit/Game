@@ -1,0 +1,73 @@
+name: Astra Motion ME2
+on:
+  push:
+    branches: [astra/motion-me2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          npm test --prefix astra
+          npm run build --prefix astra
+          python3 -m pip install playwright==1.51.0 pillow
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+      - name: ME2 CPU correction proof
+        run: cd astra && node tools/check-motion-me2.mjs
+      - name: Runtime motion trace
+        run: python3 astra/tools/check_motion_runtime.py review/motion-runtime
+      - name: ME1 idle breathing proof
+        run: python3 astra/tools/check_motion_me1.py review/me1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ME2-visual-proof
+          path: review/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ME2-workspace
+          path: astra/dist/
+  preview:
+    needs: audit
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          name: ME2-workspace
+          path: web
+      - name: Publish isolated diagnostic preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag="astra-motion-${GITHUB_SHA}"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/workspace.index"
+          git -C web add -f --sparse --all .
+          tree=$(git write-tree --prefix=web/)
+          rev=$(git commit-tree "$tree" -m "Motion ME2 DEV from $GITHUB_SHA")
+          unset GIT_INDEX_FILE
+          if ! git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null; then
+            git push origin "$rev:refs/tags/$tag"
+          fi
+          echo "[Motion audit](https://raw.githack.com/$GITHUB_REPOSITORY/$tag/motion-me2.html)" >> "$GITHUB_STEP_SUMMARY"
