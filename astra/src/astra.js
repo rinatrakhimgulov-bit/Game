@@ -9,6 +9,7 @@ import { createWeather } from './weather.js';
 import { createVolume } from './volume.js';
 import { createArenaGeometry } from './arena-geometry.js';
 import { createSurfaceInteraction } from './surface-interaction.js';
+import { createPuddles,puddleMask } from './puddles.js';
 import { createLightMatch } from './light-match.js';
 import { library, wardrobe, opponent } from './content.js';
 
@@ -43,7 +44,8 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
   const volume = createVolume(scene);
   const geometry = createArenaGeometry(scene);
   const interaction = createSurfaceInteraction(scene);
-  function configureEnvironment(options) { environment.configure(options); reflection.configure(options); weather.configure(options); volume.configure(options); geometry.configure(options); interaction.configure(options); geometry.setWetness(interaction.wetness); weather.setObstacles(interaction.collisions ? geometry.obstacles() : []); lightMatch.configure(options); }
+  const puddles = createPuddles(scene);
+  function configureEnvironment(options) { environment.configure(options); reflection.configure(options); puddles.configure(options); weather.configure(options); volume.configure(options); geometry.configure(options); interaction.configure(options); geometry.setWetness(interaction.wetness); weather.setObstacles(interaction.collisions ? geometry.obstacles() : []); lightMatch.configure(options); }
   const load = library();
   let hero, enemy;
   function warm(set, foe) { return Promise.all([load(set), foe && load(foe)]); }
@@ -171,11 +173,12 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     strike(hero, arena ? event : null, t, c, reduced.matches);
     environment.paint(camera, reduced.matches ? 0 : now / 1000);
     reflection.paint(camera, [hero.root, enemy?.root, geometry.root.visible ? geometry.root : null], reduced.matches ? 0 : now / 1000);
+    puddles.paint(canvas.width,canvas.height,reduced.matches ? 0 : now / 1000);
     weather.paint(camera, canvas.height, reduced.matches ? 0 : now / 1000);
     volume.paint(camera, reduced.matches ? 0 : now / 1000);
     renderer.render(scene, camera);
   }
-  return { canvas, mount, paint, warm, setEnvironment: configureEnvironment, cameraStats: () => ({left:camera.left,right:camera.right,top:camera.top,bottom:camera.bottom}), renderStats: () => ({width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}), lightStats: () => lightMatch.stats(), interactionStats: () => ({...interaction.stats(),obstacles:weather.obstacleCount}), surfaceHeight: (x,z) => weather.surfaceHeight(x,z), geometryStats: () => geometry.stats(), setGeometryLayout: items => geometry.setLayout(items), getGeometryLayout: () => geometry.getLayout(), volumeStats: () => volume.stats(), weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
+  return { canvas, mount, paint, warm, setEnvironment: configureEnvironment, cameraStats: () => ({left:camera.left,right:camera.right,top:camera.top,bottom:camera.bottom}), renderStats: () => ({width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}), lightStats: () => lightMatch.stats(), puddleStats: () => puddles.stats(), puddleMaskAt: (x,y) => puddleMask(x,y), interactionStats: () => ({...interaction.stats(),obstacles:weather.obstacleCount}), surfaceHeight: (x,z) => weather.surfaceHeight(x,z), geometryStats: () => geometry.stats(), setGeometryLayout: items => geometry.setLayout(items), getGeometryLayout: () => geometry.getLayout(), volumeStats: () => volume.stats(), weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
 }
 
 function fail(error) {
