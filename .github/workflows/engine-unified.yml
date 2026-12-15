@@ -149,7 +149,8 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p review/archive-tools
-          for name in module_fusion external_glb articulated_hand grip_diagnostics grip_fit grip_opposition head_neck uv_repair; do
+          python factory/tests/recovered_research.py
+          for name in module_fusion external_glb articulated_hand grip_diagnostics grip_fit grip_opposition reference_head head_neck uv_repair normal_atlas; do
             python "factory/tests/${name}.py" 2>&1 | tee "review/archive-tools/${name}.log" || exit $?
           done
       - uses: actions/upload-artifact@v4

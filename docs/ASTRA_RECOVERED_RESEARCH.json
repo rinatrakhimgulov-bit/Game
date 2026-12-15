@@ -1,0 +1,56 @@
+{
+  "schema": "astra.recovered-research.v1",
+  "scope": "Frozen, research only; no rejected candidate installed",
+  "source_pack": "https://drive.google.com/file/d/15tyvm5DgNWfssuAfccLB2OdH3Qo189No/view",
+  "base": "9a6fd266e5d4cce646273fd8079a9f2bb7004211",
+  "files": [
+    {
+      "path": "factory/humans/audit_body_archive.py",
+      "archive": "ASTRA_Human_Anatomy_Audit_H1.zip",
+      "git_sha": "5b9e8fcf258d9e53197a82574cef2933c8d5feb2",
+      "sha256": "3d392a4b7660df3d50232fbb38cbf2fb23aa0b1b1d32f65eeb77bd086ca6d07c"
+    },
+    {
+      "path": "factory/inspect_grip_contacts.py",
+      "archive": "ASTRA_Character_Studio_S4_2_1_IK_Research.zip",
+      "git_sha": "2686429205084836dc11112c9471e38724dd5ef5",
+      "sha256": "cc36181abe13c722cd8a85bfac19918bd44ae9a32ca32b0f4b02d6a036958fb6"
+    },
+    {
+      "path": "factory/studio_grip.py",
+      "archive": "ASTRA_Character_Studio_S4_2_Grip_Research.zip",
+      "git_sha": "797ba57f3f0b093884112d6d6bfaa112b7c4bf50",
+      "sha256": "2c136f7a284cf3f026a1a4319402d8c5bf78c6d4f5f40e916b2e429edf36eca8"
+    },
+    {
+      "path": "factory/studio_grip_components.py",
+      "archive": "ASTRA_Character_Studio_S4_2_1_IK_Research.zip",
+      "git_sha": "12940c754456c5cae44f4e86fce20496cd87edfa",
+      "sha256": "5f3380498044af160055bf9c4bcdce15da5834f33150e2a60a04d0a80ed84327"
+    },
+    {
+      "path": "factory/studio_grip_envelope.py",
+      "archive": "ASTRA_Character_Studio_S4_2_1_IK_Research.zip",
+      "git_sha": "cec79bde682fd75b4ada9b6955eb8f6a17df3dc2",
+      "sha256": "7d52eda2d2fdd4c53d99e9a3b170c75f3da918b5405326aae21d2db652aabb82"
+    },
+    {
+      "path": "factory/studio_grip_ik.py",
+      "archive": "ASTRA_Character_Studio_S4_2_1_IK_Research.zip",
+      "git_sha": "1a451d400f0797d11164f8e62ecd4059852cc978",
+      "sha256": "8a18be05a39101cc0df77018ca78a0c48128e09bc62510b7877d2f48bacff395"
+    },
+    {
+      "path": "factory/studio_grip_refine.py",
+      "archive": "ASTRA_Character_Studio_S4_2_2_Contact_Refinement.zip",
+      "git_sha": "3cd84b0ed25d95be496cefcad67af32ec35c4067",
+      "sha256": "f8cf356f079aee0347c50d3c762483038d3a696eb6c231d23602411abfc86e53"
+    },
+    {
+      "path": "factory/studio_grip_trust.py",
+      "archive": "ASTRA_S4_2_3_Frozen_Research.zip",
+      "git_sha": "f48aca79d2359127024c1a7ae3b230230f52b95d",
+      "sha256": "ea6bdf3f2c632fd6d14b33a930f9007a7dda43d093937c209c5ce2f8f7b373ce"
+    }
+  ]
+}
