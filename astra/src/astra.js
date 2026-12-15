@@ -185,7 +185,21 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     volume.paint(camera, reduced.matches ? 0 : now / 1000);
     renderer.render(scene, camera);
   }
-  return { canvas, mount, paint, warm, setMaterialOptions: o => materials.configure(o), materialStats: () => materials.stats(), setMicroDetail: o => microDetail.configure(o), microDetailStats: () => microDetail.stats(), setWaterFilm: o => microDetail.configureFilm(o), waterFilmStats: () => microDetail.filmStats(), setEnvironment: configureEnvironment, cameraStats: () => ({left:camera.left,right:camera.right,top:camera.top,bottom:camera.bottom}), renderStats: () => ({width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}), lightStats: () => lightMatch.stats(), puddleStats: () => puddles.stats(), puddleMaskAt: (x,y) => puddleMask(x,y), interactionStats: () => ({...interaction.stats(),obstacles:weather.obstacleCount}), surfaceHeight: (x,z) => weather.surfaceHeight(x,z), geometryStats: () => geometry.stats(), setGeometryLayout: items => geometry.setLayout(items), getGeometryLayout: () => geometry.getLayout(), volumeStats: () => volume.stats(), weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
+  // Read-only, opt-in measurement after the actual runtime mixer and corrections.
+  function motionStats(){
+    if(getRequest()?.motionAudit!==true)return null;
+    const inspect=(actor,spec)=>{
+      if(!actor)return null;
+      actor.root.updateMatrixWorld(true);
+      const names=spec?.rig==='creature_v2'?[...spec.anatomy.support,spec.anatomy.strike]:['foot_r','foot_l','hand_r'];
+      const points={};for(const name of names){const b=actor.root.getObjectByName(name);if(b)points[name]=b.getWorldPosition(new T.Vector3()).toArray();}
+      const edge=new T.Vector3(),tip=actor.edge(edge)?edge.toArray():null;
+      const model=actor.root.children.find(n=>n.isGroup)||actor.root.children[0];
+      return {points,tip,modelPosition:model?.getWorldPosition(new T.Vector3()).toArray()??null};
+    };
+    return {hero:inspect(hero,getRequest().set.spec),enemy:inspect(enemy,getRequest().foe?.spec)};
+  }
+  return { canvas, mount, paint, warm, motionStats, setMaterialOptions: o => materials.configure(o), materialStats: () => materials.stats(), setMicroDetail: o => microDetail.configure(o), microDetailStats: () => microDetail.stats(), setWaterFilm: o => microDetail.configureFilm(o), waterFilmStats: () => microDetail.filmStats(), setEnvironment: configureEnvironment, cameraStats: () => ({left:camera.left,right:camera.right,top:camera.top,bottom:camera.bottom}), renderStats: () => ({width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}), lightStats: () => lightMatch.stats(), puddleStats: () => puddles.stats(), puddleMaskAt: (x,y) => puddleMask(x,y), interactionStats: () => ({...interaction.stats(),obstacles:weather.obstacleCount}), surfaceHeight: (x,z) => weather.surfaceHeight(x,z), geometryStats: () => geometry.stats(), setGeometryLayout: items => geometry.setLayout(items), getGeometryLayout: () => geometry.getLayout(), volumeStats: () => volume.stats(), weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
 }
 
 function fail(error) {
