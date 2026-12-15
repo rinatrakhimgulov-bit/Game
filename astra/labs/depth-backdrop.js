@@ -1,3 +1,4 @@
+import {decodeSafeImage} from './safe-image.js';
 // A4: depth-guided backdrop reprojection. A depth map is an authored proxy,
 // not an automatically reconstructed scene. White = near, black = far.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -11,7 +12,7 @@ export function createBackdropDepth(host){
   canvas.className='depth-backdrop';canvas.setAttribute('aria-hidden','true');
   host.prepend(canvas);
   const gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false});
-  if(!gl){canvas.hidden=true;return {load:async()=>{},loadDepth:async()=>{throw Error('WebGL недоступен');},paint(){},clearDepth(){},get ready(){return false;}};}
+  if(!gl){canvas.hidden=true;return {load:async()=>{},loadDepth:async()=>{throw Error('WebGL недоступен');},paint(){},clearDepth(){},get ready(){return false;},get custom(){return false;},get canvas(){return canvas;}};}
   const vs='attribute vec2 p; varying vec2 uv; void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
   const fs=`
   precision mediump float;
@@ -52,13 +53,14 @@ export function createBackdropDepth(host){
   for(let i=0;i<2;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));}
   gl.uniform1i(u.image,0);gl.uniform1i(u.depth,1);
   let iw=0,ih=0,custom=false,serial=0,depthSerial=0,ready=false;
-  async function decode(url){const img=new Image();img.src=url;await img.decode();return img;}
+  const decode=decodeSafeImage;
   function upload(img,unit){
     const limit=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),2048);
     const scale=Math.min(1,limit/Math.max(img.naturalWidth,img.naturalHeight));
     const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,textures[unit]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+    gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,textures[unit]);const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,c.width,c.height,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels.data);
   }
   function clearDepth(){custom=false;depthSerial++;}
   async function load(url){
