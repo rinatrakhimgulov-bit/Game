@@ -38,7 +38,8 @@ jobs:
           npm run engine --prefix astra
       - name: Geometry, materials, motion and authoring CPU regressions
         run: |
-          for f in astra/tools/check-studio-a{1,2,3,4}.mjs astra/tools/check-sculpt.mjs astra/tools/check-environment-{ingest,surfaces,layers}.mjs astra/tools/check-material-m{1,2,3,4}.mjs astra/tools/check-material-device-pair.mjs astra/tools/check-cinematic-{grade,bloom,exposure}.mjs astra/tools/check-device-review.mjs astra/tools/check-motion-me2.mjs astra/tools/check-render-core.mjs astra/tools/check-step-path.mjs; do node "$f" || exit $?; done
+          cd astra
+          for f in tools/check-studio-a{1,2,3,4}.mjs tools/check-sculpt.mjs tools/check-environment-{ingest,surfaces,layers}.mjs tools/check-material-m{1,2,3,4}.mjs tools/check-material-device-pair.mjs tools/check-cinematic-{grade,bloom,exposure}.mjs tools/check-device-review.mjs tools/check-motion-me2.mjs tools/check-render-core.mjs tools/check-step-path.mjs; do node "$f" || exit $?; done
       - name: Browser prerequisites
         run: |
           python3 -m pip install playwright==1.51.0 pillow
