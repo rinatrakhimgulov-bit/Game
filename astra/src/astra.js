@@ -70,7 +70,8 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     const w = host.clientWidth,
       h = host.clientHeight;
     if (!w || !h || document.hidden) return;
-    const ratio = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1000000 / (w * h)));
+    const renderScale = Number.isFinite(request.renderScale) ? T.MathUtils.clamp(request.renderScale,.55,1) : 1;
+    const ratio = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1000000 / (w * h)))*renderScale;
     const width = Math.round(w * ratio),
       height = Math.round(h * ratio);
     if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false);
@@ -164,7 +165,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     weather.paint(camera, canvas.height, reduced.matches ? 0 : now / 1000);
     renderer.render(scene, camera);
   }
-  return { canvas, mount, paint, warm, setEnvironment: configureEnvironment, lightStats: () => lightMatch.stats(), weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
+  return { canvas, mount, paint, warm, setEnvironment: configureEnvironment, renderStats: () => ({width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}), lightStats: () => lightMatch.stats(), weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
 }
 
 function fail(error) {
