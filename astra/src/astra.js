@@ -163,9 +163,10 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
       (view === 'profile' && host.querySelector('.ge-motion')?.getAttribute('aria-pressed') === 'true')
         ? 0
         : now / 1000;
-    hero.pose(clock, arena, event, t, c, outcome, hybridX, inspection);
+    const motion=request.motionLab===true&&!reduced.matches?request.motion:null;
+    hero.pose(clock, arena, event, t, c, outcome, hybridX, inspection,motion);
 
-    if (arena && enemy) enemy.pose(clock, true, event, t, c, outcome);
+    if (arena && enemy) enemy.pose(clock, true, event, t, c, outcome,undefined,undefined,motion);
     if (inspection) {
       hero.inspect(inspection.yaw, inspection.regions, inspection.contacts);
       const point = inspection.bone ? hero.focus(inspection.bone) : new T.Vector3(0, request.set.spec.anatomy?.center ?? 0.94, 0);
@@ -195,7 +196,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
       const points={};for(const name of names){const b=actor.root.getObjectByName(name);if(b)points[name]=b.getWorldPosition(new T.Vector3()).toArray();}
       const edge=new T.Vector3(),tip=actor.edge(edge)?edge.toArray():null;
       const model=actor.root.children.find(n=>n.isGroup)||actor.root.children[0];
-      return {points,tip,modelPosition:model?.getWorldPosition(new T.Vector3()).toArray()??null};
+      return {points,tip,breathing:actor.breathingStats(),modelPosition:model?.getWorldPosition(new T.Vector3()).toArray()??null};
     };
     return {hero:inspect(hero,getRequest().set.spec),enemy:inspect(enemy,getRequest().foe?.spec)};
   }
