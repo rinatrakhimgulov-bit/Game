@@ -4,11 +4,12 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {PARAMS,LABELS,createRecipe,normalizeRecipe} from './recipe.js';
 import {generateAnatomy,toOBJ} from './anatomy.js';
 import {generateSurface,normalizeSurfaceSettings} from './anatomy-surface.js';
+import {generateAssembly,createAssemblyDetails,normalizeAssemblyDetails} from './assembly.js';
 const $=id=>document.getElementById(id);
 let recipe=createRecipe(),model=null,referenceURL=null,refSerial=0,dirty=false;
-let surfaceMode='segments',surfaceSettings=normalizeSurfaceSettings();
-const buildModel=()=>surfaceMode==='fused'?generateSurface(recipe,surfaceSettings):generateAnatomy(recipe);
-function assertCurrent(){if(dirty&&surfaceMode==='fused')throw Error('Сначала перестройте поверхность');}
+let surfaceMode='segments',surfaceSettings=normalizeSurfaceSettings(),details=createAssemblyDetails();
+const buildModel=()=>surfaceMode==='assembled'?generateAssembly(recipe,surfaceSettings,details):surfaceMode==='fused'?generateSurface(recipe,surfaceSettings):generateAnatomy(recipe);
+function assertCurrent(){if(dirty&&surfaceMode!=='segments')throw Error('Сначала перестройте поверхность');}
 const scene=new T.Scene();scene.background=new T.Color('#111b23');
 const camera=new T.PerspectiveCamera(33,1,.02,30);
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor(0x111b23);
@@ -28,7 +29,7 @@ function resize(){const v=$('viewport');const w=Math.max(1,v.clientWidth),h=Math
 new ResizeObserver(resize).observe($('viewport'));
 function makeMesh(s){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(s.positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(s.uv,2));g.setIndex(s.indices);g.computeVertexNormals();g.computeBoundingSphere();
- const m=new T.MeshStandardMaterial({...recipe.material,wireframe:$('wire').checked});const mesh=new T.Mesh(g,m);mesh.name=s.name;return mesh;
+ const m=new T.MeshStandardMaterial({...recipe.material,...(s.name.endsWith('_eye')?{color:'#e1e7eb',roughness:.4,metalness:0}:{}),wireframe:$('wire').checked});const mesh=new T.Mesh(g,m);mesh.name=s.name;return mesh;
 }
 function rebuild(){
  model=buildModel();dirty=false;clear(body);clear(joints);
@@ -37,11 +38,11 @@ function rebuild(){
  joints.visible=$('joints').checked;
  const verts=model.segments.reduce((s,p)=>s+p.positions.length/3,0),tris=model.segments.reduce((s,p)=>s+p.indices.length/3,0);
  $('stats').textContent=model.segments.length+' сегментов · '+verts.toLocaleString('ru')+' вершин · '+tris.toLocaleString('ru')+' треугольников · '+Object.keys(model.anchors).length+' ориентиров суставов';
- $('status').textContent='Геометрия пересоздана из recipe · без использования игровых моделей';const a=model.audit;$('surface-audit').textContent=a?'Компонентов: '+a.components+' · открытых рёбер: '+a.boundary+' · неманифолдных: '+a.nonManifold+' · ошибки ориентации: '+a.orientationErrors+' · вырожденных граней: '+a.degenerate:'Исходные сегменты';
+ $('status').textContent='Геометрия пересоздана из recipe · без использования игровых моделей';const a=model.audit;$('surface-audit').textContent=a?'Компонентов: '+a.components+' · открытых рёбер: '+a.boundary+' · неманифолдных: '+a.nonManifold+' · ошибки ориентации: '+a.orientationErrors+' · вырожденных граней: '+a.degenerate:model.attachments?'A5: '+model.attachments.length+' привязок · '+model.segments.length+' отдельных сеток · швы не сварены, риг отсутствует':'Исходные сегменты';
 }
 function sync(){for(const k of Object.keys(PARAMS)){const v=recipe.anatomy[k];$('p-'+k).value=v;$('v-'+k).textContent=v.toFixed(3).replace(/0$/,'');}
  for(const k of ['color','roughness','metalness'])$(k).value=recipe.material[k];$('rough-value').textContent=recipe.material.roughness.toFixed(2);$('metal-value').textContent=recipe.material.metalness.toFixed(2);}
-function apply(r,resetView=false){const next=normalizeRecipe(r),mode=r.surface?.mode??'segments';if(!['segments','fused'].includes(mode))throw Error('Неверный режим');const settings=normalizeSurfaceSettings(r.surface??{});recipe=next;surfaceMode=mode;surfaceSettings=settings;$('surface-mode').value=mode;$('surface-resolution').value=settings.resolution;$('surface-blend').value=settings.blend;sync();rebuild();if(resetView)setView('front');}
+function apply(r,resetView=false){const next=normalizeRecipe(r),mode=r.surface?.mode??'segments';if(!['segments','fused','assembled'].includes(mode))throw Error('Неверный режим');const settings=normalizeSurfaceSettings(r.surface??{});recipe=next;details=normalizeAssemblyDetails(r.details);surfaceMode=mode;surfaceSettings=settings;$('surface-mode').value=mode;$('surface-resolution').value=settings.resolution;$('surface-blend').value=settings.blend;sync();rebuild();if(resetView)setView('front');}
 for(const [k,[min,max,def]] of Object.entries(PARAMS)){
  const label=document.createElement('label');label.className='param';const caption=document.createElement('span');caption.textContent=LABELS[k];
  const value=document.createElement('output');value.id='v-'+k;
@@ -56,12 +57,13 @@ $('joints').onchange=()=>{joints.visible=$('joints').checked;};
 const presets={neutral:{},slim:{mass:.70,shoulder:.21,pelvis:.15,waist:.105,armBulk:.65,legBulk:.65},heavy:{mass:1.35,shoulder:.285,pelvis:.205,waist:.19,armBulk:1.4,legBulk:1.4}};
 for(const name of Object.keys(presets))$('preset-'+name).onclick=()=>{const r=createRecipe();Object.assign(r.anatomy,presets[name]);apply(r,true);};
 function download(b,name){const url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function current(){return {...normalizeRecipe(recipe),surface:{mode:surfaceMode,...surfaceSettings}};}
+function current(){return {...normalizeRecipe(recipe),surface:{mode:surfaceMode,...surfaceSettings},...(surfaceMode==='assembled'?{details}: {})};}
 $('surface-build').onclick=()=>{try{surfaceMode=$('surface-mode').value;surfaceSettings=normalizeSurfaceSettings({resolution:+$('surface-resolution').value,blend:+$('surface-blend').value});rebuild();}catch(e){dirty=true;$('status').textContent=e.message;}};
 for(const k of ['surface-mode','surface-resolution','surface-blend'])$(k).onchange=()=>{$('status').textContent='Новые настройки поверхности: нажмите «Построить поверхность»';};
+for(const key of ['head','hand','foot'])$('detail-'+key).onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>65536)throw Error('Рецепт больше 64 КиБ');details=normalizeAssemblyDetails({...details,[key]:JSON.parse(await f.text())});dirty=true;$('surface-mode').value='assembled';$('status').textContent='Рецепт '+key+' принят. Постройте сборку A5.';}catch(err){$('status').textContent=err.message;}finally{e.target.value='';}};
 $('save-recipe').onclick=()=>download(new Blob([JSON.stringify(current(),null,2)],{type:'application/json'}),'astra_character_recipe.json');
-$('save-obj').onclick=()=>{try{assertCurrent();download(new Blob([toOBJ(buildModel())],{type:'text/plain'}),'astra_anatomy.obj');}catch(e){$('status').textContent=e.message;}};
-$('save-glb').onclick=async()=>{const button=$('save-glb');button.disabled=true;const snapshot=new T.Group();try{assertCurrent();const r=current();for(const s of buildModel().segments){const m=makeMesh(s);m.material.wireframe=false;snapshot.add(m);}snapshot.userData={schema:r.schema,version:r.version,rigged:false,recipe:r};const glb=await new GLTFExporter().parseAsync(snapshot,{binary:true});download(new Blob([glb],{type:'model/gltf-binary'}),'astra_anatomy.glb');$('status').textContent='GLB: статическая геометрия, без анимационного рига';}catch(e){$('status').textContent='Экспорт: '+e.message;}finally{clear(snapshot);button.disabled=false;}};
+$('save-obj').onclick=()=>{try{assertCurrent();download(new Blob([toOBJ(surfaceMode==='segments'?buildModel():model)],{type:'text/plain'}),'astra_anatomy.obj');}catch(e){$('status').textContent=e.message;}};
+$('save-glb').onclick=async()=>{const button=$('save-glb');button.disabled=true;const snapshot=new T.Group();try{assertCurrent();const r=current();for(const s of (surfaceMode==='segments'?buildModel():model).segments){const m=makeMesh(s);m.material.wireframe=false;snapshot.add(m);}snapshot.userData={schema:r.schema,version:r.version,rigged:false,recipe:r};const glb=await new GLTFExporter().parseAsync(snapshot,{binary:true});download(new Blob([glb],{type:'model/gltf-binary'}),'astra_anatomy.glb');$('status').textContent='GLB: статическая геометрия, без анимационного рига';}catch(e){$('status').textContent='Экспорт: '+e.message;}finally{clear(snapshot);button.disabled=false;}};
 $('load-recipe').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>65536)throw Error('Рецепт больше 64 КиБ');apply(JSON.parse(await f.text()),true);}catch(err){$('status').textContent=err.message;}finally{e.target.value='';}};
 $('ref-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const serial=++refSerial;let url;try{
  if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>16*1024*1024)throw Error('PNG/JPEG/WebP до 16 МиБ');

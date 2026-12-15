@@ -6,9 +6,9 @@ export function normalizeSurfaceSettings(s={}){
  if(![56,84,112].includes(resolution)||!Number.isFinite(blend)||blend<0||blend>.018)throw Error('Недопустимые параметры поверхности');
  return {resolution,blend};
 }
-export function generateSurface(recipe,settings={}){
- const r=normalizeRecipe(recipe),s=normalizeSurfaceSettings(settings),base=generateAnatomy(r),p=r.anatomy,H=p.height,a=base.anchors;
- const volumes=base.segments.map(m=>compileSweep(m));
+export function buildBodyVolumes(recipe,{terminalDetails=false}={}){
+ const r=normalizeRecipe(recipe),base=generateAnatomy(r),p=r.anatomy,H=p.height,a=base.anchors;
+ const volumes=base.segments.filter(m=>!terminalDetails||!(/^(head|[LR]_(hand|foot))$/.test(m.name))).map(m=>compileSweep(m));
  // Explicit bridges solve gaps between authored primitive segments. Joint radii are
  // proportional to the generated anatomy, never to a particular character asset.
  for(const side of ['L','R']){
@@ -23,6 +23,10 @@ export function generateSurface(recipe,settings={}){
   volumes.push(sphereVolume(hp,H*.045*p.legBulk,side+'_hip'),sphereVolume(kn,H*.033*p.legBulk,side+'_knee'),sphereVolume(an,H*.026*Math.max(.75,p.foot),side+'_ankle'));
  }
  volumes.push(sphereVolume(a.neck,H*.028*p.neck,'neck_join'));
+ return {base,volumes};
+}
+export function generateSurface(recipe,settings={}){
+ const r=normalizeRecipe(recipe),s=normalizeSurfaceSettings(settings),{base,volumes}=buildBodyVolumes(r),H=r.anatomy.height;
  const surface=fuseVolumes(volumes,{resolution:s.resolution,blend:H*s.blend});
  const audit=auditSurface(surface);
  return {...base,segments:[surface],topology:'implicit-fused-surface',audit,surfaceSettings:s};
