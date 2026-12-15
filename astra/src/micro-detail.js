@@ -50,7 +50,7 @@ export function patchMicroShader(shader,u){
  for(const [k,s] of required)if(!shader[k].includes(s))throw Error('M2 unsupported shader: '+s);
  Object.assign(shader.uniforms,u);
  shader.vertexShader='varying vec3 m2Local;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nm2Local=position;');
- shader.fragmentShader=functions+shader.fragmentShader
+ shader.fragmentShader=shader.fragmentShader.replace('void main() {',functions+'\nvoid main() {')
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+detail)
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=m2Perturb(normal,m2Relief*.00065);');
 }
