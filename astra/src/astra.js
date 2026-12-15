@@ -12,6 +12,7 @@ import { createSurfaceInteraction } from './surface-interaction.js';
 import { createPuddles,puddleMask } from './puddles.js';
 import { createLightMatch } from './light-match.js';
 import { createMaterialCalibration } from './material-calibration.js';
+import { createMicroDetail } from './micro-detail.js';
 import { library, wardrobe, opponent } from './content.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,12 +48,13 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
   const interaction = createSurfaceInteraction(scene);
   const puddles = createPuddles(scene);
   const materials = createMaterialCalibration();
+  const microDetail = createMicroDetail();
   function configureEnvironment(options) { environment.configure(options); reflection.configure(options); puddles.configure(options); weather.configure(options); volume.configure(options); geometry.configure(options); interaction.configure(options); geometry.setWetness(interaction.wetness); weather.setObstacles(interaction.collisions ? geometry.obstacles() : []); lightMatch.configure(options); }
   const load = library();
   let hero, enemy;
   function warm(set, foe) { return Promise.all([load(set), foe && load(foe)]); }
   async function mount(request) {
-    materials.restore();
+    microDetail.restore();materials.restore();
     const [main, rival] = await warm(request.set, request.foe);
     if (request !== getRequest()) return;
     lightMatch.reset();
@@ -65,6 +67,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     enemy = rival?.();
     if (enemy) scene.add(enemy.root);
     if(request.materialLab===true)materials.attach([hero.root,enemy?.root]);
+    if(request.microDetailLab===true)microDetail.attach([hero.root,enemy?.root]);
     if (request.inspection) request.clips = hero.clips;
     request.ready = true;
     key.color.set(request.location?.key ?? '#ffe2cc');
@@ -182,7 +185,7 @@ async function prepare(getRequest = () => current, onMount = display, onFail = f
     volume.paint(camera, reduced.matches ? 0 : now / 1000);
     renderer.render(scene, camera);
   }
-  return { canvas, mount, paint, warm, setMaterialOptions: o => materials.configure(o), materialStats: () => materials.stats(), setEnvironment: configureEnvironment, cameraStats: () => ({left:camera.left,right:camera.right,top:camera.top,bottom:camera.bottom}), renderStats: () => ({width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}), lightStats: () => lightMatch.stats(), puddleStats: () => puddles.stats(), puddleMaskAt: (x,y) => puddleMask(x,y), interactionStats: () => ({...interaction.stats(),obstacles:weather.obstacleCount}), surfaceHeight: (x,z) => weather.surfaceHeight(x,z), geometryStats: () => geometry.stats(), setGeometryLayout: items => geometry.setLayout(items), getGeometryLayout: () => geometry.getLayout(), volumeStats: () => volume.stats(), weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
+  return { canvas, mount, paint, warm, setMaterialOptions: o => materials.configure(o), materialStats: () => materials.stats(), setMicroDetail: o => microDetail.configure(o), microDetailStats: () => microDetail.stats(), setEnvironment: configureEnvironment, cameraStats: () => ({left:camera.left,right:camera.right,top:camera.top,bottom:camera.bottom}), renderStats: () => ({width:canvas.width,height:canvas.height,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}), lightStats: () => lightMatch.stats(), puddleStats: () => puddles.stats(), puddleMaskAt: (x,y) => puddleMask(x,y), interactionStats: () => ({...interaction.stats(),obstacles:weather.obstacleCount}), surfaceHeight: (x,z) => weather.surfaceHeight(x,z), geometryStats: () => geometry.stats(), setGeometryLayout: items => geometry.setLayout(items), getGeometryLayout: () => geometry.getLayout(), volumeStats: () => volume.stats(), weatherStats: () => weather.stats(), reflectionStats: () => ({ passes: reflection.passes, size: reflection.size }) };
 }
 
 function fail(error) {
