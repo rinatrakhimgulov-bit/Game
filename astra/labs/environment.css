@@ -2,3 +2,5 @@
 #stage .depth-backdrop{z-index:0}#stage .astra-model{z-index:1}#stage canvas[hidden]{display:none}
 
 .view-actions{display:flex;gap:6px;flex-shrink:0}.review-view main{display:block;max-width:none;padding:8px}.review-view aside{display:none}.review-view #stage{width:min(100%,calc((100dvh - 112px) * 16 / 9));margin:auto}.review-view .below{max-width:1600px;margin:8px auto}.review-view header{padding:8px 12px}.review-view #stage.portrait{width:min(100%,440px,calc((100dvh - 112px) * 9 / 16))}
+
+.review-view #stage{width:min(100%,calc(max(160px,100dvh - 154px) * 16 / 9))}.review-view #stage.portrait{width:min(100%,440px,calc(max(160px,100dvh - 154px) * 9 / 16))}.below{flex-wrap:wrap}.view-actions{flex-wrap:wrap;max-width:100%}.below button:disabled{opacity:.45}
