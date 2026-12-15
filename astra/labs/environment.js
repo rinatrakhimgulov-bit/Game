@@ -2,6 +2,7 @@ import {createBackdropDepth} from './depth-backdrop.js';
 import {decodeSafeImage} from './safe-image.js';
 import {analyzeImage} from './light-analysis.js';
 import {createFrameBudget,benchmark} from './frame-budget.js';
+import {reviewPreset} from './review-preset.js';
 const $=id=>document.getElementById(id);
 const {prepare,catalog,wardrobe,opponent}=window.Astra.lab;
 const host=$('stage'),status=$('status');
@@ -90,7 +91,7 @@ async function mount(){
       environment:settings(),environmentFloor:+$('floor').value,
       atmosphere:quality==='off'?null:{preset:'clinic',quality}};
     if(!request.set||!request.foe)throw Error('Не найдены модели в каталоге');
-    await stage.mount(request);status.textContent='3D-сцена готова · Environment A11';
+    await stage.mount(request);status.textContent='3D-сцена готова · Environment A12';
   }catch(e){status.textContent='3D: '+e.message;console.error(e);}
   finally{busy=false;paintAt(clock);}
 }
@@ -118,6 +119,30 @@ $('clinic-look').onclick=()=>{
   $('enabled').checked=true;$('auto-light').checked=true;$('depth-debug').checked=false;
   $('weather-preset').value='clear';$('quality').value='high';background();mount();
 };
+let reviewTier=null;
+async function applyReview(tier){
+ if(busy||!stage||!request?.ready)return false;
+ const p=reviewPreset(tier);
+ $('aspect').value='wide';host.classList.remove('portrait');
+ for(const [k,v] of Object.entries(p.values))$(k).value=v;
+ $('enabled').checked=true;$('motion').checked=true;$('auto-light').checked=true;
+ $('depth-enabled').checked=true;$('depth-debug').checked=false;
+ $('geometry-mode').value=p.geometry;$('weather-interaction').checked=true;
+ $('weather-preset').value='custom';$('quality').value=p.quality;
+ $('performance-mode').value=p.performance;budget.setMode(p.performance);previousPaint=null;
+ reviewTier=tier; background();await mount();
+ $('review-info').textContent=tier==='high'?'High · полный профиль сцены':'Mobile · облегчённый профиль сцены';
+ return !!request?.ready;
+}
+$('review-high').onclick=()=>applyReview('high');
+$('review-mobile').onclick=()=>applyReview('mobile');
+function setReviewView(value){
+ document.body.classList.toggle('review-view',value);
+ $('review-view').textContent=value?'Настройки':'Чистая арена';
+ $('review-view').setAttribute('aria-pressed',String(value));paintAt(clock);
+}
+$('review-view').onclick=()=>setReviewView(!document.body.classList.contains('review-view'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setReviewView(false);});
 async function captureFrame(){
   if(!stage||!request?.ready||busy)throw Error('Сцена ещё загружается');
   // Decode before rendering; WebGL canvases must be copied in the same task as the render.
@@ -159,9 +184,9 @@ $('quality').onchange=mount;
 $('auto-light').onchange=()=>paintAt(clock);
 $('light-mix').oninput=()=>paintAt(clock);
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Продолжить':'Пауза';};
-$('reset').onclick=()=>{$('enabled').checked=true;$('motion').checked=true;$('volume-smoke').value=0;$('volume-beam').value=0;$('geometry-mode').value='off';$('weather-interaction').checked=false;$('surface-wetness').value=.65;$('fixture-light').value=.35;$('prop-x').value=-.91;$('prop-z').value=.8;$('performance-mode').value='full';budget.setMode('full');$('frame-span').value=1;previousPaint=null;$('auto-light').checked=false;$('light-mix').value=.75;$('depth-enabled').checked=true;$('depth-amount').value=.45;$('camera-x').value=0;$('camera-y').value=0;$('depth-debug').checked=false;backdrop.clearDepth();$('depth-file').value='';$('fog').value=.65;$('rays').value=.45;$('glow').value=.35;$('weather-preset').value='clear';for(const k of ['rain','smoke','ash','embers','wind'])$(k).value=0;$('reflection').value=.60;$('roughness').value=.65;$('crop').value=60;$('floor').value=$('aspect').value==='portrait'?'.66':'.79';$('quality').value='high';background();mount();};
-$('save').onclick=()=>{const data={version:1,objects:stage?.getGeometryLayout()??[],performance:budget.stats(),location:$('background').value,localBackground:!!blob,aspect:$('aspect').value,floor:+$('floor').value,frameSpan:+$('frame-span').value,crop:+$('crop').value,quality:$('quality').value,depth:{...depthSettings(),custom:backdrop.custom},...settings()};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='astra-environment-a11.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
-window.environmentLab={get ready(){return !!request?.ready&&!busy;},get stage(){return stage;},get depthError(){return depthError?.message||null;},get lightProfile(){return lightProfile;},paintAt,get backdrop(){return backdrop;},captureFrame,performance:()=>budget.stats(),benchmark:()=>benchmark(stage,paintAt),stop(){stopped=true;cancelAnimationFrame(frame);},settings};
+$('reset').onclick=()=>{reviewTier=null;$('review-info').textContent='Контрольный режим';setReviewView(false);$('enabled').checked=true;$('motion').checked=true;$('volume-smoke').value=0;$('volume-beam').value=0;$('geometry-mode').value='off';$('weather-interaction').checked=false;$('surface-wetness').value=.65;$('fixture-light').value=.35;$('prop-x').value=-.91;$('prop-z').value=.8;$('performance-mode').value='full';budget.setMode('full');$('frame-span').value=1;previousPaint=null;$('auto-light').checked=false;$('light-mix').value=.75;$('depth-enabled').checked=true;$('depth-amount').value=.45;$('camera-x').value=0;$('camera-y').value=0;$('depth-debug').checked=false;backdrop.clearDepth();$('depth-file').value='';$('fog').value=.65;$('rays').value=.45;$('glow').value=.35;$('weather-preset').value='clear';for(const k of ['rain','smoke','ash','embers','wind'])$(k).value=0;$('reflection').value=.60;$('roughness').value=.65;$('crop').value=60;$('floor').value=$('aspect').value==='portrait'?'.66':'.79';$('quality').value='high';background();mount();};
+$('save').onclick=()=>{const data={version:1,reviewTier,objects:stage?.getGeometryLayout()??[],performance:budget.stats(),location:$('background').value,localBackground:!!blob,aspect:$('aspect').value,floor:+$('floor').value,frameSpan:+$('frame-span').value,crop:+$('crop').value,quality:$('quality').value,depth:{...depthSettings(),custom:backdrop.custom},...settings()};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='astra-environment-a12.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
+window.environmentLab={get ready(){return !!request?.ready&&!busy;},get stage(){return stage;},get depthError(){return depthError?.message||null;},get lightProfile(){return lightProfile;},paintAt,applyReview,setReviewView,get reviewTier(){return reviewTier;},get backdrop(){return backdrop;},captureFrame,performance:()=>budget.stats(),benchmark:()=>benchmark(stage,paintAt),stop(){stopped=true;cancelAnimationFrame(frame);},settings};
 host.style.backgroundImage='url("'+catalog.arenas[$('background').value].map+'")';
 try{stage=await prepare(()=>request,(_,canvas)=>host.prepend(canvas),()=>{status.textContent='3D: потерян контекст WebGL';});await mount();}
 catch(e){status.textContent='3D: '+e.message;console.error(e);}
