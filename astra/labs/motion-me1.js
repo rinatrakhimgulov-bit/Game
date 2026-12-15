@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const {prepare,catalog,wardrobe,opponent}=Astra.lab;
-const host=$('stage');let stage,request,ready=false,playing=false,standing=true,last=0,frame=0,report=null,liveIdle=false;
+const host=$('stage');let stage,request,ready=false,playing=false,standing=true,last=0,frame=0,report=null,liveIdle=false,idleTime=0;
 const controls=()=>({actor:$('actor').value,direction:$('direction').value,result:$('result').value,contact:+$('contact').value});
 function sample(t,options=controls(),clock=9200){
  if(!ready)return null;
@@ -11,12 +11,12 @@ function sample(t,options=controls(),clock=9200){
 }
 function draw(){
  if(!ready)return;
- const t=+$('phase').value,q=sample(t,{...controls(),standing},standing?+$('me1-clock').value*1000:9200);
+ const t=+$('phase').value,q=sample(t,{...controls(),standing},standing?(liveIdle?idleTime:+$('me1-clock').value)*1000:9200);
  $('telemetry').textContent=(standing?'Стойка':'Фаза '+t.toFixed(3))+' · '+JSON.stringify(q);
 }
 function stop(){liveIdle=false;playing=false;last=0;$('play').textContent='Воспроизвести';}
 function tick(t){frame=requestAnimationFrame(tick);if((!playing&&!liveIdle)||!ready||document.hidden){last=0;return;}
- if(liveIdle){if(!last)last=t;const next=(+$('me1-clock').value+Math.min(.1,(t-last)/1000))%3.8;last=t;$('me1-clock').value=next;draw();return;}
+ if(liveIdle){if(!last)last=t;idleTime+=Math.min(.1,(t-last)/1000);last=t;$('me1-clock').value=idleTime%3.8;draw();return;}
  if(!last)last=t;const p=Math.min(1,+$('phase').value+Math.min(.1,(t-last)/1000)/1.2);last=t;$('phase').value=p;draw();if(p>=1)stop();}
 async function mount(){
  stop();ready=false;$('status').textContent='Подготовка моделей…';
@@ -31,7 +31,7 @@ function audit(){
  $('save').disabled=false;draw();return report;
 }
 $('play').onclick=()=>{if(!ready)return;if(playing){stop();return;}standing=false;$('phase').value=0;playing=true;last=0;$('play').textContent='Стоп';};
-$('me1-live').onclick=()=>{stop();standing=true;liveIdle=true;last=0;};
+$('me1-live').onclick=()=>{stop();standing=true;idleTime=+$('me1-clock').value;liveIdle=true;last=0;};
 for(const id of ['me1-enabled','me1-amount','me1-clock'])$(id).oninput=()=>{stop();standing=true;draw();};
 $('idle').onclick=()=>{stop();standing=true;draw();};
 $('hit').onclick=()=>{stop();standing=false;$('phase').value=$('contact').value;draw();};
