@@ -326,6 +326,7 @@ export function fighter(model, clips, enemy, spec) {
   return {
     root,
     clips: [...actions.keys()],
+    animations: clips,
     pose,
     edge(out) {
       if (!length) return false;

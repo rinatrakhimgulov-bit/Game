@@ -48,6 +48,8 @@ export function createAtmosphere(renderer, scene, lights) {
     hemi.intensity = initial.hemi;
     hemi.color.copy(initial.sky);
     hemi.groundColor.copy(initial.ground);
+    key.color.copy(initial.keyColor);
+    rim.color.copy(initial.rimColor);
     key.intensity = initial.key;
     rim.intensity = initial.rim;
     back.intensity = initial.back;
@@ -68,6 +70,8 @@ export function createAtmosphere(renderer, scene, lights) {
     if (!options) return;
     const p = atmospherePresets[options.preset];
     if (!p) throw Error('Unknown atmosphere preset');
+    initial.keyColor = key.color.clone();
+    initial.rimColor = rim.color.clone();
     active = true;
     key.color.set(p.key); key.intensity = p.keyPower;
     rim.color.set(p.rim); rim.intensity = p.rimPower;
@@ -100,5 +104,5 @@ export function createAtmosphere(renderer, scene, lights) {
       });
     }
   }
-  return { apply, reset };
+  return { apply, reset, accent, catcher };
 }

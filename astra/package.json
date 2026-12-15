@@ -3,6 +3,7 @@
   "type": "module",
   "name": "iskazhenie-astra",
   "scripts": {
+    "concept": "python3 concept/build.py",
     "build": "python3 build.py",
     "test": "python3 validate.py && node tools/check-motion.mjs && node tools/check-anatomy.mjs && node tools/check-outfits.mjs && node tools/check-recipes.mjs && python3 tools/import_asset.py packs/salvage/package.json --verify && python3 tools/import_asset.py packs/field_cleaver/package.json --verify"
   },
@@ -10,6 +11,7 @@
     "three": "0.175.0"
   },
   "devDependencies": {
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "three-mesh-bvh": "0.9.2"
   }
 }

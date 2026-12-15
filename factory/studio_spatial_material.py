@@ -127,7 +127,7 @@ def tangent_frame(n,du,dv):
     return t,b
 
 
-def bake(a,faces,layers,size):
+def bake(a,faces,layers,size,*,evaluator=evaluate,albedo=None):
     p=a['POSITION'].astype(float);norm=a['NORMAL'].astype(float);uv=a['TEXCOORD_0'].astype(float)
     ensure((uv>=0).all() and (uv<=1).all(),'UV outside unit square')
     ensure(np.isfinite(norm).all() and (np.linalg.norm(norm,axis=1)>.5).all(),'Invalid normals')
@@ -160,9 +160,10 @@ def bake(a,faces,layers,size):
     eps=.0001
     for start in range(0,count,32768):
         y,x=yy[start:start+32768],xx[start:start+32768];q=pos[y,x].astype(float);t=tangent[y,x].astype(float);b=bitangent[y,x].astype(float)
-        c,r,m,h,alpha=evaluate(q,layers)
-        du=(evaluate(q+t*eps,layers,True)-evaluate(q-t*eps,layers,True))/(2*eps)
-        dv=(evaluate(q+b*eps,layers,True)-evaluate(q-b*eps,layers,True))/(2*eps)
+        c,r,m,h,alpha=evaluator(q,layers)
+        if albedo is not None: c=albedo(c,q,y,x)
+        du=(evaluator(q+t*eps,layers,True)-evaluator(q-t*eps,layers,True))/(2*eps)
+        dv=(evaluator(q+b*eps,layers,True)-evaluator(q-b*eps,layers,True))/(2*eps)
         n=unit(np.stack([-du,-dv,np.ones_like(du)],1))
         ensure(np.isfinite(n).all() and (n[:,2]>0).all(),'Invalid normal')
         max_angle=max(max_angle,float(np.degrees(np.arccos(np.clip(n[:,2],0,1))).max()))

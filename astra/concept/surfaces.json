@@ -1,0 +1,12 @@
+[
+  {"family":"rift_biped","skin":"#9d7163","bone":"#b9a694","seed":137,"reliefMm":2.65,
+   "zones":[
+     {"center":[46,32,85],"radius":[43,37,70],"opacity":1,"absorb":[0.97,0.99,0.99]},
+     {"center":[4,-17,84],"radius":[18,27,42],"opacity":1,"absorb":[0.97,0.99,0.99]},
+     {"center":[56,-40,72],"radius":[31,48,48],"opacity":0.97,"absorb":[0.77,0.93,0.93]},
+     {"center":[10,-84,88],"radius":[92,41,66],"opacity":1,"absorb":[0.68,0.95,0.95]},
+     {"center":[62,69,67],"radius":[95,37,73],"opacity":0.55,"absorb":[0.72,0.83,0.93]}
+   ]},
+  {"family":"male","portrait":"outlaw.webp","seed":37,"reliefMm":0.86},
+  {"family":"female","seed":49,"reliefMm":0.62}
+]

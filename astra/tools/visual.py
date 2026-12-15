@@ -60,8 +60,8 @@ def compare(page, url, out):
     assert result['mobile']['pixels'] and result['high']['shadowDelta'] and not result['reset']['pixels']
 
 
-def run(test=compare):
-    root=Path(__file__).resolve().parents[1]/'dist'
+def run(test=compare,package='dist'):
+    root=Path(__file__).resolve().parents[1]/package
     out=Path(sys.argv[1]).resolve()
     out.mkdir(parents=True,exist_ok=True)
     with ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(root))) as server:
