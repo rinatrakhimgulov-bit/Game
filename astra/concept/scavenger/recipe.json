@@ -1,0 +1,79 @@
+{
+  "base": {
+    "color": "#866451",
+    "profile": "skin",
+    "reliefMm": 0.14,
+    "scaleMm": 16
+  },
+  "id": "spatial_scavenger",
+  "layers": [
+    {
+      "color": "#493732",
+      "mask": {
+        "joint": "chest",
+        "kind": "ellipsoid",
+        "offsetMm": [
+          0,
+          0,
+          -25
+        ],
+        "opacity": 0.88,
+        "radiiMm": [
+          230,
+          260,
+          220
+        ]
+      },
+      "profile": "chitin",
+      "reliefMm": 0.3,
+      "scaleMm": 26
+    },
+    {
+      "color": "#813f35",
+      "heightOffsetMm": 0.18,
+      "mask": {
+        "joint": "forearm_r",
+        "kind": "ellipsoid",
+        "offsetMm": [
+          0,
+          -60,
+          0
+        ],
+        "opacity": 0.85,
+        "radiiMm": [
+          140,
+          230,
+          200
+        ]
+      },
+      "profile": "scar",
+      "scaleMm": 11
+    },
+    {
+      "color": "#a99a84",
+      "mask": {
+        "joint": "head",
+        "kind": "ellipsoid",
+        "offsetMm": [
+          0,
+          30,
+          20
+        ],
+        "opacity": 0.85,
+        "radiiMm": [
+          160,
+          180,
+          180
+        ]
+      },
+      "profile": "skin",
+      "scaleMm": 14
+    }
+  ],
+  "seed": 425,
+  "size": 1024,
+  "target": {
+    "part": "Organic",
+    "source": "/tmp/a2/uv/repaired.glb"
+  }
+}

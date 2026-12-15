@@ -1,0 +1,23 @@
+{
+  "renderer": "WebKit WebGL",
+  "off": {
+    "ms": 188.52499999999418,
+    "pixels": 0,
+    "shadowDelta": 0
+  },
+  "mobile": {
+    "ms": 213.4250000000029,
+    "pixels": 192096,
+    "shadowDelta": 0
+  },
+  "high": {
+    "ms": 303.4375,
+    "pixels": 197568,
+    "shadowDelta": 5404
+  },
+  "reset": {
+    "ms": 224.78749999999854,
+    "pixels": 0,
+    "shadowDelta": 0
+  }
+}

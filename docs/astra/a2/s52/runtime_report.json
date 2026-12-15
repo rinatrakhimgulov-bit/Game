@@ -1,0 +1,136 @@
+{
+  "rows": [
+    {
+      "id": "spatial_male",
+      "part": "Body",
+      "vertices": 14517,
+      "triangles": 26756,
+      "maps": 4,
+      "resolution": 1024,
+      "visible": [
+        "Body",
+        "BaseTop",
+        "BaseShorts",
+        "Eyes"
+      ]
+    },
+    {
+      "id": "spatial_female",
+      "part": "Body",
+      "vertices": 14517,
+      "triangles": 26756,
+      "maps": 4,
+      "resolution": 1024,
+      "visible": [
+        "Body",
+        "BaseTop",
+        "BaseShorts",
+        "Eyes"
+      ]
+    },
+    {
+      "id": "spatial_scavenger",
+      "part": "Organic",
+      "vertices": 16919,
+      "triangles": 28000,
+      "maps": 4,
+      "resolution": 1024,
+      "visible": [
+        "Organic"
+      ]
+    }
+  ],
+  "front": {
+    "calls": 9,
+    "triangles": 89607,
+    "nonBackground": 166740
+  },
+  "back": {
+    "calls": 9,
+    "triangles": 89607,
+    "nonBackground": 166752
+  },
+  "mid": [
+    {
+      "seams": [
+        {
+          "id": "spatial_male",
+          "phase": 0.18,
+          "pairs": 1137,
+          "maxGap": 0
+        },
+        {
+          "id": "spatial_female",
+          "phase": 0.18,
+          "pairs": 1137,
+          "maxGap": 0
+        },
+        {
+          "id": "spatial_scavenger",
+          "phase": 0.18,
+          "pairs": 2917,
+          "maxGap": 0
+        }
+      ],
+      "changed": [
+        8167,
+        7293,
+        20494
+      ]
+    },
+    {
+      "seams": [
+        {
+          "id": "spatial_male",
+          "phase": 0.46,
+          "pairs": 1137,
+          "maxGap": 0
+        },
+        {
+          "id": "spatial_female",
+          "phase": 0.46,
+          "pairs": 1137,
+          "maxGap": 0
+        },
+        {
+          "id": "spatial_scavenger",
+          "phase": 0.46,
+          "pairs": 2917,
+          "maxGap": 0
+        }
+      ],
+      "changed": [
+        6986,
+        6380,
+        19414
+      ]
+    },
+    {
+      "seams": [
+        {
+          "id": "spatial_male",
+          "phase": 0.8,
+          "pairs": 1137,
+          "maxGap": 0
+        },
+        {
+          "id": "spatial_female",
+          "phase": 0.8,
+          "pairs": 1137,
+          "maxGap": 0
+        },
+        {
+          "id": "spatial_scavenger",
+          "phase": 0.8,
+          "pairs": 2917,
+          "maxGap": 0
+        }
+      ],
+      "changed": [
+        8235,
+        7333,
+        21832
+      ]
+    }
+  ]
+}

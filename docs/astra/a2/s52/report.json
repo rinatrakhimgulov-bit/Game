@@ -1,0 +1,153 @@
+{
+  "after": [
+    {
+      "conflicts": 0,
+      "coverage": 0.3418388366699219,
+      "degenerate": 0,
+      "maxGapMm": 0.0,
+      "pairs": [],
+      "size": 512
+    },
+    {
+      "conflicts": 0,
+      "coverage": 0.3418731689453125,
+      "degenerate": 0,
+      "maxGapMm": 0.0,
+      "pairs": [],
+      "size": 1024
+    },
+    {
+      "conflicts": 0,
+      "coverage": 0.34191060066223145,
+      "degenerate": 0,
+      "maxGapMm": 0.0,
+      "pairs": [],
+      "size": 2048
+    }
+  ],
+  "before": [
+    {
+      "conflicts": 0,
+      "coverage": 0.3418426513671875,
+      "degenerate": 0,
+      "maxGapMm": 0.0,
+      "pairs": [],
+      "size": 512
+    },
+    {
+      "conflicts": 5,
+      "coverage": 0.3418540954589844,
+      "degenerate": 0,
+      "maxGapMm": 0.8707555745607402,
+      "pairs": [
+        [
+          1253,
+          1262
+        ],
+        [
+          17322,
+          18994
+        ],
+        [
+          21235,
+          21270
+        ]
+      ],
+      "size": 1024
+    },
+    {
+      "conflicts": 18,
+      "coverage": 0.34189915657043457,
+      "degenerate": 0,
+      "maxGapMm": 1.386115258069484,
+      "pairs": [
+        [
+          1253,
+          1275
+        ],
+        [
+          1460,
+          1899
+        ],
+        [
+          9483,
+          10606
+        ],
+        [
+          10193,
+          11353
+        ],
+        [
+          14976,
+          15535
+        ],
+        [
+          16759,
+          17417
+        ],
+        [
+          16759,
+          17418
+        ],
+        [
+          17322,
+          18984
+        ],
+        [
+          17322,
+          18994
+        ],
+        [
+          20066,
+          20615
+        ],
+        [
+          20615,
+          20624
+        ],
+        [
+          21235,
+          21270
+        ],
+        [
+          21235,
+          21271
+        ],
+        [
+          25096,
+          25726
+        ]
+      ],
+      "size": 2048
+    }
+  ],
+  "limitations": [
+    "Sampled texel centers, 0.2 mm spatial tolerance, not exact continuous triangle proof",
+    "Requires rebaking all maps for the new layout",
+    "No mip seam or visual approval"
+  ],
+  "modelSha256": "bce28892b6fc4c21a646ff1eb9813b73219794b1e278fa76010fd59c1ca81e35",
+  "movedFaces": [
+    1262,
+    1275,
+    1899,
+    10606,
+    11353,
+    15535,
+    17417,
+    17418,
+    18984,
+    18994,
+    20615,
+    20624,
+    21270,
+    21271,
+    25726
+  ],
+  "newVertices": 16919,
+  "part": "Organic",
+  "sourceSha256": "aab11cf6d8ea9ec97b0e86393d1c3368eb20ed9b6f969297894fc01b67fad828",
+  "sourceVertices": 16874,
+  "status": "staged_uv_repair",
+  "triangles": 28000
+}
