@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Astra · Environment A9</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
+<title>Astra · Environment A10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
 <body data-lab="environment">
-<header><div><b>ASTRA</b><span> / ENVIRONMENT A9</span></div><small>DEV · Лаборатория окружения</small></header>
+<header><div><b>ASTRA</b><span> / ENVIRONMENT A10</span></div><small>DEV · Лаборатория окружения</small></header>
 <main><section class="view"><div id="stage" aria-label="Арена с живыми 3D-моделями"></div>
 <div class="below"><span id="status" role="status">Загрузка моделей…</span><button id="pause">Пауза</button></div></section>
 <aside><h2>Производительность A7</h2>
@@ -41,6 +41,12 @@
 <div style="display:flex;gap:6px;margin:8px 0" aria-label="Цвета освещения"><span id="swatch-key" title="Ключ" style="flex:1;height:24px;border:1px solid #71808a"></span><span id="swatch-fill" title="Заполнение" style="flex:1;height:24px;border:1px solid #71808a"></span><span id="swatch-rim" title="Контур" style="flex:1;height:24px;border:1px solid #71808a"></span><span id="swatch-ground" title="Земля" style="flex:1;height:24px;border:1px solid #71808a"></span></div>
 <p id="light-info" aria-live="polite">Подготовка анализа…</p>
 <p>Оценка по пикселям, не восстановление HDR. Отключите для исходного света A1.</p>
+<h2>Геометрия арены A10</h2>
+<label>Слой<select id="geometry-mode"><option value="off">Без объектов</option><option value="clinic">Объекты медкомплекса</option><option value="probe">Проверка перекрытия</option><option value="custom">Своя геометрия</option></select></label>
+<label>Объект X<input id="prop-x" type="range" min="-2.5" max="2.5" step=".01" value="-.91"></label>
+<label>Глубина Z<input id="prop-z" type="range" min="-2.5" max="2.5" step=".01" value=".8"></label>
+<label class="upload">Импорт объектов JSON<input id="layout-file" type="file" accept=".json,application/json"></label>
+<p id="geometry-info">X/Z управляют диагностическим объектом. Медкомплекс — авторские простые пространственные элементы, не реконструкция фона.</p>
 <h2>Пространственная атмосфера A9</h2>
 <label>Объёмный дым<input id="volume-smoke" type="range" min="0" max="1" step=".01" value="0"></label>
 <label>Рассеяние света<input id="volume-beam" type="range" min="0" max="1" step=".01" value="0"></label>
