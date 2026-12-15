@@ -7,7 +7,7 @@ def proof(page,url,out):
     page.set_default_timeout(120000)
     page.goto(url+'/environment.html')
     page.wait_for_function('window.environmentLab && environmentLab.ready')
-    page.evaluate('environmentLab.stop()')
+    page.evaluate('environmentLab.stop(); document.getElementById("reflection").value=0')
     def sample(name,enabled,fog,rays,glow,motion=True):
         result=page.evaluate("""([enabled,fog,rays,glow,motion])=>{
           const $=id=>document.getElementById(id);
