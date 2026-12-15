@@ -13,7 +13,7 @@ function initDepth(){
   try{backdrop=createBackdropDepth(host);}
   catch(e){depthError=e;depthStatus.textContent='Глубина недоступна · обычный фон';console.warn('Astra depth init',e);}
 }
-const deviceReview=createDeviceReview();
+const deviceReview=createDeviceReview();let deviceLastUpdate=0;
 const budget=createFrameBudget();let previousPaint=null,lastStats=0,stopped=false;
 let backgroundURL=null,lightProfile=null,lightSerial=0;
 let stage,request,blob=null,paused=false,busy=false,frame=0,last=0,clock=0;
@@ -97,7 +97,7 @@ function tick(t){
   if(!document.hidden&&!busy&&request?.ready&&budget.accept(t)){
     if(previousPaint!==null)budget.observe(t-previousPaint);
     previousPaint=t;paintAt(clock);
-    if(deviceReview.active){deviceReview.sample(t,reviewSignature());showDeviceReview();}
+    if(deviceReview.active){deviceReview.sample(t,reviewSignature());if(!deviceReview.active||t-deviceLastUpdate>=250){deviceLastUpdate=t;showDeviceReview();}}
     if(t-lastStats>500){
       const b=budget.stats(),r=stage.renderStats();
       $('performance-info').textContent='Масштаб '+Math.round(b.scale*100)+'% · '+r.width+' × '+r.height+' · Интервал '+(b.medianMs===null?'—':b.medianMs.toFixed(1)+' мс')+' · '+r.calls+' вызовов основного прохода';
