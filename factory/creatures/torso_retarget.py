@@ -115,6 +115,5 @@ def export(ref,r,mesh,path,method):
     p,t,w,uv=mesh;f=File(r);f.mesh('ReferenceTorso','skin_preview',p,t,uv=uv,weights=w)
     _,a,faces,_=ref.part('Eyes');q,_=geometry(ref,r,a['POSITION'].astype(float),method);ew=np.zeros((len(q),len(r.names)));ew[:,r.names.index('head')]=1
     f.mesh('ReferenceEyes','eye_preview',q,faces,weights=ew)
-    f.doc['materials'][0]['pbrMetallicRoughness']['baseColorFactor']=[.39,.38,.35,1.]
-    f.doc['materials'][1]['pbrMetallicRoughness']['baseColorFactor']=[.13,.14,.13,1.]
+    f.doc['materials'][0]['pbrMetallicRoughness']['baseColorFactor']=[.39,.38,.35,1.];f.doc['materials'][1]['pbrMetallicRoughness']['baseColorFactor']=[.13,.14,.13,1.]
     f.save(path.resolve())

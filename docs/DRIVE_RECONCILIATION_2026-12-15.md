@@ -47,3 +47,9 @@ Scope: do not modify or import Claude branches. Baseline fa6b0cd4c2db1ca8b684eb0
 - Added separate mandatory archive-tool CI job for M2, E1, M3, M4, M5, M6, M8 and R4.3. Preview publication requires that job to pass. Actual run outcome pending; these tests check tool contracts, not artistic acceptance.
 - M10.1 README/test report explicitly says 0/14 numerical acceptance, 62 poses per comparison, up to 240.35 mm head shift; do not install as production. Keep complete source archive with original assets and report in Drive and retain its link above for future research; M9 remains current. Not all archive bytes have been imported into Git.
 - Remaining Drive archives and all functional entry points still require content-level verification. No source assets or older backup branches removed.
+
+## Consolidation performed after inventory
+- UV Gate source and ten tests restored to factory/uv_gate.py and factory/test_uv_gate.py; exact archive Git blob hashes verified. Factory CI runs the independent validator tests. It is not forced into the active atlas selection algorithm yet.
+- S6.2 reference-fitting UI and procedural garment/rigid-weight generator integrated into the unified workshop/factory. Existing character assets, previous reference tab, and game client remain unchanged. S6.2 source recipe kept as optional factory/recipes/s62-modules.json. CPU/browser/factory CI hooks installed; full regression remains pending. See docs/S62_TOOL_INTEGRATION.md.
+- M10/M10.1 research source and reproduction harness recovered at original factory paths. Original study rejected all 14 candidates; preserved for future research, not installed into production anatomy. See docs/M10_RECOVERY.md.
+- Remaining archive content reconciliation (especially M3–M8, H1, R4/R5) is open. Do not equate history inclusion with live tool availability. Keep Drive copies intact.
