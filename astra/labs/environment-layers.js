@@ -5,7 +5,7 @@ export function validateLayers(layers){
  if(!Array.isArray(layers)||layers.length>24)throw Error('До 24 слоёв');
  return layers.map((l,i)=>{
   if(!l||!kinds.includes(l.kind)||!bounded(l.depth)||!Array.isArray(l.points)||l.points.length<3||l.points.length>64)throw Error('Некорректный слой '+(i+1));
-  const points=l.points.map(p=>{if(!Array.isArray(p)||p.length!==2||!p.every(bounded))throw Error('Точка вне изображения');return p.slice();});
+  const points=l.points.map(p=>{if(!Array.isArray(p)||p.length!==2||!p.every(bounded))throw Error('Точка вне изображения');return p.map(n=>Math.round(n*100000)/100000);});
   const area=Math.abs(points.reduce((sum,p,j)=>{const q=points[(j+1)%points.length];return sum+p[0]*q[1]-q[0]*p[1];},0))/2;
   if(area<.00005)throw Error('Слишком малая площадь слоя');
   return {kind:l.kind,depth:l.depth,points};
