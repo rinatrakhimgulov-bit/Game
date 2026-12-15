@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {createDeviceReview} from '../labs/device-review.js';
+const audit=createDeviceReview(1000),meta={signature:'same',fpsCap:30};
+audit.start(meta);
+for(let i=0;i<=30;i++)audit.sample(i*1000/30,'same');
+assert.equal(audit.result.status,'complete');assert.equal(audit.result.frames,31);assert.equal(audit.result.submittedFramesPerSecond,30);
+assert.equal(audit.result.lateIntervals,0);assert.equal(audit.result.p95IntervalMs,33.33);
+audit.start(meta);audit.sample(0,'same');audit.sample(250,'different');assert.equal(audit.result.status,'cancelled');
+audit.start(meta);audit.sample(0,'same');audit.sample(100,'same');audit.sample(1100,'same');
+assert.equal(audit.result.lateIntervals,2);assert.equal(audit.result.maxIntervalMs,1000);
+audit.start(meta);audit.cancel('hidden');assert.equal(audit.result.reason,'hidden');assert.equal(audit.active,false);
+console.log('device review controller passed');
