@@ -10,6 +10,7 @@ for t in m['tools']:
     assert (ROOT/t['source']).is_file()
     assert t['status']=='research' and t['runtime']=='native'
     assert 'usage:' in run(t['id'],'--help').lower()
+assert 'all eight entrypoints reachable' in run('doctor')
 with tempfile.TemporaryDirectory() as d:
     p=Path(d)/'recipe.json'
     result=json.loads(run('prepare-recipe','male','--out',str(p)))

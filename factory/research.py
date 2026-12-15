@@ -2,10 +2,8 @@
 from pathlib import Path
 import argparse
 import json
-import runpy
 import subprocess
 import sys
-import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
 MANIFEST=ROOT/'factory/native_tools.json'
@@ -70,7 +68,7 @@ def main(argv=None):
         return 0
     if argv[0]=='doctor':
         for name in tools:
-            code=main([name,'--help'])
+            code=subprocess.call([sys.executable,str(Path(__file__).resolve()),name,'--help'])
             if code:return code
         print('Native research launcher: all eight entrypoints reachable')
         return 0
