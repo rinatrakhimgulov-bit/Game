@@ -1,0 +1,36 @@
+{
+  "animation": {
+    "ferocity": 1.04,
+    "pace": 1.04
+  },
+  "brief": "Procedural creature production benchmark",
+  "family": "rift_biped",
+  "id": "neo_ravager",
+  "label": "NEO Ravager",
+  "materials": {
+    "bone": "#b2a18c",
+    "finish": "tendon",
+    "glow": "#c45d25",
+    "scar": 0.75,
+    "skin": "#78635a"
+  },
+  "modules": [
+    "crown_hooks",
+    "scapular_blades",
+    "whips"
+  ],
+  "seed": 155,
+  "shape": {
+    "arms": 1.19,
+    "asymmetry": 0.21,
+    "bend": 0.03,
+    "bulk": 1.06,
+    "chest": 1.06,
+    "digits": 3,
+    "legs": 1.04,
+    "shoulders": 1.15,
+    "skull": 1.08,
+    "tail": 3
+  },
+  "version": 2
+}

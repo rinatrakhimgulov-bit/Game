@@ -148,7 +148,7 @@ class Volume:
         return p, t, w
 
 
-def sweep(points, radii, sides=9, flat=1, ridge=0):
+def sweep(points, radii, sides=9, flat=1, ridge=0, samples=2):
     """Capped curve with parallel transported sections. Each tip is a single vertex."""
     paths = np.asarray(points, float)
     ensure(
@@ -157,7 +157,8 @@ def sweep(points, radii, sides=9, flat=1, ridge=0):
         and np.min(np.linalg.norm(np.diff(paths, axis=0), axis=1)) > 0.0001,
         "Sweep controls",
     )
-    steps = 2 * len(paths) - 1
+    ensure(isinstance(samples, int) and 2 <= samples <= 4, "Curve sampling budget")
+    steps = samples * (len(paths) - 1) + 1
     u = np.linspace(0, len(paths) - 1, steps)
     c, width = np.split(
         PchipInterpolator(np.arange(len(paths)), np.column_stack([paths, radii]))(u), [3], axis=1
@@ -208,6 +209,8 @@ class Parts:
         self.groups[name].append((p, t, w))
 
     def curve(self, name, mat, bone, points, radii, **kw):
+        if getattr(self.rig, "surface_quality", "legacy") == "detail_v1":
+            kw = dict(kw, sides=min(64, 2 * kw.get("sides", 9)), samples=4)
         self.add(name, mat, *sweep(points, radii, **kw), bone)
 
     def mesh(self, name):

@@ -40,6 +40,8 @@ def compose(job, work, out, *, studio=None):
     parts = Parts(r)
     volume = body(r)
     detail = dict(target=28000, step=0.0085) if r.sculpt_profile == "withered_skull_v2" else {}
+    if r.surface_quality == "detail_v1":
+        detail = dict(target=36000, step=.0085)
     if studio:
         points, tri, weights = studio.sculpt(volume, r, detail)
     else:
@@ -126,6 +128,7 @@ def compose(job, work, out, *, studio=None):
                 uv=uv,
                 weights=w,
                 colors=colors,
+                normal_mode="area_angle" if r.surface_quality == "detail_v1" else "area",
                 rough=1.0 if alias == id + "_skin_atlas" else {"muscle": 0.54, "chitin": 0.48, "bone": 0.78, "cloth": 0.96}.get(mat, 0.84),
             )
             material = dest.doc["materials"][-1]

@@ -71,7 +71,19 @@ class File:
         assert len(used) < 65536
         a, b, c = p[source[tri]].transpose(1, 0, 2)
         normals = np.zeros_like(p, dtype=float)
-        np.add.at(normals, source[tri].ravel(), np.repeat(np.cross(b - a, c - a), 3, axis=0))
+        face_cross = np.cross(b - a, c - a)
+        mode = surface.get("normal_mode", "area")
+        if mode == "area":
+            np.add.at(normals, source[tri].ravel(), np.repeat(face_cross, 3, axis=0))
+        elif mode == "area_angle":
+            # Area times corner angle weighting, on original vertices before UV splitting.
+            # Reconstructed from the public Geometry Script algorithm description.
+            for i, (x, y, z) in enumerate(((a, b, c), (b, c, a), (c, a, b))):
+                u, v = y - x, z - x
+                angle = np.arctan2(np.linalg.norm(np.cross(u, v), axis=1), np.einsum("ij,ij->i", u, v))
+                np.add.at(normals, source[tri[:, i]], face_cross * angle[:, None])
+        else:
+            raise ValueError("Unknown normal weighting mode")
         normals[np.linalg.norm(normals, axis=1) < 1e-10] = [0, 1, 0]
         ids = source[used]
         attr = {

@@ -244,6 +244,9 @@
       "maxItems": 8,
       "uniqueItems": true
     },
+    "surfaceQuality": {
+      "enum": ["legacy", "detail_v1"]
+    },
     "sculptProfile": {
       "enum": [
         "standard",

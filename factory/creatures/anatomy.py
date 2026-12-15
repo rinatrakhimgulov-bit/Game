@@ -30,6 +30,7 @@ class Rig(Armature):
     def __init__(self, job):
         super().__init__()
         self.quad = q = job["family"] == "grave_quadruped"
+        self.surface_quality = job.get("surfaceQuality", "legacy")
         self.sculpt_profile = job.get("sculptProfile", "standard")
         self.hand_profile = job.get("handProfile", "standard")
         ensure(self.hand_profile == "standard" or not q, "Articulated hands require biped")
