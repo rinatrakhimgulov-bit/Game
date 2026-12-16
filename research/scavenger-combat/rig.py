@@ -70,13 +70,13 @@ for n,a,b,d in spec:
 D=np.stack(ds,axis=1)
 # Localized soft assignment. Smooth only along actual mesh adjacency to avoid detached limb bleed.
 D-=D.min(axis=1,keepdims=True)
-A=np.exp(-D/.026);A/=A.sum(axis=1,keepdims=True)
+A=np.exp(-D/.045);A/=A.sum(axis=1,keepdims=True)
 edges=np.array([e.vertices[:] for e in mesh.data.edges],dtype=np.int32);ii=np.r_[edges[:,0],edges[:,1]];jj=np.r_[edges[:,1],edges[:,0]]
 degree=np.bincount(ii,minlength=len(V))[:,None]
-for _ in range(9):
+for _ in range(26):
  acc=np.zeros_like(A);np.add.at(acc,ii,A[jj]);A=.62*A+.38*acc/np.maximum(degree,1);A/=A.sum(axis=1,keepdims=True)
 # Preserve hard claw and toe tips while keeping neighboring joint gradients.
-top=np.argpartition(A,-4,axis=1)[:,-4:];mask=np.zeros_like(A,dtype=bool);np.put_along_axis(mask,top,True,axis=1);A[~mask]=0;A[A<.008]=0;A/=A.sum(axis=1,keepdims=True)
+top=np.argpartition(A,-4,axis=1)[:,-4:];mask=np.zeros_like(A,dtype=bool);np.put_along_axis(mask,top,True,axis=1);A[~mask]=0;A[A<.004]=0;A/=A.sum(axis=1,keepdims=True)
 for k,n in enumerate(names):
  vg=mesh.vertex_groups.new(name=n)
  for i in np.flatnonzero(A[:,k]>0):vg.add([int(i)],float(A[i,k]),"REPLACE")
@@ -97,6 +97,11 @@ def make(name,keys):
  action=bpy.data.actions.new(name);action.use_fake_user=True
  rig.animation_data_create();rig.animation_data.action=action
  for f,changes,offset in keys:
+  # Limit local joint excursion; death uses rigid root pitch plus modest joint flexion.
+  scale={"ClawAttack":.65,"HeavyAttack":.70,"HitReact":.75,"Walk":.80,"Death":.32}.get(name,1.)
+  changes={n:tuple(v*scale for v in xyz) for n,xyz in changes.items()}
+  if name=="Death":
+   pelvis=changes.get("Pelvis",(0,0,0)); changes["Root"]=(0,pelvis[1]*2.7,0);changes["Pelvis"]=(0,pelvis[1]*.18,0)
   scene.frame_set(f);pose(changes,offset)
   for pb in pbs:
    pb.keyframe_insert(data_path="rotation_quaternion",frame=f,group=pb.name)
@@ -112,6 +117,16 @@ actions.append(make("HitReact",[(1,{},zero),(6,{"Chest":(0,-15,-9),"Spine":(0,-8
 actions.append(make("Walk",[(1,{"Thigh.L":(0,-12,0),"Thigh.R":(0,12,0),"UpperArm.L":(0,11,0),"UpperArm.R":(0,-11,0)},zero),(9,{"Shin.R":(0,-18,0),"Thigh.L":(0,4,0)},(0,0,.015)),(17,{"Thigh.L":(0,12,0),"Thigh.R":(0,-12,0),"UpperArm.L":(0,-11,0),"UpperArm.R":(0,11,0)},zero),(25,{"Shin.L":(0,-18,0),"Thigh.R":(0,4,0)},(0,0,.015)),(33,{"Thigh.L":(0,-12,0),"Thigh.R":(0,12,0),"UpperArm.L":(0,11,0),"UpperArm.R":(0,-11,0)},zero)]))
 actions.append(make("Death",[(1,{},zero),(12,{"Spine":(0,12,0),"Chest":(0,20,0),"Head":(0,17,0),"UpperArm.L":(-10,14,0),"UpperArm.R":(10,14,0),"Thigh.L":(0,-12,0),"Thigh.R":(0,-12,0),"Shin.L":(0,22,0),"Shin.R":(0,22,0)},(-.12,0,-.10)),(25,{"Pelvis":(0,50,0),"Spine":(0,20,0),"Chest":(0,10,8),"Head":(0,15,0),"UpperArm.L":(-15,-20,0),"UpperArm.R":(15,-20,0),"Thigh.L":(0,-35,0),"Thigh.R":(0,-35,0),"Shin.L":(0,60,0),"Shin.R":(0,60,0)},(-.10,0,-.30)),(48,{"Pelvis":(0,78,0),"Spine":(0,12,0),"Chest":(0,3,8),"Head":(0,6,0),"UpperArm.L":(-12,-14,0),"UpperArm.R":(12,-14,0),"Thigh.L":(0,-50,0),"Thigh.R":(0,-50,0),"Shin.L":(0,60,0),"Shin.R":(0,60,0)},(-.05,0,-.47))]))
 scene.render.fps=30
+# Per-frame grounding correction using evaluated skinned mesh, including intermediate poses.
+for a in actions:
+ rig.animation_data.action=a
+ for f in range(int(a.frame_range[0]),int(a.frame_range[1])+1):
+  scene.frame_set(f);bpy.context.view_layer.update()
+  dg=bpy.context.evaluated_depsgraph_get();ev=mesh.evaluated_get(dg)
+  z=min((ev.matrix_world@v.co).z for v in ev.data.vertices)
+  root=pbs["Root"]
+  correction=root.bone.matrix_local.to_3x3().inverted()@Vector((0,0,-z))
+  root.location+=correction;root.keyframe_insert(data_path="location",frame=f,group="Root")
 # Validate actual evaluated skinned deformation for every action at representative frames.
 checks={}
 for a in actions:
@@ -120,12 +135,14 @@ for a in actions:
  maxmove=0;minz=1e9;maxratio=0
  base=np.linalg.norm(V[edges[:,0]]-V[edges[:,1]],axis=1)
  valid=base>1e-5
- for f in np.linspace(a.frame_range[0],a.frame_range[1],9).astype(int):
+ for f in range(int(a.frame_range[0]),int(a.frame_range[1])+1):
   scene.frame_set(int(f));bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();vv=np.array([v.co[:] for v in mesh.evaluated_get(dg).data.vertices])
   assert np.isfinite(vv).all()
   maxmove=max(maxmove,float(np.linalg.norm(vv-v0,axis=1).max()));minz=min(minz,float(vv[:,2].min()))
   rr=np.linalg.norm(vv[edges[:,0]]-vv[edges[:,1]],axis=1)[valid]/base[valid];maxratio=max(maxratio,float(np.percentile(rr,99)))
  assert maxmove>.004
+ assert minz>=-.004,(a.name,minz)
+ assert maxratio<1.50,(a.name,maxratio)
  checks[a.name]={"frames":list(a.frame_range),"max_vertex_motion_m":maxmove,"lowest_vertex_m":minz,"edge_stretch_p99":maxratio}
 rig.animation_data.action=actions[0];scene.frame_set(1);bpy.context.view_layer.update()
 # Export six named actions and actual weights. Blender file stays fully editable.
