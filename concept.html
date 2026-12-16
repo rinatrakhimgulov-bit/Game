@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Искажение · Astra / Мастерская персонажей</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="concept.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 42 42" fill="none" stroke="currentColor"><circle cx="21" cy="21" r="15"/><path d="M21 0V10M21 32V42M0 21H10M32 21H42M6 38L17 21L15 17L35 4L24 21L26 25Z" stroke-width="1.7"/></svg>ASTRA</div>
+    <div class="name">Мастерская персонажей</div>
+    <nav>
+      <button id="open">Открыть</button><button id="save">Проект</button>
+      <button id="frame" title="Прозрачный PNG">Кадр</button>
+      <button id="sheet">Концепт-лист</button><button class="hot" id="export">↓ GLB</button>
+    </nav>
+  </header>
+  <main>
+    <section class="view">
+      <div class="viewport">
+        <canvas aria-label="Интерактивная 3D-модель. Тяните для вращения"></canvas>
+        <div class="caption"><small id="type"></small><h1 id="label"></h1></div>
+        <div class="tools" id="styles"></div>
+        <div class="camera" id="camera"></div>
+        <div class="counts" id="counts"></div>
+        <div class="angle" id="angle"></div>
+      </div>
+      <footer>
+        <button id="play" aria-label="Запуск или пауза">▶</button>
+        <select id="clip" aria-label="Анимация"></select>
+        <input id="phase" aria-label="Фаза движения" type="range" min="0" max="1" step=".001">
+        <output id="time"></output>
+      </footer>
+    </section>
+    <aside>
+      <div class="subject"><select id="who" aria-label="Анатомическая основа"></select>
+        <button id="reset">Сброс</button></div>
+      <div id="tabs"></div>
+      <div id="panel"></div>
+      <div id="message" role="status">Загружаю скелет и материалы…</div>
+    </aside>
+  </main>
+  <input hidden type="file" id="file">
+  <div id="busy" hidden><div><i></i><span id="task">Загрузка модели…</span></div></div>
+  <script type="module" src="concept.js"></script>
+  <script type="module" src="image-import.js"></script>
+</body></html>
