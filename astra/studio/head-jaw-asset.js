@@ -25,6 +25,7 @@ export function makeJawAsset(model,wireframe=false){
   const m=new T.Mesh(g,new T.MeshStandardMaterial({color:isSkin?0xb8a194:0xe1e7eb,roughness:.7,wireframe}));
   m.name=s.name;group.add(m);if(isSkin)m.frustumCulled=false;
  }
+ const attachment=new T.Object3D();attachment.name='NEO_ATTACH';attachment.position.set(...model.anchors.neck_attachment);group.add(attachment);
  const times=[0,.18,.4,.65,.95,1.22,1.45,1.6],values=[0,.1,.5,.92,1,.6,.16,0];
  const clip=new T.AnimationClip('jaw_open_close',1.6,[new T.NumberKeyframeTrack('head_skin.morphTargetInfluences',times,values)]);
  group.userData={recipe:model.recipe,jawPivot:model.anchors.skull_jaw_pivot,previewMorph:true,rigged:false};
@@ -33,5 +34,5 @@ export function makeJawAsset(model,wireframe=false){
 export async function exportJawGLB(model){
  const asset=makeJawAsset(model);
  try{return await new GLTFExporter().parseAsync(asset.group,{binary:true,animations:[asset.clip]});}
- finally{for(const m of asset.group.children){m.geometry.dispose();m.material.dispose();}}
+ finally{for(const m of asset.group.children){m.geometry?.dispose();m.material?.dispose();}}
 }
