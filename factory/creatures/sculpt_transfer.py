@@ -5,7 +5,7 @@ transfer is bounded by distance and orientation, not a full cage ray baker.
 import numpy as np
 from vtkmodules.vtkCommonCore import reference
 from vtkmodules.vtkCommonDataModel import vtkStaticCellLocator
-from vtkmodules.vtkFiltersCore import vtkDecimatePro
+from vtkmodules.vtkFiltersCore import vtkQuadricDecimation
 from vtkmodules.util.numpy_support import vtk_to_numpy
 from surface import poly
 from compile_asset import ensure
@@ -44,9 +44,9 @@ def reduce_sculpt(p,t,w,target=18000):
     ensure(4<=target<len(t) and len(t)<=180000,"High/low face budget")
     ensure(topology(p,t)==dict(boundary=0,nonManifold=0,components=1),"High sculpt must be a closed connected surface")
     source=Surface(p,t)
-    reduce=vtkDecimatePro()
+    reduce=vtkQuadricDecimation()
     reduce.SetInputData(source.mesh);reduce.SetTargetReduction(1-target/len(t))
-    reduce.PreserveTopologyOn();reduce.SplittingOff();reduce.BoundaryVertexDeletionOff();reduce.Update()
+    reduce.VolumePreservationOn();reduce.Update()
     mesh=reduce.GetOutput()
     q=vtk_to_numpy(mesh.GetPoints().GetData()).astype(float)
     f=vtk_to_numpy(mesh.GetPolys().GetConnectivityArray()).reshape(-1,3).astype(int)
@@ -60,7 +60,7 @@ def reduce_sculpt(p,t,w,target=18000):
     ww/=ww.sum(1,keepdims=True)
     max_dist=max(float(from_high.max()),float(from_low.max()))
     ensure(max_dist<=.015 and np.quantile(from_high,.95)<=.006,"Reduction exceeds 15 mm / 6 mm p95 surface budget")
-    stats=dict(highFaces=len(t),lowFaces=len(f),highVertices=len(p),lowVertices=len(q),
+    stats=dict(backend="vtkQuadricDecimation",highFaces=len(t),lowFaces=len(f),highVertices=len(p),lowVertices=len(q),
                highToLowP95Mm=float(np.quantile(from_high,.95)*1000),maxSampleDistanceMm=max_dist*1000,
                weightsNormalized=bool(np.allclose(ww.sum(1),1)),**topology(q,f))
     return q,f,ww,stats
