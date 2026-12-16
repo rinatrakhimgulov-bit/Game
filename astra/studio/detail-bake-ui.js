@@ -3,6 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {readCharacterGLB,disposeCharacter} from './character-assembly.js';
 import {projectDetailNormals} from './detail-projection.js';
+import {stageBakedDetail} from './detail-bake-handoff.js';
 
 const $=id=>document.getElementById(id);
 const scene=new T.Scene();scene.background=new T.Color('#17222d');
@@ -29,7 +30,7 @@ function release(){
  scene.remove(current.asset.scene);disposeCharacter(current.asset.scene);
  current.original.dispose();current.normalMap?.dispose();current.originalMap?.dispose();current=null;
 }
-function buttons(on,exp=on){for(const id of ['bake-before','bake-after','bake-png'])$(id).disabled=!on;$('bake-glb').disabled=!exp;}
+function buttons(on,exp=on){for(const id of ['bake-before','bake-after','bake-png'])$(id).disabled=!on;for(const id of ['bake-glb','bake-transfer'])$(id).disabled=!exp;}
 function show(after){if(!current)return;current.mesh.material.normalMap=after?current.normalMap:current.originalMap;current.mesh.material.needsUpdate=true;}
 function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
 $('bake-run').onclick=async()=>{
@@ -62,11 +63,17 @@ $('bake-run').onclick=async()=>{
 };
 $('bake-before').onclick=()=>show(false);$('bake-after').onclick=()=>show(true);
 $('bake-png').onclick=()=>current?.canvas.toBlob(b=>{if(b)download(b,'neo-normal.png');},'image/png');
-$('bake-glb').onclick=async()=>{
+async function exportBaked(accept,failed){
  if(!current?.canExport||busy)return;
- busy=true;$('bake-run').disabled=true;$('bake-glb').disabled=true;
+ busy=true;$('bake-run').disabled=true;
+ for(const id of ['bake-before','bake-after','bake-glb','bake-transfer'])$(id).disabled=true;
  const prior=current.mesh.material.normalMap;
- try{show(true);const glb=await new GLTFExporter().parseAsync(current.asset.scene,{binary:true});download(new Blob([glb],{type:'model/gltf-binary'}),'neo-baked-detail.glb');}
- catch(e){msg(e.message);}
- finally{current.mesh.material.normalMap=prior;current.mesh.material.needsUpdate=true;busy=false;$('bake-run').disabled=false;$('bake-glb').disabled=false;}
-};
+ try{show(true);const glb=await new GLTFExporter().parseAsync(current.asset.scene,{binary:true});await accept(glb);}
+ catch(e){msg(failed+e.message);}
+ finally{current.mesh.material.normalMap=prior;current.mesh.material.needsUpdate=true;busy=false;$('bake-run').disabled=false;buttons(true);}
+}
+$('bake-glb').onclick=()=>exportBaked(glb=>download(new Blob([glb],{type:'model/gltf-binary'}),'neo-baked-detail.glb'),'');
+$('bake-transfer').onclick=()=>exportBaked(async glb=>{
+ const token=await stageBakedDetail(glb),head=new URL('./head.html',location.href);
+ head.searchParams.set('baked',token);head.hash='character-assembly';location.assign(head);
+},'Не удалось передать деталь. Сохраните «Игровой GLB» и откройте его в сборке. ');

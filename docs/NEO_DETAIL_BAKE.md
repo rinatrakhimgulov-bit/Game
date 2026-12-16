@@ -18,3 +18,9 @@ Entry: NEO U1 → **Запекание рельефа**. The output GLB can be u
 Run from `astra/`: `node tools/check-detail-projection.mjs`, then `node tools/make-detail-bake-proof.mjs detail-proof`. The latter exports two aligned, different GLBs and the exact RGBA pixels and coverage report. To write the 512² PNG, open `normal.rgba` as raw RGBA rows without a vertical flip, then run `blender --disable-autoexec -b --python-exit-code 1 --python tools/render-detail-bake-proof.py -- detail-proof`. The optional Blender proof reopens the input GLBs, applies the NEO texture to the unchanged low model, and renders identical light/camera. The screenshots are Blender previews of the actual assets, not an iPhone or NEO WebGL test.
 
 V1 handles static pieces only (no skinning, moving cloth, or animation bake). Browser/mobile performance and WebGL must be checked before release.
+
+### Transfer to Character Assembly
+
+After a successful bake, **Отправить в сборку** opens Character Assembly with the baked rigid module already selected. Choose the rig and the socket, then assemble. This is a one-time transfer within the current engine build and browser (15-minute validity); it sends nothing to a server. Manual **Игровой GLB** export remains available when browser storage is disabled or when a portable file is needed. The feature does not modify existing models.
+
+The `NEO baked asset browser round trip` workflow builds the real engine and tests both paths, including the actual downloaded GLBs, unchanged target geometry, the attached module and pixel-exact normal map through Character Assembly. Chromium automation is not a physical iPhone test.
