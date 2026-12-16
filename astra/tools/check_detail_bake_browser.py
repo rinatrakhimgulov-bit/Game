@@ -143,6 +143,30 @@ def main():
         assert {'body_sway', 'face__jaw_open_close'} <= {a['name'] for a in doc['animations']}
         mount = doc['nodes'].index(names['pad__mount'])
         assert mount in names['socket_armor']['children']
+        # Repeat through the in-engine transfer, without manually opening the baked file.
+        page.goto(url + '/engine.html')
+        page.locator('a[href="studio/detail-bake.html"]').click()
+        page.locator('#bake-low').set_input_files(inputs / 'target.glb')
+        page.locator('#bake-high').set_input_files(inputs / 'source.glb')
+        page.locator('#bake-cage').fill('0.029')
+        page.locator('#bake-run').click()
+        wait_status(page, 'status', 'Готово.')
+        page.locator('#bake-transfer').click()
+        wait_status(page, 'neo-assembly-status', 'Деталь из запекания загружена')
+        page.locator('#neo-rig').set_input_files(pipeline / 'assembled/rig.glb')
+        wait_status(page, 'neo-assembly-status', 'Основа:')
+        slot = page.locator('#neo-parts select')
+        assert slot.count() == 1, 'Transfer must replace the initial empty row, not add a blank row'
+        slot.select_option('socket_armor')
+        page.locator('#neo-assembly-build').click()
+        wait_status(page, 'neo-assembly-status', 'Готово:')
+        transferred = out / 'neo-direct-transfer.glb'
+        download(page, '#neo-assembly-save', transferred)
+        _, _, direct_map = verify_detail(transferred, 'part1__target', 'part1__NEO_ATTACH')
+        assert not ImageChops.difference(original_map, direct_map).getbbox()
+        page.reload()
+        page.wait_for_function('window.astraHead && astraHead.model.segments.length===3')
+        assert not page.locator('#neo-parts small').first.inner_text(), 'Transfer must be consumed once'
         assert not errors, errors
         browser.close()
         (out / 'result.json').write_text(json.dumps({
