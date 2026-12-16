@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import re
 import shutil
 import struct
 import sys
@@ -69,7 +70,7 @@ def array(path, attr, mesh_name):
 
 def wait_status(page, element, message):
     page.wait_for_function(
-        "([id, prefix]) => document.getElementById(id).textContent.includes(prefix)",
+        "([id, prefix]) => document.getElementById(id)?.textContent.includes(prefix)",
         arg=[element, message],
     )
 
@@ -152,6 +153,7 @@ def main():
         page.locator('#bake-run').click()
         wait_status(page, 'status', 'Готово.')
         page.locator('#bake-transfer').click()
+        page.wait_for_url(re.compile(r'/studio/head\.html(?:[?#]|$)'))
         wait_status(page, 'neo-assembly-status', 'Деталь из запекания загружена')
         page.locator('#neo-rig').set_input_files(pipeline / 'assembled/rig.glb')
         wait_status(page, 'neo-assembly-status', 'Основа:')
