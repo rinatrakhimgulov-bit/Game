@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Astra · Environment Ingest I3</title><link rel="icon" href="data:,"><link rel="stylesheet" href="environment.css"></head>
+<body data-lab="environment-ingest-i3">
+<header><div><b>ASTRA</b><span> / ENVIRONMENT INGEST I3</span></div><small>DEV · Импорт изображения</small></header>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="astra-c1-grade" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%"><feColorMatrix id="c1-matrix" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter><filter id="astra-c2-bloom" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+<feComponentTransfer in="SourceGraphic" result="bright"><feFuncR id="c2-r" type="linear" slope="2.63" intercept="-1.63"/><feFuncG id="c2-g" type="linear" slope="2.63" intercept="-1.63"/><feFuncB id="c2-b" type="linear" slope="2.63" intercept="-1.63"/></feComponentTransfer>
+<feGaussianBlur id="c2-blur" in="bright" stdDeviation="4" edgeMode="duplicate" result="halo"/>
+<feComponentTransfer in="halo" result="soft"><feFuncR id="c2-sr" type="linear" slope=".22"/><feFuncG id="c2-sg" type="linear" slope=".22"/><feFuncB id="c2-sb" type="linear" slope=".22"/></feComponentTransfer>
+<feBlend in="SourceGraphic" in2="soft" mode="screen"/></filter></defs></svg><main><section class="view"><div id="stage" aria-label="Арена с живыми 3D-моделями"></div>
+<div class="below"><span id="status" role="status">Загрузка моделей…</span><div class="view-actions"><button id="device-start">Замер 20 с</button><button id="review-view" aria-pressed="false">Чистая арена</button><button id="pause">Пауза</button></div></div><div class="below"><span id="device-info" role="status">Замер частоты отправки кадров (не FPS дисплея).</span><button id="device-save" disabled>Отчёт JSON</button></div><div class="below"><label>Замер<select id="c5-pair-target"><option value="cinematic">Кинематографический профиль</option><option value="materials">Материалы</option></select></label><button id="m5-device-pair">A/B · 2 × 20 с</button><span id="m5-device-info" role="status">Сравнение частоты отправки кадров при одинаковой влажности.</span><button id="m5-device-save" disabled>Отчёт A/B FPS</button></div></section>
+<aside><h2>Мастерская окружения · I3</h2>
+<p>Загрузите чистый фон без героев и интерфейса. Анализ предлагает границу земли и свет по пикселям; это не распознавание объектов.</p>
+<label class="upload">Импорт изображения<input id="ingest-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<canvas id="ingest-preview" style="touch-action:none;width:100%;height:auto;background:#111;border:1px solid #46535a" aria-label="Исходник с предложенными линиями"></canvas>
+<p id="ingest-info" role="status">Ожидание изображения</p>
+<h2>Конструктор пространственных слоёв</h2>
+<p>Выбирайте инструмент и отмечайте контуры на любом загруженном изображении. Замкните контур кнопкой. Последние слои перекрывают ранние в карте глубины.</p>
+<label>Инструмент<select id="layer-tool"><option value="polygon">Контур слоя</option><option value="water">Зона воды</option></select></label>
+<label>Тип слоя<select id="layer-kind"><option value="far">Дальний план</option><option value="middle">Средний план</option><option value="near">Ближний план</option><option value="ground">Земля</option><option value="foreground">Передний план</option></select></label>
+<label>Глубина слоя<input id="layer-depth" type="range" min="0" max="1" step=".01" value=".5"></label>
+<button id="layer-add">Создать слой</button><button id="layer-point-undo">Убрать точку</button><button id="layer-cancel">Отменить контур</button>
+<label>Слои<select id="layer-list"><option value="">Нет слоёв</option></select></label>
+<button id="layer-update">Изменить тип и глубину</button><button id="layer-up">Выше</button><button id="layer-down">Ниже</button><button id="layer-remove">Удалить слой</button>
+<button id="layer-map">Скачать карту глубины</button><p id="layer-info" role="status">0 слоёв</p>
+<canvas id="layer-map-preview" style="width:100%;height:auto;background:#111" aria-label="Карта глубины"></canvas>
+<p>Тип слоя — метка для дальнейших инструментов. Сейчас контуры управляют картой глубины; физическая геометрия и перекрытие персонажей ещё не создаются.</p>
+<h2>Поверхности I2</h2><p>Выберите инструмент «Зона воды» и обведите участок перетягиванием по изображению. Пунктир — неподтверждённые светлые участки, бирюзовый эллипс — выбранная зона. До 12 зон.</p>
+<button id="wet-suggest">Добавить подсказки</button><button id="wet-undo">Убрать последнюю</button><button id="wet-clear">Очистить зоны</button><p id="wet-info" role="status">Нет зон</p>
+<p>После подтверждения рябь и отражения ограничиваются выбранными зонами. Для точного совпадения параллакс при активной маске отключён.</p>
+<label>Граница земли<input id="ingest-ground" type="range" min=".2" max=".85" step=".001" value=".60"></label>
+<label>Линия ног<input id="ingest-floor" type="range" min=".42" max=".90" step=".001" value=".82"></label>
+<label>Параллакс<input id="ingest-depth" type="range" min="0" max=".4" step=".01" value=".18"></label>
+<button id="ingest-analyze">Повторить анализ</button><button id="ingest-apply" disabled>Подтвердить и собрать сцену</button>
+<button id="ingest-save" disabled>Скачать recipe.json</button><label class="upload">Загрузить recipe.json<input id="ingest-recipe" type="file" accept=".json,application/json"></label>
+<p>Голубая линия — граница земли, зелёная — ноги бойцов; жёлтые точки — яркие области, не подтверждённые светильники. Старые зоны луж не используются.</p>
+<h2>Кинематографический профиль C5</h2>
+<label>Кинематографическая обработка<input id="c5-enabled" type="checkbox" checked></label>
+<button id="c5-original">Без обработки</button><button id="c5-clinic">Медкомплекс · детальный</button>
+<p id="c5-info" role="status"></p><p>Общий переключатель сохраняет индивидуальные параметры C1–C4. Материалы, камера, освещение, погода и фон не меняются.</p>
+<h2>Глубина резкости C4</h2>
+<button id="c4-off">Полная резкость</button><button id="c4-soft">Мягкий дальний план</button>
+<label>Фокус окружения<input id="c4-enabled" type="checkbox"></label>
+<label>Плоскость фокуса<input id="c4-plane" type="range" min="0" max="1" step=".01" value=".78"></label>
+<label>Зона резкости<input id="c4-band" type="range" min=".08" max=".7" step=".01" value=".3"></label>
+<label>Радиус размытия<input id="c4-radius" type="range" min="0" max="6" step=".5" value="3"></label>
+<p id="c4-info" role="status"></p><p>Размывается только фон, по карте глубины или приближённому профилю пола. Персонажи и живые эффекты остаются резкими. Для работы нужна включённая глубина окружения. По умолчанию эффект выключен.</p>
+<h2>Адаптация яркости C3</h2>
+<label>Адаптация<input id="c3-enabled" type="checkbox" checked></label>
+<label>Сила адаптации<input id="c3-amount" type="range" min="0" max="1" step=".05" value=".65"></label>
+<button id="c3-background">Замер по фону</button><button id="c3-meter">Замер текущего кадра</button><button id="c3-settle">Применить сразу</button>
+<p id="c3-info" role="status">Ожидание анализа</p><p>Автоматический анализ при смене фона; текущий кадр измеряется по кнопке. Плавная ограниченная поправка яркости, не физическая HDR-экспозиция. При FPS-замере адаптация фиксируется.</p>
+<h2>Свечение C2</h2><button id="c2-off">Без свечения</button><button id="c2-clinic">Мягкое свечение</button>
+<label>Свечение<input id="c2-enabled" type="checkbox" checked></label>
+<label>Порог яркости<input id="c2-threshold" type="range" min=".35" max=".95" step=".01" value=".62"></label>
+<label>Интенсивность<input id="c2-strength" type="range" min="0" max=".55" step=".01" value=".22"></label>
+<label>Радиус<input id="c2-radius" type="range" min="1" max="9" step=".5" value="4"></label>
+<p>Выделение ярких каналов, мягкий ореол и смешивание с исходной сценой. Не HDR bloom; PNG использует приближение размытия. Новые источники света не добавляются.</p>
+<h2>Цветокоррекция C1</h2>
+<button id="c1-original">Без цветокоррекции</button><button id="c1-clinic">Медкомплекс · холодный</button>
+<label>Цветокоррекция<input id="c1-enabled" type="checkbox" checked></label>
+<label>Контраст<input id="c1-contrast" type="range" min=".7" max="1.3" step=".01" value="1.08"></label>
+<label>Насыщенность<input id="c1-saturation" type="range" min="0" max="1.4" step=".01" value=".88"></label>
+<label>Яркость (EV, sRGB)<input id="c1-exposure" type="range" min="-.5" max=".5" step=".01" value=".03"></label>
+<label>Теплота<input id="c1-warmth" type="range" min="-1" max="1" step=".01" value="-.25"></label>
+<label>Подъём теней<input id="c1-lift" type="range" min="0" max=".06" step=".005" value=".025"></label>
+<p>Единая цветовая матрица поверх фона, персонажей, отражений и погоды. Не меняет источники света или PBR-материалы. PNG включает ту же матрицу.</p>
+<h2>Материалы M5</h2>
+<button id="m5-original">Исходные материалы</button><button id="m5-enhanced">Материалы Astra M1–M4</button>
+<label>Улучшения M5<input id="m5-enabled" type="checkbox" checked></label>
+<label>Микрорельеф<input id="m5-detail" type="range" min="0" max="1" step=".01" value=".8"></label>
+<label>Загрязнение<input id="m5-grime" type="range" min="0" max="1" step=".01" value=".45"></label>
+<label>Открытость дождю<input id="m5-exposure" type="range" min="0" max="1" step=".01" value="1"></label>
+<button id="m5-advance">Намокание +10 с</button><button id="m5-dry">Сброс влажности</button>
+<p id="m5-info" role="status"></p><button id="m5-compare">Сравнить нагрузку A/B</button><p id="m5-bench-info" role="status"></p><button id="m5-export" disabled>Скачать отчёт A/B</button>
+<p>Один фон, камера, погода и поза. Включение материалов не меняет окружение. Сравнение замораживает накопление влаги, но сохраняет текущие погодные настройки.</p>
+<h2>Профили сцены A12</h2>
+<button id="review-art">Медкомплекс · художественный профиль</button>
+<button id="review-high" hidden>Медкомплекс · High (геометрия)</button>
+<button id="review-mobile" hidden>Медкомплекс · Mobile (геометрия)</button>
+<p id="review-info" role="status">Контрольный режим</p>
+<p>Единая настройка композиции, света, дождя, дыма, отражений и объектов. Загруженный фон сохраняется. Профили пока не прошли художественную приёмку.</p>
+<h2>Производительность A7</h2>
+<label>Режим<select id="performance-mode"><option value="full">Full · до 60 кадров/с</option><option value="balanced">Balanced · 30</option><option value="low">Low · 30</option><option value="auto">Auto · 30</option></select></label>
+<p id="performance-info">Измерение…</p>
+<button id="benchmark">Измерить нагрузку</button>
+<p id="benchmark-info">CPU и завершение кадра измеряются отдельно. Это не FPS экрана.</p>
+<h2>Окружение</h2><label>Фон<select id="background"><option value="clinic">Медкомплекс</option><option value="street">Разрушенная улица</option></select></label>
+<label class="upload">Загрузить свой фон<input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<p id="background-cache-info" role="status">Стандартный фон. Загруженный файл сохраняется только в этом браузере.</p>
+<button id="background-clear">Вернуть стандартный фон</button>
+<label>Кадр<select id="aspect"><option value="wide">Горизонтальный</option><option value="portrait">Вертикальный</option></select></label>
+<label>Линия пола <input id="floor" type="range" min=".42" max=".9" step=".01" value=".79"></label>
+<label>Кадрирование по высоте<input id="crop" type="range" min="0" max="100" step="1" value="60"></label>
+<h2>Композиция A8</h2>
+<label>Масштаб кадра<input id="frame-span" type="range" min=".85" max="1.35" step=".01" value="1"></label>
+<button id="clinic-look">Пресет · Медкомплекс 16:9</button>
+<p>Пресет оставляет больше пространства над персонажами и перед ними. Для горизонтального оригинала загрузите свой фон.</p>
+<button id="capture">Сохранить чистый кадр PNG</button>
+<p id="capture-info" role="status"></p>
+<h2>Глубина окружения</h2><p id="depth-status" role="status">Ожидание…</p>
+<label>Параллакс<input id="depth-enabled" type="checkbox" checked></label>
+<label>Глубина<input id="depth-amount" type="range" min="0" max="1" step=".01" value=".45"></label>
+<label>Камера X<input id="camera-x" type="range" min="-1" max="1" step=".01" value="0"></label>
+<label>Камера Y<input id="camera-y" type="range" min="-1" max="1" step=".01" value="0"></label>
+<label>Просмотр глубины<input id="depth-debug" type="checkbox"></label>
+<label class="upload">Карта глубины (белое — ближе)<input id="depth-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button id="depth-clear">Вернуть базовую глубину</button>
+<p>Без карты используется приближённая глубина пола. Карта должна иметь пропорции фона.</p>
+<h2>Свет и атмосфера</h2><label>Режим<select id="quality"><option value="high">High · A1 тени</option><option value="mobile">Mobile · A1</option><option value="off">Исходный свет</option></select></label>
+<label>Эффекты A2<input id="enabled" type="checkbox" checked></label>
+<label>Приземный туман<input id="fog" type="range" min="0" max="1" step=".01" value=".65"></label>
+<label>Световые лучи<input id="rays" type="range" min="0" max="1" step=".01" value=".45"></label>
+<label>Свечение<input id="glow" type="range" min="0" max="1" step=".01" value=".35"></label>
+<h2>Согласование света A6</h2>
+<label>Свет по фону<input id="auto-light" type="checkbox"></label>
+<label>Сила адаптации<input id="light-mix" type="range" min="0" max="1" step=".01" value=".75"></label>
+<div style="display:flex;gap:6px;margin:8px 0" aria-label="Цвета освещения"><span id="swatch-key" title="Ключ" style="flex:1;height:24px;border:1px solid #71808a"></span><span id="swatch-fill" title="Заполнение" style="flex:1;height:24px;border:1px solid #71808a"></span><span id="swatch-rim" title="Контур" style="flex:1;height:24px;border:1px solid #71808a"></span><span id="swatch-ground" title="Земля" style="flex:1;height:24px;border:1px solid #71808a"></span></div>
+<p id="light-info" aria-live="polite">Подготовка анализа…</p>
+<p>Оценка по пикселям, не восстановление HDR. Отключите для исходного света A1.</p>
+<h2>Геометрия арены A10</h2>
+<label>Слой<select id="geometry-mode"><option value="off">Без объектов</option><option value="clinic">Объекты медкомплекса</option><option value="probe">Проверка перекрытия</option><option value="custom">Своя геометрия</option></select></label>
+<label>Объект X<input id="prop-x" type="range" min="-2.5" max="2.5" step=".01" value="-.91"></label>
+<label>Глубина Z<input id="prop-z" type="range" min="-2.5" max="2.5" step=".01" value=".8"></label>
+<label class="upload">Импорт объектов JSON<input id="layout-file" type="file" accept=".json,application/json"></label>
+<p id="geometry-info">X/Z управляют диагностическим объектом. Медкомплекс — авторские простые пространственные элементы, не реконструкция фона.</p>
+<h2>Пространственная атмосфера A9</h2>
+<label>Объёмный дым<input id="volume-smoke" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Рассеяние света<input id="volume-beam" type="range" min="0" max="1" step=".01" value="0"></label>
+<p>Пространственный расчёт плотности в объёме позади бойцов. Приближённое рассеяние без световых теневых лучей.</p>
+<h2>Погода и частицы</h2>
+<label>Пресет<select id="weather-preset"><option value="clear">Без осадков</option><option value="rain">Дождь</option><option value="ruins">Пепел и дым</option><option value="fire">Пожар</option><option value="custom">Ручной</option></select></label>
+<label>Дождь<input id="rain" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Дым<input id="smoke" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Пепел<input id="ash" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Искры<input id="embers" type="range" min="0" max="1" step=".01" value="0"></label>
+<label>Ветер<input id="wind" type="range" min="-1" max="1" step=".01" value="0"></label>
+<h2>Взаимодействие среды A11</h2>
+<label>Реакция окружения<input id="weather-interaction" type="checkbox"></label>
+<label>Намокание объектов<input id="surface-wetness" type="range" min="0" max="1" step=".01" value=".65"></label>
+<label>Локальные фонари<input id="fixture-light" type="range" min="0" max="1" step=".01" value=".35"></label>
+<p>Дождь учитывает верхние поверхности простых объектов; мокрые материалы меняют цвет и шероховатость. Свет двух локальных источников действует и на бойцов. Геометрию можно включить выше.</p>
+<h2>Лужи и дождь</h2>
+<label>Локальные мокрые зоны<input id="puddle-mask" type="checkbox"></label>
+<label>Волны и блики<input id="puddle-amount" type="range" min="0" max="1" step=".01" value=".70"></label>
+<p>Маска рассчитана вручную для горизонтального референса медкомплекса. Это приближённые области, не автоматическое распознавание воды.</p>
+<h2>Мокрые поверхности</h2><label>Отражения<input id="reflection" type="range" min="0" max="1" step=".01" value=".60"></label>
+<label>Шероховатость<input id="roughness" type="range" min="0" max="1" step=".01" value=".65"></label>
+<label>Движение атмосферы<input id="motion" type="checkbox" checked></label>
+<p>Движущиеся слои тумана и локальное свечение, не полноценное объёмное рассеяние. Загруженный фон остаётся локальным.</p>
+<button id="reset">Сброс параметров</button><button id="save">Сохранить параметры JSON</button>
+</aside></main><script src="astra.js"></script><script type="module" src="environment.js"></script></body></html>
