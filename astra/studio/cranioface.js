@@ -4,7 +4,6 @@
 import {ellipsoidVolume,taperedCapsule} from './appendages.js';
 import {unionVolumes,subtractVolumes} from './volume-csg.js';
 import {fuseVolumes,auditSurface} from './volume-fusion.js';
-import {generateSkull} from './skull.js';
 export const FACE_RANGES={
  enabled:[0,1,0],vault:[.85,1.15,1],forehead:[.8,1.2,1],temple:[.8,1.15,1],
  zygoma:[.8,1.2,1],jawAngle:[.8,1.2,1],chinDepth:[.7,1.25,1],
@@ -43,7 +42,7 @@ function curve(xs,ys){
 // Continuous cross-section field: each row [height, halfwidth, rear, front].
 // Smooth interpolation avoids disconnected ellipsoid lobes at jaw and forehead.
 // Signed field is approximate, not an exact signed distance.
-function loft(rows,planes,name){
+export function loft(rows,planes,name){
  const min=[-Math.max(...rows.map(r=>r[1])),rows[0][0],Math.min(...rows.map(r=>r[2]))];
  const max=[-min[0],rows.at(-1)[0],Math.max(...rows.map(r=>r[3]))];
  const xs=rows.map(r=>r[0]),width=curve(xs,rows.map(r=>r[1]**2)),center=curve(xs,rows.map(r=>(r[2]+r[3])*.5)),depth2=curve(xs,rows.map(r=>((r[3]-r[2])*.5)**2));
@@ -137,7 +136,6 @@ export function buildCranioface(r,input){
 }
 export function generateFaceLayers(r,input){
  const h=buildCranioface(r,input),layers=[];
- if(r.skull!==undefined){const skull=generateSkull(r,r.skull,input);for(const m of skull.segments)layers.push(m);for(const v of h.diagnostic.muscleVolumes){const mesh=fuseVolumes([v],{resolution:48,blend:0});mesh.name=v.name;layers.push(mesh);}return {segments:layers,audits:layers.map(m=>({name:m.name,...auditSurface(m)})),anchors:{...h.anchors,...skull.anchors},diagnosticOnly:true};}
  for(const v of [h.diagnostic.skull,h.diagnostic.mandible,...h.diagnostic.muscleVolumes]){
   const mesh=fuseVolumes([v],{resolution:v.name.endsWith('envelope')?84:48,blend:0});mesh.name=v.name;layers.push(mesh);
  }
