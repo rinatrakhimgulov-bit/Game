@@ -1,0 +1,47 @@
+name: NEO locomotion and contact
+on:
+  push:
+    branches: [neo/u1-locomotion-core]
+  pull_request:
+    branches: [astra/engine-unified]
+    paths:
+      - 'astra/studio/locomotion-*'
+      - 'astra/studio/compose-motion-face.mjs'
+      - 'astra/tools/check_locomotion_lab_browser.py'
+      - '.github/workflows/neo-locomotion-core.yml'
+permissions:
+  contents: read
+jobs:
+  locomotion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate controller, rig and blending then build U1
+        run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          node astra/tools/check-locomotion-core.mjs
+          node astra/tools/check-compose-motion-face.mjs
+          npm run engine --prefix astra
+      - name: Exercise NEO movement and contact in Chromium
+        run: |
+          python3 -m pip install playwright==1.51.0
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+          python3 astra/tools/check_locomotion_lab_browser.py review/locomotion
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NEO-Locomotion-Proof
+          path: review/locomotion/
+          if-no-files-found: warn

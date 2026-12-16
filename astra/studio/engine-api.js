@@ -20,3 +20,6 @@ export * as skinLighting from '../labs/skin-light.js';
 export * as anatomyCore from './core/body.js';
 export * as animationNotifies from './animation-notifies.mjs';
 export * as assetInspection from './asset-inspector.mjs';
+export * as locomotion from './locomotion-core.mjs';
+export * as locomotionRig from './locomotion-rig.mjs';
+export * as motionFace from './compose-motion-face.mjs';
