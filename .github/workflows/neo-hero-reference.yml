@@ -1,0 +1,26 @@
+name: NEO hero reference
+on:
+  push:
+    branches: [neo/character-quality-first]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preserve exact MPFB source assets
+        run: |
+          mkdir -p review/input
+          cp astra/assets/characters/male.glb review/input/male-rig.glb
+          cp astra/assets/animations/male.glb review/input/male-motion.glb
+          cp astra/assets/textures/{male,eyes,lashes}.webp review/input/
+          cp astra/tools/credits/MPFB.md review/input/MPFB.md
+          (cd review/input && sha256sum * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEO-male-reference-input
+          path: review/input/
