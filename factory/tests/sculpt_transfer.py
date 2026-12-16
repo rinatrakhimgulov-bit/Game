@@ -8,6 +8,12 @@ sys.path.insert(0,str(ROOT))
 from compile_asset import load,Mesh
 from creatures.build import compose
 from creatures.sculpt_transfer import Surface, NormalTransfer
+from projection import cameras, texture, part
+from projection_fixture import generate, color
+from projection_portable import read_portable
+from creatures.unique_atlas import position_map
+from compile_asset import digest
+import copy
 
 # Closest point must interpolate inside a triangle, not select nearest vertex.
 p=np.array([[0.,0,0],[1.,0,0],[0.,1,0]])
@@ -33,8 +39,31 @@ with tempfile.TemporaryDirectory() as temp:
     assert atlas["normalWeighting"]=="area_angle"
     assert (root/("preview_"+job["id"]+"_pbr.glb")).exists()
     print("NEO_A81_TRANSFER_PASS",json.dumps({"sculpt":sculpt,"atlas":atlas},sort_keys=True))
+    source=root/("enemies_"+job["id"]+".glb")
+    portable=root/("preview_"+job["id"]+"_pbr.glb")
+    before_hash=digest(portable)
+    views=root/"projection_views";cameras(source,"Organic",views,512)
+    generate(source,"Organic",views,512)
+    result=root/"projection_a82"
+    report=texture(source,views/"views.json",result,1024,min_coverage=.98,portable=portable)
+    before,old=read_portable(portable);after,new=read_portable(result/"portable_projected.glb")
+    assert digest(portable)==before_hash and new.startswith(old)
+    assert before["nodes"]==after["nodes"] and before["skins"]==after["skins"]
+    assert before["meshes"]==after["meshes"] and before["accessors"]==after["accessors"]
+    _,node,p,t,uv,n,_=part(source,"Organic")
+    mid=before["meshes"][node["mesh"]]["primitives"][0]["material"]
+    expected=copy.deepcopy(before["materials"])
+    expected[mid]["pbrMetallicRoughness"]["baseColorTexture"]=after["materials"][mid]["pbrMetallicRoughness"]["baseColorTexture"]
+    assert expected==after["materials"]
+    pos,valid,conflict=position_map(p,t,uv,1024)
+    mask=valid&(np.asarray(Image.open(result/"coverage.png"))>0)
+    mapped=np.asarray(Image.open(result/"textures_projection.png"))
+    error=float(np.abs(mapped[mask].astype(float)-color(pos[mask]).astype(float)).mean())
+    assert error<4.0 and report["portablePBR"]["otherMapsPreserved"]
+    print("NEO_A82_PROJECTION_PBR_PASS",json.dumps({"coverage":report["coverage"],"meanAbsRGBError":error,"geometryAndOtherMapsPreserved":True}))
     if len(sys.argv)>1:
         out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
+        shutil.copytree(result,out/"projection_a82")
         for name in ("high_sculpt.npz","sculpt_transfer_report.json","atlas_report.json","portable_pbr_report.json",
                      "enemies_"+job["id"]+".glb","preview_"+job["id"]+"_pbr.glb",
                      "textures_"+job["id"]+"_atlas_normalmap.webp","textures_"+job["id"]+"_atlas_map.webp","textures_"+job["id"]+"_atlas_roughnessmap.webp"):

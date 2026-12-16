@@ -149,7 +149,7 @@ def bake(p,t,uv,n,images,view_size,atlas_size,fallback):
          fallbackTexels=int((~accepted).sum()),coverage=float(accepted.mean()),perView=counts,
          conflicts=int(conflict.sum()),paddingTexels=int(rim.sum()))
 
-def texture(path,manifest_path,out,atlas_size=1024,fallback=(128,115,105),min_coverage=.8,maps_dir=None):
+def texture(path,manifest_path,out,atlas_size=1024,fallback=(128,115,105),min_coverage=.8,maps_dir=None,portable=None):
     ensure(manifest_path.stat().st_size<=65536,"Manifest too large")
     config=json.loads(manifest_path.read_text())
     ensure(config["schema"]=="neo.projection.v1" and config["modelSha256"]==digest(path)
@@ -201,6 +201,9 @@ def texture(path,manifest_path,out,atlas_size=1024,fallback=(128,115,105),min_co
              geometryUnchanged=True,rigUnchanged=True,atlasSize=atlas_size,
              resultSha256=digest(dest/"projected.glb"),visualApproved=False,
              unlitInputRequired=True,algorithm="orthographic_depth_normal_weighted_v1")
+        if portable is not None:
+            from projection_portable import replace_color
+            report["portablePBR"]=replace_color(path,portable,config["mesh"],dest/"textures_projection.png",dest/"portable_projected.glb")
         write(dest/"report.json",report)
         dest.rename(out)
     return report
@@ -212,7 +215,7 @@ def main(argv=None):
     a.add_argument("--out",type=Path,required=True);a.add_argument("--size",type=int,default=512)
     a=sub.add_parser("bake");a.add_argument("model",type=Path);a.add_argument("manifest",type=Path)
     a.add_argument("--out",type=Path,required=True);a.add_argument("--size",type=int,default=1024)
-    a.add_argument("--min-coverage",type=float,default=.8);a.add_argument("--maps-dir",type=Path)
+    a.add_argument("--min-coverage",type=float,default=.8);a.add_argument("--maps-dir",type=Path);a.add_argument("--portable",type=Path,help="Matching original portable PBR GLB; preserve all other maps")
     args=parser.parse_args(argv)
-    result=cameras(args.model,args.mesh,args.out,args.size) if args.action=="views" else texture(args.model,args.manifest,args.out,args.size,min_coverage=args.min_coverage,maps_dir=args.maps_dir)
+    result=cameras(args.model,args.mesh,args.out,args.size) if args.action=="views" else texture(args.model,args.manifest,args.out,args.size,min_coverage=args.min_coverage,maps_dir=args.maps_dir,portable=args.portable)
     print(json.dumps(result,sort_keys=True));return 0
