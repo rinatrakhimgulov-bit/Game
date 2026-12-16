@@ -6,6 +6,8 @@ import {fuseVolumes,auditSurface} from './volume-fusion.js';
 import {normalizeFace,buildCranioface} from './cranioface.js';
 import {normalizeSkull} from './skull.js';
 export {normalizeSkull,generateSkull,SKULL_RANGES,SKULL_LABELS} from './skull.js';
+import {normalizeTissue} from './face-muscles.js';
+export {normalizeTissue,generateFacialTissue,TISSUE_RANGES,TISSUE_LABELS} from './face-muscles.js';
 export {FACE_RANGES,FACE_LABELS,normalizeFace,generateFaceLayers} from './cranioface.js';
 export const HEAD_PARAMS=Object.freeze({
  height:[.85,1.2,1],craniumWidth:[.8,1.22,1],craniumDepth:[.85,1.2,1],
@@ -19,7 +21,7 @@ export function createHeadRecipe(){return normalizeHeadRecipe({schema:'astra.stu
 export function normalizeHeadRecipe(r){
  if(r?.schema!=='astra.studio.head'||r.version!==1||!Number.isFinite(r.scale)||r.scale<.6||r.scale>1.5||![84,112,144].includes(r.resolution))throw Error('Invalid head recipe');
  const parameters=Object.fromEntries(Object.entries(HEAD_PARAMS).map(([k,[lo,hi]])=>{const v=r.parameters?.[k];if(!Number.isFinite(v)||v<lo||v>hi)throw Error('Invalid parameter '+k);return [k,v];}));
- return {schema:r.schema,version:1,scale:r.scale,resolution:r.resolution,parameters,...(r.face!==undefined?{face:normalizeFace(r.face)}:{}),...(r.skull!==undefined?{skull:normalizeSkull(r.skull)}:{})};
+ return {schema:r.schema,version:1,scale:r.scale,resolution:r.resolution,parameters,...(r.face!==undefined?{face:normalizeFace(r.face)}:{}),...(r.skull!==undefined?{skull:normalizeSkull(r.skull)}:{}),...(r.tissue!==undefined?{tissue:normalizeTissue(r.tissue)}:{})};
 }
 export function buildHeadVolumes(input,form=0){
  if(!Number.isFinite(form)||form<0||form>1)throw Error('Invalid head form');
