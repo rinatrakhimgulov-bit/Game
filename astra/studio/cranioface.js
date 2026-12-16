@@ -4,6 +4,7 @@
 import {ellipsoidVolume,taperedCapsule} from './appendages.js';
 import {unionVolumes,subtractVolumes} from './volume-csg.js';
 import {fuseVolumes,auditSurface} from './volume-fusion.js';
+import {generateSkull} from './skull.js';
 export const FACE_RANGES={
  enabled:[0,1,0],vault:[.85,1.15,1],forehead:[.8,1.2,1],temple:[.8,1.15,1],
  zygoma:[.8,1.2,1],jawAngle:[.8,1.2,1],chinDepth:[.7,1.25,1],
@@ -136,6 +137,7 @@ export function buildCranioface(r,input){
 }
 export function generateFaceLayers(r,input){
  const h=buildCranioface(r,input),layers=[];
+ if(r.skull!==undefined){const skull=generateSkull(r,r.skull,input);for(const m of skull.segments)layers.push(m);for(const v of h.diagnostic.muscleVolumes){const mesh=fuseVolumes([v],{resolution:48,blend:0});mesh.name=v.name;layers.push(mesh);}return {segments:layers,audits:layers.map(m=>({name:m.name,...auditSurface(m)})),anchors:{...h.anchors,...skull.anchors},diagnosticOnly:true};}
  for(const v of [h.diagnostic.skull,h.diagnostic.mandible,...h.diagnostic.muscleVolumes]){
   const mesh=fuseVolumes([v],{resolution:v.name.endsWith('envelope')?84:48,blend:0});mesh.name=v.name;layers.push(mesh);
  }
