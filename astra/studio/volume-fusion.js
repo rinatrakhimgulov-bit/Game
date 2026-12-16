@@ -54,6 +54,39 @@ export function fuseVolumes(volumes,{resolution=84,blend=.012}={}){
   }
   field[id(x,y,z)]=Math.abs(d)<step*1e-6?step*1e-6:d;
  }
+ return extract(field,origin,size,step,resolution,low,high);
+}
+
+// Evaluate compact fields only in the voxel blocks touched by each muscle.
+// Same sign convention, edge welding and extraction as the A2 tools.
+export function fuseLocalVolumes(volumes,{resolution,blend}){
+ if(!volumes.length||volumes.length>320||!Number.isInteger(resolution)||resolution<48||resolution>220||
+    !Number.isFinite(blend)||blend<0||blend>.08) throw Error('Invalid local fusion settings');
+ const low=[0,1,2].map(k=>Math.min(...volumes.map(v=>v.min[k]))),high=[0,1,2].map(k=>Math.max(...volumes.map(v=>v.max[k])));
+ const step=Math.max(...high.map((v,k)=>v-low[k]))/resolution;
+ const origin=low.map(v=>v-blend*2-step*3);
+ const size=high.map((v,k)=>Math.ceil((v+blend*2-origin[k])/step)+4);
+ const [nx,ny,nz]=size,N=nx*ny*nz;
+ if(!Number.isFinite(N)||N>6200000)throw Error('Anatomy grid exceeds budget');
+ const field=new Float32Array(N).fill(1);
+ for(const v of volumes){
+  const k=v.blend??blend,margin=k*2+step*3;
+  const lo=v.min.map((p,i)=>Math.max(0,Math.floor((p-margin-origin[i])/step)));
+  const hi=v.max.map((p,i)=>Math.min(size[i]-1,Math.ceil((p+margin-origin[i])/step)));
+  for(let z=lo[2];z<=hi[2];z++)for(let y=lo[1];y<=hi[1];y++){
+   let i=lo[0]+nx*(y+ny*z);
+   for(let x=lo[0];x<=hi[0];x++,i++){
+    const d=v.distance(origin[0]+x*step,origin[1]+y*step,origin[2]+z*step);
+    field[i]=smoothMin(field[i],d,k);
+   }
+  }
+ }
+ for(let i=0;i<N;i++)if(Math.abs(field[i])<step*1e-6)field[i]=step*1e-6;
+ return extract(field,origin,size,step,resolution,low,high);
+}
+
+function extract(field,origin,size,step,resolution,low,high){
+ const [nx,ny,nz]=size,N=nx*ny*nz,id=(x,y,z)=>x+nx*(y+ny*z),at=i=>[origin[0]+i%nx*step,origin[1]+Math.floor(i/nx)%ny*step,origin[2]+Math.floor(i/(nx*ny))*step];
  const positions=[],indices=[],uv=[],edges=new Map();
  function edge(a,b){
   const key=Math.min(a,b)*N+Math.max(a,b);let i=edges.get(key);if(i!==undefined)return i;

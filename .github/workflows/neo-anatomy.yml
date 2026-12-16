@@ -1,0 +1,86 @@
+name: NEO Anatomy Core
+on:
+  push:
+    branches: [neo/anatomy-core]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          npm test --prefix astra
+          npm run engine --prefix astra
+          python3 -m pip install numpy==2.3.5 manifold3d==3.5.3 playwright==1.51.0
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+      - name: Verify the previous tools and the new authoring path
+        run: |
+          for f in astra/tools/check-studio-a{1,2,3,4,5}.mjs astra/tools/check-core.mjs; do node "$f"; done
+          python3 astra/tools/check_engine_unified.py review/engine
+          python3 astra/tools/check_anatomy_core.py review/screens
+      - name: Build every JSON job and reopen the GLBs
+        run: |
+          for src in factory/examples/core/*.json; do
+            id=$(basename "$src" .json)
+            [[ "$id" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 1
+            python3 factory/anatomy_core.py "$src" --out "review/models/$id"
+            node astra/tools/check-core-rig.mjs "review/models/$id"
+          done
+          git archive --format=zip --prefix=Game/ HEAD > review/NEO-source.zip
+          unzip -tq review/NEO-source.zip
+          cd review
+          sha256sum NEO-source.zip models/*/anatomy.glb > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEO-anatomy-review
+          path: review/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEO-DEV
+          path: astra/dist-engine/
+          if-no-files-found: error
+  preview:
+    needs: verify
+    if: github.ref == 'refs/heads/neo/anatomy-core'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: NEO-DEV
+          path: web
+      - name: Isolated versioned DEV tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/workspace.index"
+          git -C web add -f -A .
+          tree=$(git write-tree --prefix=web/)
+          rev=$(git commit-tree "$tree" -m "NEO Anatomy Core DEV from $GITHUB_SHA")
+          unset GIT_INDEX_FILE
+          tag="neo-core-$GITHUB_SHA"
+          if ! git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null; then
+            git push origin "$rev:refs/tags/$tag"
+          fi
+          echo "[NEO Anatomy Core](https://raw.githack.com/$GITHUB_REPOSITORY/$tag/studio/anatomy-core.html)" >> "$GITHUB_STEP_SUMMARY"

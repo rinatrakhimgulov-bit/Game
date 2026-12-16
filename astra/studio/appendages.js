@@ -75,8 +75,17 @@ export function buildAppendageVolumes(input){
  }
  return {recipe:r,volumes,anchors,digits,units:'metres'};
 }
-export function generateAppendage(input){
- const v=buildAppendageVolumes(input),mesh=fuseVolumes(v.volumes,{resolution:v.recipe.resolution,blend:.0015*v.recipe.scale});
+export function generateAppendage(input,claw=0){
+ const v=buildAppendageVolumes(input);
+ if(!Number.isFinite(claw)||claw<0||claw>1)throw Error('Invalid claw');
+ if(claw>0)for(const {points,name} of v.digits){
+  const tip=points.at(-1),prev=points.at(-2),len=Math.hypot(...sub(tip,prev));
+  const mid=tip.map((x,i)=>x+(x-prev[i])*.019*claw/len);
+  const end=mid.map((x,i)=>x+[0,.011,.018][i]*claw);
+  v.volumes.push(taperedCapsule(tip,mid,.005,.0038,name+'_claw'),taperedCapsule(mid,end,.0038,.0016,name+'_point'));
+  v.anchors[name+'_tip']=end;
+ }
+ const mesh=fuseVolumes(v.volumes,{resolution:v.recipe.resolution,blend:.0015*v.recipe.scale});
  mesh.name=v.recipe.side+'_'+v.recipe.kind;
  const audit=auditSurface(mesh);
  return {segments:[mesh],anchors:v.anchors,digits:v.digits,recipe:v.recipe,units:'metres',topology:'implicit-fused-appendage',rigged:false,audit};

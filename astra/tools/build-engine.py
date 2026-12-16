@@ -14,10 +14,10 @@ for folder in ('dist-engine','dist-studio','dist-concept','dist'):
     if p.is_dir():shutil.rmtree(p)
 run(sys.executable,'concept/build.py')
 studio=root/'dist-studio';studio.mkdir()
-for name in ('index.html','digits.html','head.html'):
+for name in ('index.html','digits.html','head.html','anatomy-core.html'):
     shutil.copyfile(root/'studio'/name,studio/name)
 esbuild=root/'node_modules/.bin/esbuild'
-run(esbuild,'studio/studio.js','studio/digits-studio.js','studio/head-studio.js','--bundle','--format=esm','--outdir=dist-studio')
+run(esbuild,'studio/studio.js','studio/core-ui.js','studio/core-worker.js','studio/digits-studio.js','studio/head-studio.js','--bundle','--format=esm','--outdir=dist-studio')
 run(esbuild,'studio/engine-api.js','--bundle','--format=esm','--outfile=dist/authoring.js')
 shutil.copyfile(root/'dist/authoring.js',root/'dist-concept/authoring.js')
 shutil.copytree(root/'dist-concept',out)
@@ -25,6 +25,6 @@ shutil.copytree(studio,out/'studio')
 shutil.copyfile(root/'studio/engine.html',out/'engine.html')
 shutil.copyfile(root/'studio/native-tools.html',out/'native-tools.html')
 shutil.copyfile(root.parent/'factory/native_tools.json',out/'native-tools.json')
-required=['native-tools.html','native-tools.json','engine.html','authoring.js','astra.js','concept.html','concept.js','studio/index.html','studio/digits.html','studio/head.html','environment-ingest-i3.html','cinematic-c5.html','material-scene.html','motion-me2.html','render-core-r1.html']
+required=['studio/anatomy-core.html','studio/core-ui.js','studio/core-worker.js','native-tools.html','native-tools.json','engine.html','authoring.js','astra.js','concept.html','concept.js','studio/index.html','studio/digits.html','studio/head.html','environment-ingest-i3.html','cinematic-c5.html','material-scene.html','motion-me2.html','render-core-r1.html']
 assert all((out/p).is_file() for p in required),'Incomplete unified distribution'
 print(json.dumps({'engine':'U1','distribution':str(out),'required':required,'bytes':sum(p.stat().st_size for p in out.rglob('*') if p.is_file())}))

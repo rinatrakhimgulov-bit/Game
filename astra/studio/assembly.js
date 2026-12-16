@@ -25,27 +25,35 @@ function mapMesh(mesh,name,transform){
 }
 export function generateAssembly(recipe,settings={},detailInput={}){
  const r=normalizeRecipe(recipe),s=normalizeSurfaceSettings(settings),d=normalizeAssemblyDetails(detailInput),H=r.anatomy.height,p=r.anatomy;
- const {base,volumes}=buildBodyVolumes(r,{terminalDetails:true}),anchors={...base.anchors},segments=[],attachments=[];
+ const {base,volumes}=buildBodyVolumes(r,{terminalDetails:true}),anchors={...base.anchors},segments=[];
  const core=fuseVolumes(volumes,{resolution:s.resolution,blend:H*s.blend});core.name='body_core';segments.push(core);
+ return attachExtremities(p,s,d,anchors,segments);
+}
+export function attachExtremities(p,s,d,anchors,segments,options={}){
+ const H=p.height,attachments=[];
  function attach(name,model,origin,target,transform){
   for(const m of model.segments)segments.push(mapMesh(m,name==='head'?m.name:name,transform));
   for(const [k,v] of Object.entries(model.anchors))anchors[name+'_'+k]=transform(v);
   const mapped=transform(origin),error=Math.hypot(...sub(mapped,target));
   attachments.push({name,origin:mapped,target:target.slice(),error});
  }
- const h=generateHead(d.head),o=h.anchors.neck_attachment,target=anchors.neck,scale=(H-target[1])/(bounds(h.segments).max[1]-o[1]);
+ const h=options.head??generateHead(d.head),o=h.anchors.neck_attachment,target=anchors.neck,scale=(H-target[1])/(bounds(h.segments).max[1]-o[1]);
  attach('head',h,o,target,q=>q.map((v,i)=>target[i]+(v-o[i])*scale));
  for(const side of ['L','R']){
   const wrist=anchors[side+'_wrist'],elbow=anchors[side+'_elbow'];
-  const y=unit(sub(wrist,elbow)),x=unit(cross(y,[0,0,1])),z=cross(x,y);
-  const h=generateAppendage({...d.hand,side}),o=h.anchors.attachment;
-  const scale=H*.103*p.hand/(bounds(h.segments).max[1]-o[1]);
-  attach(side+'_hand',h,o,wrist,q=>wrist.map((v,i)=>v+scale*(x[i]*(q[0]-o[0])+y[i]*(q[1]-o[1])+z[i]*(q[2]-o[2]))));
+  const h=options.hands?.[side]??generateAppendage({...d.hand,side},options.claw),o=h.anchors.attachment;
+  const scale=H*.103*p.hand/(options.handSpan??(bounds(h.segments).max[1]-o[1]));
+  attach(side+'_hand',h,o,wrist,handTransform(wrist,elbow,scale,o));
   // Local foot generator's hallux is on signed X; swap side so hallux points medially.
-  const f=generateAppendage({...d.foot,side:side==='L'?'R':'L'}),fo=f.anchors.attachment,ankle=anchors[side+'_ankle'],b=bounds(f.segments);
+  const f=options.feet?.[side]??generateAppendage({...d.foot,side:side==='L'?'R':'L'}),fo=f.anchors.attachment,ankle=anchors[side+'_ankle'],b=bounds(f.segments);
   const xy=ankle[1]/(fo[1]-b.min[1]),sz=H*.135*p.foot/(b.max[2]-b.min[2]);
   attach(side+'_foot',f,fo,ankle,q=>[ankle[0]+(q[0]-fo[0])*sz,ankle[1]+(q[1]-fo[1])*xy,ankle[2]+(q[2]-fo[2])*sz]);
  }
  const audits=segments.map(m=>({name:m.name,...auditSurface(m)})),b=bounds(segments);
  return {segments,anchors,attachments,details:d,surfaceSettings:s,audits,bounds:b,units:'metres',topology:'aligned-modular-assembly',rigged:false,welded:false};
+}
+
+export function handTransform(wrist,elbow,scale,o){
+  const y=unit(sub(wrist,elbow)),x=unit(cross(y,[0,0,1])),z=cross(x,y);
+  return q=>wrist.map((v,i)=>v+scale*(x[i]*(q[0]-o[0])+y[i]*(q[1]-o[1])+z[i]*(q[2]-o[2])));
 }
