@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {composeMotionFace} from '../studio/compose-motion-face.mjs';
+const a=new T.AnimationClip('walk',1.2,[new T.VectorKeyframeTrack('root.position',[0,1.2],[0,0,0,2,0,0])]);
+const b=new T.AnimationClip('react',1.6,[new T.NumberKeyframeTrack('face.morphTargetInfluences',[0,.95,1.6],[0,1,0])]);
+const stored=[...b.tracks[0].times],same=(a,b)=>Math.abs(a-b)<1e-6;
+const c=composeMotionFace(a,b,{offset:.2,speed:2,neutralByTrack:{'face.morphTargetInfluences':[0]}});
+assert(same(c.duration,1.2));assert.equal(c.tracks.length,2);
+assert.deepEqual([...c.tracks[0].times],[...a.tracks[0].times]);assert.deepEqual([...b.tracks[0].times],stored);
+assert(same(c.tracks[1].times[1],.675));
+assert.throws(()=>composeMotionFace(a,b,{offset:.8,speed:1,neutralByTrack:{'face.morphTargetInfluences':[0]}}),/пределы/);
+assert.throws(()=>composeMotionFace(a,a,{offset:0,speed:1}),/лица/);
+assert.throws(()=>composeMotionFace(a,b,{offset:0,speed:2,neutralByTrack:{'face.morphTargetInfluences':[.5]}}),/нейтральном/);
+console.log('NEO_MOTION_FACE_COMPOSE_PASS offsets, untouched body, strict property mask, neutral validation');
