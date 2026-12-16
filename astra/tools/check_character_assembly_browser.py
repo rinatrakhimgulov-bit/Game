@@ -43,7 +43,8 @@ try:
    n,tag=struct.unpack_from('<II',data,12);doc=json.loads(data[20:20+n])
    assert tag==0x4e4f534a and len(doc['skins'])==1
    assert {'body_sway','face__jaw_open_close'}<=set(x['name'] for x in doc['animations'])
-   assert any(m.get('name')=='face__head_skin' and m['primitives'][0].get('targets') for m in doc['meshes'])
+   skin=next(n for n in doc['nodes'] if n.get('name')=='face__head_skin')
+   assert doc['meshes'][skin['mesh']]['primitives'][0].get('targets')
    page.locator('#neo-assembly-back').click()
    print('NEO_CHARACTER_BROWSER_PASS',kind,len(data),flush=True)
   assert not errors,errors
