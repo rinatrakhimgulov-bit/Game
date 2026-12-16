@@ -20,16 +20,18 @@ jobs:
           path: source
           run-id: 49836635234
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Fetch Blender
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install official Blender Python runtime
         run: |
           set -euxo pipefail
-          mkdir -p "$RUNNER_TEMP/blender" output
-          cd "$RUNNER_TEMP/blender"
-          curl -fL --retry 2 https://download.blender.org/release/Blender4.5/blender-4.5.9-linux-x64.tar.xz -o blender.tar.xz
-          tar xf blender.tar.xz
+          mkdir -p output
+          python -m pip install bpy==4.5.3 || python -m pip install bpy==4.5.0
+          python -c 'import bpy; print(bpy.app.version_string)'
       - name: Rig and animate in Blender; export and validate
         run: |
-          "$RUNNER_TEMP/blender/blender-4.5.9-linux-x64/blender" -b --factory-startup --python-exit-code 1 --python research/scavenger-combat/rig.py -- "$GITHUB_WORKSPACE/source/Scavenger-R2.blend" "$GITHUB_WORKSPACE/output"
+          python research/scavenger-combat/rig.py -- "$GITHUB_WORKSPACE/source/Scavenger-R2.blend" "$GITHUB_WORKSPACE/output"
       - name: Bundle self-contained mobile arena
         run: |
           cd research/scavenger-combat
