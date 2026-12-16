@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p output
-          python -m pip install bpy==4.5.3 || python -m pip install bpy==4.5.0
+          python -m pip install --retries 2 bpy==4.5.3 || python -m pip install --retries 2 bpy==4.5.0
           python -c 'import bpy; print(bpy.app.version_string)'
       - name: Rig and animate in Blender; export and validate
         run: |
