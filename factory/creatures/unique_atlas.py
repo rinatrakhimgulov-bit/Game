@@ -203,7 +203,7 @@ def checked_layout(p,t,size=2048):
     raise ValueError("No UV layout meets original gates: "+str(attempts))
 
 
-def bake_skin(p,t,job,rig,out,size=2048):
+def bake_skin(p,t,job,rig,out,size=2048,high_source=None):
     src,faces,uv,stats,pos,valid,conflict=checked_layout(p,t,size)
     yy,xx=np.where(valid)
     albedo=np.zeros((size,size,3),np.uint8)
@@ -220,10 +220,17 @@ def bake_skin(p,t,job,rig,out,size=2048):
         rough[y,x]=np.uint8(np.clip(.82+.18*(fine-.5)+.07*(pores-.5),.55,.97)*255+.5)
     del pos
     normal=None
-    if job['materials'].get('normalProfile')=='bind_microrelief_v1':
+    normal_profile=job['materials'].get('normalProfile')
+    if normal_profile in ('bind_microrelief_v1','sculpt_transfer_v1'):
         mode='area_angle' if job.get('surfaceQuality')=='detail_v1' else 'area'
+        sampler=None
+        if normal_profile=='sculpt_transfer_v1':
+            from .sculpt_transfer import NormalTransfer
+            ensure(high_source is not None,'Missing high sculpt')
+            sampler=NormalTransfer(*high_source,mode=mode)
         normal,normal_stats=bake_normal(p[src],faces,uv*[1,-1]+[0,1],
-                                        source_normals(p,src,faces,mode),size,valid,seed)
+                                        source_normals(p,src,faces,mode),size,valid,seed,sampler=sampler)
+        if sampler is not None: stats.update(sampler.report())
         stats['normalWeighting']=mode
         stats.update(normal_stats)
         ensure(normal_stats['normalDegenerateUV']==0,'Degenerate UV in normal atlas')
@@ -244,7 +251,7 @@ def bake_skin(p,t,job,rig,out,size=2048):
         with Image.open(normal_path) as check:
             ensure(np.array_equal(np.asarray(check.convert('RGB')),normal),'Normal map roundtrip')
         maps['normalMap']='assets/textures/'+leaf
-        stats.update(normalProfile='bind_microrelief_v1',normalBytes=normal_path.stat().st_size,
+        stats.update(normalProfile=normal_profile,normalBytes=normal_path.stat().st_size,
                      normalSha256=hashlib.sha256(normal_path.read_bytes()).hexdigest())
     stats.update(size=size,covered=int(valid.sum()),coverage=float(valid.mean()),
                  conflicts=int(conflict.sum()),paddingTexels=int(rim.sum()),

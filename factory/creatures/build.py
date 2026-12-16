@@ -25,6 +25,10 @@ def checked(job):
         "library" not in job["animation"] or len(job["animation"]) == 1,
         "External clips cannot be rebaked",
     )
+    if job.get("sculptPipeline") == "high_low_v1":
+        ensure(job["materials"].get("atlasProfile") == "skin_unique_v1" and job["materials"].get("normalProfile") == "sculpt_transfer_v1", "High-low pipeline requires unique UV and sculpt normal bake")
+    else:
+        ensure(job["materials"].get("normalProfile") != "sculpt_transfer_v1", "Sculpt bake requires high-low pipeline")
     return Rig(job)
 
 
@@ -42,6 +46,9 @@ def compose(job, work, out, *, studio=None):
     detail = dict(target=28000, step=0.0085) if r.sculpt_profile == "withered_skull_v2" else {}
     if r.surface_quality == "detail_v1":
         detail = dict(target=36000, step=.0085)
+    high_low = job.get("sculptPipeline") == "high_low_v1"
+    if high_low:
+        detail = dict(target=90000, step=.0065)
     if studio:
         points, tri, weights = studio.sculpt(volume, r, detail)
     else:
@@ -50,6 +57,17 @@ def compose(job, work, out, *, studio=None):
         from studio import apply_native_sculpt
         points, report = apply_native_sculpt(points, tri, r, job["studioSculpt"])
         write(out / "studio_sculpt_report.json", report)
+    high_source = None
+    if high_low:
+        from .sculpt_transfer import reduce_sculpt
+        import hashlib
+        high_source = (points.copy(), tri.copy())
+        np.savez_compressed(out / "high_sculpt.npz", p=points, t=tri, w=weights)
+        points, tri, weights, report = reduce_sculpt(points, tri, weights)
+        write(out / "sculpt_transfer_report.json", report)
+        volume.stats.update(finalFaces=len(tri), highLow=report)
+        if studio:
+            studio.body_key = hashlib.sha256(points.astype("<f4").tobytes()+tri.astype("<u4").tobytes()+weights.astype("<f4").tobytes()).hexdigest()
     parts.add("Organic", "skin", points, tri, weights)
     appendages(parts)
     if r.hand_profile in ("articulated_v1","articulated_v2"):
@@ -107,10 +125,12 @@ def compose(job, work, out, *, studio=None):
         shade = color(job["materials"], mat)
         surfaces[alias] = {**(fabric if mat == "cloth" else maps), "tile": True} if mat not in ("glow", "cavity") else {}
         if name == "Organic" and job["materials"].get("atlasProfile") == "skin_unique_v1":
+            def atlas_baker(p,t,job,r,out):
+                return bake_skin(p,t,job,r,out,size=1024 if high_low else 2048,high_source=high_source)
             if studio:
-                src, faces, uv, atlas_maps, atlas_report = studio.atlas(p, t, r, out, bake_skin)
+                src, faces, uv, atlas_maps, atlas_report = studio.atlas(p, t, r, out, atlas_baker)
             else:
-                src, faces, uv, atlas_maps, atlas_report = bake_skin(p,t,job,r,out)
+                src, faces, uv, atlas_maps, atlas_report = atlas_baker(p,t,job,r,out)
             alias = id + "_skin_atlas"
             surfaces[alias] = {**atlas_maps, "tile": False}
             # Atlas already contains absolute sRGB color, avoid double tinting.

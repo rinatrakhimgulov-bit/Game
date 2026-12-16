@@ -49,7 +49,7 @@ def tangent_normal(gradient, n, dpdu, dpdv):
     return unit(np.stack([-slope_u,-slope_v,np.ones_like(slope_u)],axis=-1))
 
 
-def bake_normal(p, faces, uv, normals, size, valid, seed):
+def bake_normal(p, faces, uv, normals, size, valid, seed, sampler=None):
     """Rasterize the exact UV layout used for albedo. Default to neutral.
     No cross-island finite differences; all height samples are in 3D.
     """
@@ -61,7 +61,7 @@ def bake_normal(p, faces, uv, normals, size, valid, seed):
         nonlocal pending,count,max_angle
         if not pending: return
         yy,xx,q,n,du,dv=[np.concatenate(v,axis=0) for v in zip(*pending)]
-        v=tangent_normal(height_gradient(q,seed),n,du,dv)
+        v=tangent_normal(height_gradient(q,seed),n,du,dv) if sampler is None else sampler(q,n,du,dv)
         if not np.isfinite(v).all(): raise ValueError('Nonfinite atlas normal')
         max_angle=max(max_angle,float(np.degrees(np.arccos(np.clip(v[:,2],-1,1))).max()))
         normal[yy,xx]=np.uint8(np.clip(v*.5+.5,0,1)*255+.5)

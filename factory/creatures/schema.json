@@ -188,7 +188,8 @@
         "normalProfile": {
           "enum": [
             "none",
-            "bind_microrelief_v1"
+            "bind_microrelief_v1",
+            "sculpt_transfer_v1"
           ]
         },
         "atlasProfile": {
@@ -245,6 +246,7 @@
       "maxItems": 8,
       "uniqueItems": true
     },
+    "sculptPipeline": {"enum": ["legacy", "high_low_v1"]},
     "portablePBR": {"type": "boolean"},
     "surfaceQuality": {
       "enum": ["legacy", "detail_v1"]

@@ -176,6 +176,7 @@ jobs:
           python factory/tests/surface_quality.py
           python factory/tests/portable_pbr.py
           python factory/tests/projection.py review/archive-tools/projection
+          python factory/tests/sculpt_transfer.py review/archive-tools/sculpt-transfer
           for name in module_fusion external_glb articulated_hand grip_diagnostics grip_fit grip_opposition reference_head head_neck uv_repair normal_atlas; do
             python "factory/tests/${name}.py" 2>&1 | tee "review/archive-tools/${name}.log" || exit $?
           done
