@@ -1,3 +1,4 @@
+import {takeBakedDetail} from './detail-bake-handoff.js';
 import {assembleCharacter,disposeCharacter,exportCharacterGLB,listSockets,readCharacterGLB} from './character-assembly.js';
 
 export function mountCharacterAssembly({download,show,hide,play}){
@@ -92,4 +93,23 @@ export function mountCharacterAssembly({download,show,hide,play}){
   }finally{$('neo-assembly-restore').value='';}
  });
  row();
+ const url=globalThis.location?new URL(location.href):null,token=url?.searchParams.get('baked')??null;
+ if(token!==null){
+  const panel=$('character-assembly');if(panel)panel.open=true;
+  const importDetail=ask(async()=>{
+   try{
+    const file=await takeBakedDetail(token);
+    if(!file)throw Error('Передача уже использована или устарела. Вернитесь к запеканию или откройте сохранённый GLB.');
+    const first=rows.children[0]?.neoPart;
+    if(rows.children.length===1&&first&&!first.file){rows.replaceChildren();index=0;}
+    row(undefined,'',false,file);invalidate();
+    status.textContent='Деталь из запекания загружена. Выберите основу GLB и точку крепления.';
+   }finally{
+    url.searchParams.delete('baked');history.replaceState(history.state,'',url);
+   }
+  });
+  // Lock the file inputs while the pending item is loaded, so a quick selection is not dropped.
+  rig.disabled=true;$('neo-assembly-restore').disabled=true;$('neo-assembly-add').disabled=true;
+  importDetail().finally(()=>{rig.disabled=false;$('neo-assembly-restore').disabled=false;$('neo-assembly-add').disabled=false;});
+ }
 }
