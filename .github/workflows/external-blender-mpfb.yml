@@ -1,0 +1,38 @@
+name: External character benchmark (Blender MPFB R1)
+on:
+  push:
+    branches: [research/external-blender-mpfb-r1]
+    paths:
+      - '.github/workflows/external-blender-mpfb.yml'
+      - 'research/external-blender-mpfb/**'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch official Blender and MakeHuman assets
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/external-r1/assets" output
+          cd "$RUNNER_TEMP/external-r1"
+          curl -fL --retry 2 https://download.blender.org/release/Blender4.5/blender-4.5.9-linux-x64.tar.xz -o blender.tar.xz
+          tar xf blender.tar.xz
+          curl -fL --retry 2 https://files.makehumancommunity.org/plugins/mpfb2-latest.zip -o mpfb.zip
+          curl -fL --retry 2 https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o assets.zip
+          unzip -q assets.zip -d assets
+          sha256sum blender.tar.xz mpfb.zip assets.zip > "$GITHUB_WORKSPACE/output/dependency-sha256.txt"
+      - name: Create and render independent character in Blender
+        run: |
+          "$RUNNER_TEMP/external-r1/blender-4.5.9-linux-x64/blender" -b --factory-startup --python-exit-code 1 --python research/external-blender-mpfb/build_character.py -- "$RUNNER_TEMP/external-r1/mpfb.zip" "$RUNNER_TEMP/external-r1/assets" "$GITHUB_WORKSPACE/output"
+      - name: Publish model, editable scene, renders and measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: External-Blender-MPFB-R1
+          path: output/
+          if-no-files-found: error
+          retention-days: 30
