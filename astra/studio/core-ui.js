@@ -4,6 +4,7 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {recipe,stages,ranges,muscleNames} from './core/frame.js';
 import {frame,skeleton} from './core/frame.js';
 import {styleLabels} from './core/style.js';
+import {FACE_RANGES,FACE_LABELS,normalizeFace} from './cranioface.js';
 import {LABELS} from './recipe.js';
 
 const $=id=>document.getElementById(id);
@@ -14,8 +15,8 @@ const notes=[
   'Меняйте объём групп по отдельности. Включите «Слои», чтобы увидеть мышечные объёмы на каркасе. Выберите группу под моделью для изоляции.',
   'Деформации действуют только на этом этапе. Вернитесь к анатомии для сравнения исходных пропорций.'
 ];
-const groups={anatomy:'Пропорции',posture:'Осанка и суставы',muscles:'Мышечные группы',mutations:'Деформации',bias:'Смещение брюшка мышцы',breadth:'Ширина относительно глубины',style:'Художественная форма NEO'};
-const labels={...LABELS,...styleLabels,upperArm:'Доля плеча в длине руки',femur:'Доля бедра по высоте',clavicleLift:'Подъём плеч',thoracicBend:'Грудной изгиб',lean:'Наклон корпуса',kneeForward:'Вынос колена',elbowFlex:'Сгиб локтя, рад',ribWidth:'Ширина грудной клетки',pelvicTilt:'Смещение таза',
+const groups={anatomy:'Пропорции',posture:'Осанка и суставы',muscles:'Мышечные группы',mutations:'Деформации',bias:'Смещение брюшка мышцы',breadth:'Ширина относительно глубины',style:'Художественная форма NEO',face:'Анатомия головы H1'};
+const labels={...LABELS,...styleLabels,...FACE_LABELS,upperArm:'Доля плеча в длине руки',femur:'Доля бедра по высоте',clavicleLift:'Подъём плеч',thoracicBend:'Грудной изгиб',lean:'Наклон корпуса',kneeForward:'Вынос колена',elbowFlex:'Сгиб локтя, рад',ribWidth:'Ширина грудной клетки',pelvicTilt:'Смещение таза',
   pectoral:'Грудные',deltoid:'Дельты',trapezius:'Трапеции',latissimus:'Широчайшие',rectus:'Прямые живота',oblique:'Косые живота',gluteus:'Ягодичные',quadriceps:'Квадрицепсы',hamstrings:'Задняя группа бедра',calf:'Голени',forearm:'Предплечья',biceps:'Бицепсы',triceps:'Трицепсы',serratus:'Зубчатые',neck:'Шея',
   arms:'Удлинение рук',legs:'Удлинение ног',spine:'Изгиб позвоночника',fingers:'Удлинение пальцев',claws:'Когти',jaw:'Челюсть',growths:'Спинные отростки',hump:'Горб',asymmetry:'Асимметрия рук'};
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,30);
@@ -141,15 +142,16 @@ function settings(){
   $('sculpt-panel').hidden=step<2;
   if(step<2){$('brush-on').checked=false;controls.enabled=true;}
   $('settings').replaceChildren();
-  for(const [group,params] of Object.entries(ranges)){
-    if(['muscles','bias','breadth','style'].includes(group)&&step<2||group==='mutations'&&step<3)continue;
+  for(const [group,params] of Object.entries({...ranges,face:FACE_RANGES})){
+    if(['muscles','bias','breadth','style','face'].includes(group)&&step<2||group==='mutations'&&step<3)continue;
+    if(group==='face')cfg.face=normalizeFace(cfg.face);
     const d=document.createElement('details');d.open=group===['posture','anatomy','muscles','mutations'][step];
     d.innerHTML='<summary>'+groups[group]+'</summary>';
     for(const [key,[lo,hi]] of Object.entries(params)){
       const line=document.createElement('label');line.className='param';
       line.innerHTML=(group==='anatomy'?LABELS[key]:labels[key])+'<output></output><input type="range">';
       const input=line.lastChild,o=line.querySelector('output');
-      Object.assign(input,{min:lo,max:hi,step:.001,value:cfg[group][key],id:group+'-'+key});
+      Object.assign(input,{min:lo,max:hi,step:group==='face'&&key==='enabled'?1:.001,value:cfg[group][key],id:group+'-'+key});
       o.value=input.value;
       input.oninput=()=>{cfg[group][key]=+input.value;o.value=input.value;dirty();};
       d.append(line);

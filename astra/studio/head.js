@@ -3,6 +3,8 @@
 import {ellipsoidVolume} from './appendages.js';
 import {unionVolumes,subtractVolumes} from './volume-csg.js';
 import {fuseVolumes,auditSurface} from './volume-fusion.js';
+import {normalizeFace,buildCranioface} from './cranioface.js';
+export {FACE_RANGES,FACE_LABELS,normalizeFace,generateFaceLayers} from './cranioface.js';
 export const HEAD_PARAMS=Object.freeze({
  height:[.85,1.2,1],craniumWidth:[.8,1.22,1],craniumDepth:[.85,1.2,1],
  jawWidth:[.7,1.3,1],chin:[.7,1.3,1],cheek:[.75,1.3,1],
@@ -15,12 +17,13 @@ export function createHeadRecipe(){return normalizeHeadRecipe({schema:'astra.stu
 export function normalizeHeadRecipe(r){
  if(r?.schema!=='astra.studio.head'||r.version!==1||!Number.isFinite(r.scale)||r.scale<.6||r.scale>1.5||![84,112,144].includes(r.resolution))throw Error('Invalid head recipe');
  const parameters=Object.fromEntries(Object.entries(HEAD_PARAMS).map(([k,[lo,hi]])=>{const v=r.parameters?.[k];if(!Number.isFinite(v)||v<lo||v>hi)throw Error('Invalid parameter '+k);return [k,v];}));
- return {schema:r.schema,version:1,scale:r.scale,resolution:r.resolution,parameters};
+ return {schema:r.schema,version:1,scale:r.scale,resolution:r.resolution,parameters,...(r.face!==undefined?{face:normalizeFace(r.face)}:{})};
 }
 export function buildHeadVolumes(input,form=0){
  if(!Number.isFinite(form)||form<0||form>1)throw Error('Invalid head form');
  const morph=(a,b)=>a+(b-a)*form;
  const r=normalizeHeadRecipe(input),p=r.parameters,S=r.scale,Y=p.height,positive=[],cutters=[],eyes=[],anchors={};
+ if(r.face?.enabled)return buildCranioface(r,r.face);
  const pos=a=>[a[0]*S,a[1]*S*Y,a[2]*S],rad=a=>[a[0]*S,a[1]*S*Y,a[2]*S];
  const ell=(name,c,v)=>ellipsoidVolume(pos(c),rad(v),name);
  const add=(name,c,v)=>positive.push(ell(name,c,v)),cut=(name,c,v)=>cutters.push(ell(name,c,v)),anchor=(name,c)=>anchors[name]=pos(c);

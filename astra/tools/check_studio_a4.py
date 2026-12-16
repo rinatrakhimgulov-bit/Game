@@ -45,6 +45,14 @@ def main():
             assert page.evaluate('astraHead.recipe')==r and page.evaluate('astraHead.model.audits')==audits
             assert not errors,errors
             print('STUDIO_A4_BROWSER',json.dumps({'audits':audits,'glbMeshes':len(doc['meshes']),'recipeRoundTrip':True,'rigged':False}),flush=True)
+            page.locator('#f-enabled').evaluate("el=>{el.value=1;el.dispatchEvent(new Event('input'))}")
+            page.click('#build')
+            page.wait_for_function('astraHead.recipe.face.enabled===1')
+            assert all(a['components']==1 and not a['boundary'] and not a['nonManifold'] and not a['degenerate'] and not a['orientationErrors'] for a in page.evaluate('astraHead.model.audits'))
+            page.screenshot(path=str(out/'H1-face.png'))
+            page.select_option('#layer-view','bones')
+            page.screenshot(path=str(out/'H1-skull.png'))
+            assert not errors,errors
             browser.close()
     finally:server.shutdown()
 if __name__=='__main__':main()

@@ -1,0 +1,11 @@
+{
+  "schema": "neo.anatomy.v1",
+  "stage": "anatomy",
+  "resolution": 156,
+  "face": {
+    "enabled": 1,
+    "zygoma": 1.08,
+    "jawAngle": 1.04,
+    "planes": 0.6
+  }
+}
