@@ -74,6 +74,15 @@ for v in body.data.vertices:
     if shift>.00001:change+=1
     greatest=max(greatest,shift)
 body.data.update()
+# Push only the covered chest area out a few millimetres. Neckline and sleeve ends stay fixed.
+shirt=objects['Shirt']
+for v in shirt.data.vertices:
+    x,y,z=v.co
+    patch=ease((z-1.11)/.11)*ease((1.56-z)/.08)*ease((.235-abs(x))/.06)
+    if patch>0:
+        direction=Vector((x,-0.025+y,0.0))
+        if direction.length>.001:v.co+=direction.normalized()*(.0050*patch)
+shirt.data.update()
 Path('out').mkdir(exist_ok=True)
 # Export the intact hero before adding camera meshes or studio lighting.
 bpy.ops.object.select_all(action='DESELECT')
