@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Боевая лаборатория • Искажение</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="labs.css" />
+  </head>
+  <body data-lab="battle">
+    <header>
+      <a class="brand" href="./">ИСКАЖЕНИЕ</a>
+      <nav><a href="character.html">Герой</a><a href="battle.html" aria-current="page">Бой</a></nav>
+      <span class="dev">R12 / DEV</span>
+    </header>
+    <main class="combat">
+      <div id="stage"><div class="loader">Вход в медкомплекс…</div></div>
+      <div class="top">
+        <div class="location">
+          <select aria-label="Локация" id="location"></select
+          ><span id="turn">Ход 1</span>
+        </div>
+        <div class="health">
+          <article id="hero">
+            <b>Выживший</b>
+            <div class="hp"><i></i><strong></strong></div>
+          </article>
+          <article id="enemy">
+            <b>Искажённый</b>
+            <div class="hp"><i></i><strong></strong></div>
+          </article>
+        </div>
+      </div>
+      <output id="damage" aria-live="polite"></output>
+      <footer>
+        <div class="message"><b id="state" role="status">Подготовка…</b><span id="log"></span></div>
+        <div id="attacks">
+          <button data-hit="up"><span>↑</span>Вверх</button
+          ><button data-hit="center"><span>→</span>Центр</button
+          ><button data-hit="down"><span>↓</span>Вниз</button>
+        </div>
+        <div class="row">
+          <a href="character.html">Экипировка</a><button id="replay" disabled>Повтор ×0,3</button
+          ><button id="new">Новый бой</button>
+        </div>
+      </footer>
+    </main>
+    <script src="astra.js"></script>
+    <script src="lab-core.js"></script>
+    <script type="module" src="labs.js"></script>
+  </body>
+</html>
