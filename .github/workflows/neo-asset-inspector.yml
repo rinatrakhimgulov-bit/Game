@@ -1,0 +1,50 @@
+name: NEO 3D asset inspector
+on:
+  push:
+    branches: [neo/u1-asset-inspector]
+  pull_request:
+    branches: [astra/engine-unified]
+    paths:
+      - 'astra/studio/asset-inspector*'
+      - 'astra/tools/check_asset_inspector_browser.py'
+      - '.github/workflows/neo-asset-inspector.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate GLB report and build NEO
+        run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          node astra/tools/check-asset-inspector.mjs
+          npm run engine --prefix astra
+      - name: Inspect licensed Khronos CesiumMan in Chromium
+        run: |
+          python3 -m pip install playwright==1.51.0 pillow
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+          mkdir -p review/asset
+          base=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/CesiumMan
+          curl --retry 2 -fsSL "$base/glTF-Binary/CesiumMan.glb" -o review/CesiumMan.glb
+          curl --retry 2 -fsSL "$base/LICENSE.md" -o review/asset/CesiumMan-LICENSE.md
+          printf 'Cesium Man — © 2015–2017 Cesium, CC BY 4.0; unmodified sample, screenshots use NEO preview modes.\nSource: %s\n' "$base" > review/asset/CesiumMan-CREDIT.txt
+          python3 astra/tools/check_asset_inspector_browser.py review/asset review/CesiumMan.glb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NEO-Asset-Inspector-Proof
+          path: review/asset/
+          if-no-files-found: warn
