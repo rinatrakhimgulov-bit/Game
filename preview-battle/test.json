@@ -1,0 +1,35 @@
+{
+  "before": {
+    "hero": 100,
+    "enemy": 100,
+    "phase": "choose",
+    "turn": 0,
+    "outcome": null,
+    "heroBones": 53,
+    "enemyClips": [
+      "ClawAttack",
+      "Death",
+      "HeavyAttack",
+      "HitReact",
+      "Idle",
+      "Walk"
+    ]
+  },
+  "after": {
+    "hero": 87,
+    "enemy": 78,
+    "phase": "choose",
+    "turn": 1,
+    "outcome": null,
+    "heroBones": 53,
+    "enemyClips": [
+      "ClawAttack",
+      "Death",
+      "HeavyAttack",
+      "HitReact",
+      "Idle",
+      "Walk"
+    ]
+  },
+  "errors": []
+}
