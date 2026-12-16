@@ -1,0 +1,81 @@
+name: Publish isolated test battle
+on:
+  push:
+    branches: [research/scavenger-battle-browser]
+    paths:
+      - 'research/scavenger-combat/battle*'
+      - '.github/workflows/test-battle-browser.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Scavenger-Combat-R4
+          path: enemy-source
+          run-id: 49861676944
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16997312041
+          path: hero-source
+          run-id: 49793960737
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Bundle existing models and browser game
+        run: |
+          set -eux
+          mkdir -p preview-battle
+          cp "$(find enemy-source -name Scavenger-Combat.glb -print -quit)" preview-battle/scavenger.glb
+          cp "$(find hero-source -name character.glb -print -quit)" preview-battle/hero.glb
+          cp research/scavenger-combat/battle.html preview-battle/index.html
+          cd research/scavenger-combat
+          npm install --no-audit --no-fund three@0.180.0 esbuild playwright
+          npx esbuild battle.mjs --bundle --format=esm --minify --outfile=../../preview-battle/battle.js
+      - name: Browser smoke test
+        run: |
+          cd research/scavenger-combat
+          npx playwright install chromium
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import {createServer} from 'node:http';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const root=path.resolve('../../preview-battle');
+          const server=createServer((req,res)=>{let p=path.join(root,req.url==='/'?'index.html':req.url);res.setHeader('Content-Type',p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'text/javascript':'model/gltf-binary');fs.createReadStream(p).on('error',()=>{res.statusCode=404;res.end()}).pipe(res)});
+          await new Promise(r=>server.listen(8765,'127.0.0.1',r));
+          let browser;
+          try {
+            browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            const page=await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:1});
+            const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+            await page.goto('http://127.0.0.1:8765');await page.waitForFunction(()=>window.__battle?.ready,{timeout:60000});
+            await page.evaluate(()=>window.__battle.manual());
+            const before=await page.evaluate(()=>window.__battle.state());
+            await page.locator('[data-hit="1"]').click();
+            await page.evaluate(()=>{for(let i=0;i<80;i++)window.__battle.step(1/30)});
+            const after=await page.evaluate(()=>window.__battle.state());
+            if(!(before.heroBones>=50&&before.enemyClips.length===6&&after.hero<100&&after.enemy<100&&after.phase==='choose'&&!errors.length))throw Error(JSON.stringify({before,after,errors}));
+            await page.screenshot({path:root+'/test.png'});
+            fs.writeFileSync(root+'/test.json',JSON.stringify({before,after,errors},null,2));
+            console.log(JSON.stringify({before,after,errors}));
+          }finally{await browser?.close();server.close()}
+          JS
+      - name: Publish only this preview branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f preview-battle/
+          git commit -m "Publish tested isolated battle preview"
+          git push origin HEAD:research/scavenger-battle-browser
+          git rev-parse HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Test-Battle-Browser
+          path: preview-battle/
+          if-no-files-found: warn
