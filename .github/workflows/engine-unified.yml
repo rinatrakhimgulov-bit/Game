@@ -60,7 +60,7 @@ jobs:
         run: |
           cd astra
           node tools/check-image-import.mjs
-          for f in tools/check-studio-a{1,2,3,4,5}.mjs tools/check-core.mjs tools/check-core-sculpt.mjs tools/check-skin-light.mjs tools/check-sculpt.mjs tools/check-environment-{ingest,surfaces,layers}.mjs tools/check-material-m{1,2,3,4}.mjs tools/check-material-device-pair.mjs tools/check-cinematic-{grade,bloom,exposure}.mjs tools/check-device-review.mjs tools/check-motion-me2.mjs tools/check-render-core.mjs tools/check-step-path.mjs; do node "$f" || exit $?; done
+          for f in tools/check-studio-a{1,2,3,4,5}.mjs tools/check-core.mjs tools/check-core-style.mjs tools/check-core-sculpt.mjs tools/check-skin-light.mjs tools/check-sculpt.mjs tools/check-environment-{ingest,surfaces,layers}.mjs tools/check-material-m{1,2,3,4}.mjs tools/check-material-device-pair.mjs tools/check-cinematic-{grade,bloom,exposure}.mjs tools/check-device-review.mjs tools/check-motion-me2.mjs tools/check-render-core.mjs tools/check-step-path.mjs; do node "$f" || exit $?; done
       - name: Browser prerequisites
         run: |
           python3 -m pip install playwright==1.51.0 pillow
@@ -73,8 +73,8 @@ jobs:
           python3 astra/tools/check_studio_a3.py review/digits
           python3 astra/tools/check_studio_a4.py review/head
           python3 astra/tools/check_s61.py review/concept
-          python3 astra/tools/check_skin_light.py review/skin
           python3 astra/tools/check_anatomy_core.py review/anatomy-core
+          python3 astra/tools/check_skin_light.py review/skin
       - name: Environment and persistent-source regression
         run: |
           python3 astra/tools/check_environment_ingest.py review/ingest

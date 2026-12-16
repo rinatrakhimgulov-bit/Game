@@ -17,44 +17,47 @@ export function normalizeHeadRecipe(r){
  const parameters=Object.fromEntries(Object.entries(HEAD_PARAMS).map(([k,[lo,hi]])=>{const v=r.parameters?.[k];if(!Number.isFinite(v)||v<lo||v>hi)throw Error('Invalid parameter '+k);return [k,v];}));
  return {schema:r.schema,version:1,scale:r.scale,resolution:r.resolution,parameters};
 }
-export function buildHeadVolumes(input){
+export function buildHeadVolumes(input,form=0){
+ if(!Number.isFinite(form)||form<0||form>1)throw Error('Invalid head form');
+ const morph=(a,b)=>a+(b-a)*form;
  const r=normalizeHeadRecipe(input),p=r.parameters,S=r.scale,Y=p.height,positive=[],cutters=[],eyes=[],anchors={};
  const pos=a=>[a[0]*S,a[1]*S*Y,a[2]*S],rad=a=>[a[0]*S,a[1]*S*Y,a[2]*S];
  const ell=(name,c,v)=>ellipsoidVolume(pos(c),rad(v),name);
  const add=(name,c,v)=>positive.push(ell(name,c,v)),cut=(name,c,v)=>cutters.push(ell(name,c,v)),anchor=(name,c)=>anchors[name]=pos(c);
  add('cranium',[0,.142,-.010],[.073*p.craniumWidth,.094,.084*p.craniumDepth]);
- add('midface',[0,.102,.030],[.062*p.craniumWidth,.064,.052]);
- add('mandible',[0,.053,.019],[.056*p.jawWidth,.047,.060]);
- add('chin',[0,.026,.057],[.035*p.chin,.025,.025]);
+ add('midface',[0,morph(.102,.112),morph(.030,.015)],[morph(.062,.060)*p.craniumWidth,morph(.064,.061),morph(.052,.061)]);
+ add('mandible',[0,morph(.053,.057),morph(.019,.006)],[morph(.056,.050)*p.jawWidth,.047,.060]);
+ add('chin',[0,morph(.026,.029),morph(.057,.044)],[morph(.035,.032)*p.chin,morph(.025,.022),morph(.025,.021)]);
  add('neck_attachment',[0,.012,-.015],[.039,.028,.039]);
- anchor('neck_attachment',[0,0,-.015]);anchor('chin',[0,.024,.078]);
- const nx=.035*p.eyeSpacing,ey=.139,ez=.075,er=.012*p.eyeSize;
+ anchor('neck_attachment',[0,0,-.015]);anchor('chin',[0,.024,morph(.078,.064)]);
+ const nx=.035*p.eyeSpacing,ey=.139,ez=morph(.075,.061),er=.012*p.eyeSize;
  for(const sign of [-1,1]){
   const side=sign<0?'L':'R';
-  add(side+'_cheek',[sign*.046,.110,.041],[.027*p.cheek,.030,.037]);
-  add(side+'_brow',[sign*nx,.160,.057],[.027,.013*p.brow,.028]);
+  add(side+'_cheek',[sign*morph(.046,.039),morph(.110,.114),morph(.041,.023)],[morph(.027,.025)*p.cheek,.030,morph(.037,.045)]);
+  add(side+'_brow',[sign*nx,morph(.160,.155),morph(.057,.039)],[morph(.027,.030),morph(.013,.010)*p.brow,morph(.028,.036)]);
   const c=[sign*nx,ey,ez];
-  cut(side+'_orbit',[sign*nx,ey,ez+.009],[er*1.52,er*1.24,er*2.00]);
+  cut(side+'_orbit',[sign*nx,ey,ez+morph(.009,.013)],[er*morph(1.52,1.65),er*morph(1.24,1.15),er*morph(2,1.8)]);
+  if(form>0)cut(side+'_buccal',[sign*.047,.079,.080],[.018,.020,.019*form]);
   eyes.push({name:side+'_eye',volume:ell(side+'_eye',c,[er,er,er])});
   anchor(side+'_eye_center',c);
   add(side+'_ear',[sign*.069*p.craniumWidth,.112,-.010],[.013*p.earSize,.032*p.earSize,.021*p.earSize]);
   cut(side+'_ear_concha',[sign*.077*p.craniumWidth,.113,.002],[.006*p.earSize,.017*p.earSize,.012*p.earSize]);
   anchor(side+'_ear',[sign*.069*p.craniumWidth,.112,-.010]);
-  add(side+'_nose_wing',[sign*.010*p.noseWidth,.094,.081],[.012*p.noseWidth,.010,.012]);
+  add(side+'_nose_wing',[sign*.010*p.noseWidth,.094,morph(.081,.071)],[morph(.012,.009)*p.noseWidth,morph(.010,.008),morph(.012,.010)]);
  }
- add('nose_bridge',[0,.130,.074],[.010*p.noseWidth,.029*p.noseLength,.014*p.noseProjection]);
- add('nose_tip',[0,.099,.085+.009*p.noseProjection],[.013*p.noseWidth,.013*p.noseLength,.016*p.noseProjection]);
- anchor('nose_tip',[0,.099,.085+.025*p.noseProjection]);
+ add('nose_bridge',[0,morph(.130,.122),morph(.074,.064)],[.010*p.noseWidth,.029*p.noseLength,.014*p.noseProjection]);
+ add('nose_tip',[0,.099,morph(.085,.074)+.009*p.noseProjection],[morph(.013,.011)*p.noseWidth,.013*p.noseLength,.016*p.noseProjection]);
+ anchor('nose_tip',[0,.099,morph(.085,.074)+.025*p.noseProjection]);
  const mw=.027*p.mouthWidth,lv=p.lipVolume;
- add('upper_lip',[0,.067,.074],[mw,.007*lv,.011*lv]);
- add('lower_lip',[0,.054,.074],[mw*.94,.008*lv,.011*lv]);
- cut('mouth_groove',[0,.061,.084],[mw*.91,.0025,.010]);
- anchor('mouth_L',[-mw,.061,.077]);anchor('mouth_R',[mw,.061,.077]);
- const skin=subtractVolumes(unionVolumes(positive,.003*S,'head_union'),cutters,.0008*S,'head_skin');
+ add('upper_lip',[0,.067,morph(.074,.060)],[mw,morph(.007,.005)*lv,morph(.011,.009)*lv]);
+ add('lower_lip',[0,.054,morph(.074,.060)],[mw*.94,morph(.008,.006)*lv,morph(.011,.009)*lv]);
+ cut('mouth_groove',[0,.061,morph(.084,.069)],[mw*.91,.0025,.010]);
+ anchor('mouth_L',[-mw,.061,morph(.077,.063)]);anchor('mouth_R',[mw,.061,morph(.077,.063)]);
+ const skin=subtractVolumes(unionVolumes(positive,morph(.003,.007)*S,'head_union'),cutters,.0008*S,'head_skin');
  return {recipe:r,skin,eyes,anchors,units:'metres'};
 }
-export function generateHead(input){
- const h=buildHeadVolumes(input),mesh=fuseVolumes([h.skin],{resolution:h.recipe.resolution,blend:0});mesh.name='head_skin';
+export function generateHead(input,form=0){
+ const h=buildHeadVolumes(input,form),mesh=fuseVolumes([h.skin],{resolution:h.recipe.resolution,blend:0});mesh.name='head_skin';
  const eyes=h.eyes.map(e=>{const m=fuseVolumes([e.volume],{resolution:32,blend:0});m.name=e.name;return m;});
  const audits=[mesh,...eyes].map(m=>({name:m.name,...auditSurface(m)}));
  return {segments:[mesh,...eyes],anchors:h.anchors,recipe:h.recipe,units:'metres',topology:'implicit-head-plus-eyes',rigged:false,audits};

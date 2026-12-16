@@ -1,0 +1,12 @@
+{
+  "schema": "neo.anatomy.v1",
+  "stage": "anatomy",
+  "resolution": 156,
+  "style": {
+    "planes": 0.6,
+    "definition": 0.65,
+    "taper": 0.65,
+    "landmarks": 0.55,
+    "faceStyle": 0.65
+  }
+}

@@ -3,6 +3,7 @@ import {handTransform} from '../assembly.js';
 import {createRecipe, normalizeRecipe, PARAMS} from '../recipe.js';
 import {sweep} from '../anatomy.js';
 import {normalizeSculpt} from './sculpt.js';
+import {styleRanges} from './style.js';
 
 export const stages=['skeleton','volume','anatomy','mutant'];
 export const posture={
@@ -17,7 +18,7 @@ const bias=Object.fromEntries(muscleNames.map(k=>[k,[-.27,.27,0]]));
 const breadth=Object.fromEntries(muscleNames.map(k=>[k,[.72,1.35,1]]));
 export const mutations={arms:[0,.42,.23],legs:[0,.24,.055],spine:[0,.16,.09],fingers:[0,.25,.2],
   claws:[0,1,.75],jaw:[0,.3,.23],growths:[0,1,.7],hump:[0,1,.73],asymmetry:[-.24,.24,.12]};
-export const ranges={anatomy:PARAMS,posture,muscles,mutations,bias,breadth};
+export const ranges={anatomy:PARAMS,posture,muscles,mutations,bias,breadth,style:styleRanges};
 export function recipe(input={}){
   if(!input || Array.isArray(input)||typeof input!=='object'||
     (input.schema!==undefined&&input.schema!=='neo.anatomy.v1'))throw Error('Нужен проект neo.anatomy.v1');

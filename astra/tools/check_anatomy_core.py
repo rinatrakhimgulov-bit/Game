@@ -34,6 +34,12 @@ def check(page, url, out):
             page.uncheck('#bones')
             page.uncheck('#balance')
             page.select_option('#focus','')
+    page.locator('#settings details').filter(has_text='Художественная форма NEO').locator('summary').click()
+    page.locator('#style-faceStyle').evaluate("el=>{el.value=.6;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+    page.click('#apply')
+    page.wait_for_selector('body[data-ready="mutant"]')
+    assert not page.inner_text('#warning')
+    page.screenshot(path=str(out/'stylized-mutant.png'))
     for button in ['export','save']:
         with page.expect_download() as dl:
             page.click('#'+button)
@@ -42,7 +48,8 @@ def check(page, url, out):
         if button=='export':
             assert path.read_bytes()[:4]==b'glTF'
         else:
-            assert json.loads(path.read_text())['stage']=='mutant'
+            saved=json.loads(path.read_text())
+            assert saved['stage']=='mutant' and saved['style']['faceStyle']==.6
             page.click('#skeleton')
             page.wait_for_selector('body[data-ready="skeleton"]')
             page.set_input_files('#load',path)
