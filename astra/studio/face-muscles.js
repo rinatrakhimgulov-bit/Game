@@ -35,28 +35,28 @@ export function attachToBone(field,seed,direction,span){
 }
 // A continuous tapered fascicle with elliptical sections in a local frame.
 // Smooth quadratic path, sampling independent of display mesh resolution.
-function fascicle(name,a,b,c,normal,width,depth,scale){
- const pts=Array.from({length:13},(_,i)=>{const t=i/12;return add(add(mul(a,(1-t)**2),mul(b,2*t*(1-t))),mul(c,t*t));});
- const radii=pts.map((_,i)=>.24+.76*Math.sin(Math.PI*i/12)**.65);
- const segments=pts.slice(1).map((b,i)=>{
-  const a=pts[i],d=sub(b,a),L=len(d),axis=unit(d),u=unit(cross(axis,normal)),v=cross(axis,u);
-  return {a,axis,u,v,L,r0:radii[i],r1:radii[i+1]};
- });
- const pad=Math.max(width,depth)*scale*1.6;
- return {name,min:[0,1,2].map(k=>Math.min(...pts.map(p=>p[k]))-pad),max:[0,1,2].map(k=>Math.max(...pts.map(p=>p[k]))+pad),
- distance(x,y,z){let best=Infinity;const p=[x,y,z];for(const s of segments){
-  const q=sub(p,s.a),ax=dot(q,s.axis),t=clamp(ax/s.L,0,1),r=lerp(s.r0,s.r1,t)*scale,w=width*r,h=depth*r;
-  const d=(Math.hypot(dot(q,s.u)/w,dot(q,s.v)/h,(ax-t*s.L)/Math.min(w,h))-1)*Math.min(w,h);
-  best=Math.min(best,d);
- }return best;}};
+function sweepPath(name,points,normal,width,depth,scale,closed=false){
+ // The indexed rings follow the path tangent, preserving slender tendon tips.
+ const sides=24,positions=[],indices=[],uv=[],N=points.length;
+ for(let j=0;j<N;j++){
+  const t=j/(N-1),center=points[j];
+  const axis=unit(sub(points[closed?(j+1)%N:Math.min(N-1,j+1)],points[closed?(j+N-1)%N:Math.max(0,j-1)]));
+  const u=unit(cross(axis,normal)),v=cross(axis,u);
+  const r=(closed?1:.16+.84*Math.sin(Math.PI*t)**.65)*scale;
+  for(let i=0;i<sides;i++){const phi=2*Math.PI*i/sides;positions.push(...add(center,add(mul(u,width*r*Math.cos(phi)),mul(v,depth*r*Math.sin(phi)))));uv.push(i/sides,t);}
+ }
+ for(let j=0;j<(closed?N:N-1);j++)for(let i=0;i<sides;i++){const x=j*sides+i,y=j*sides+(i+1)%sides,z=((j+1)%N)*sides+i,w=((j+1)%N)*sides+(i+1)%sides;indices.push(x,y,z,y,w,z);}
+ if(!closed)for(const j of [0,N-1]){const n=positions.length/3;positions.push(...points[j]);uv.push(.5,j/(N-1));for(let i=0;i<sides;i++){const x=j*sides+i,y=j*sides+(i+1)%sides;indices.push(n,...(j===0?[y,x]:[x,y]));}}
+ return {name,mesh:{name,positions,indices,uv}};
 }
-// Sphincters use a continuous oval ring, not disconnected spheres.
-function sphincter(name,c,rx,ry,w,h,scale){
- const pad=Math.max(w,h)*scale*1.5;
- return {name,min:[c[0]-rx-pad,c[1]-ry-pad,c[2]-pad],max:[c[0]+rx+pad,c[1]+ry+pad,c[2]+pad],distance(x,y,z){
-  x-=c[0];y-=c[1];z-=c[2];const t=Math.atan2(y/ry,x/rx);
-  return (Math.hypot((x-rx*Math.cos(t))/(w*scale),(y-ry*Math.sin(t))/(w*scale),z/(h*scale))-1)*Math.min(w,h)*scale;
- }};
+function fascicle(name,a,b,c,normal,width,depth,scale,follow){
+ const points=Array.from({length:33},(_,i)=>{const t=i/32,p=add(add(mul(a,(1-t)**2),mul(b,2*t*(1-t))),mul(c,t*t));return follow?follow(p,t):p;});
+ return sweepPath(name,points,normal,width,depth,scale);
+}
+// Closed muscles follow orbital and oral curves, with independent lower-lip motion.
+function sphincter(name,c,rx,ry,w,h,scale,follow){
+ const pts=Array.from({length:64},(_,i)=>{const t=2*Math.PI*i/64,p=add(c,[rx*Math.cos(t),ry*Math.sin(t),0]);return follow?follow(p,t):p;});
+ return sweepPath(name,pts,[0,0,1],w,h,scale,true);
 }
 export function buildFacialTissue(r,input=r.tissue){
  const cfg=normalizeTissue(input),s=buildSkull(r),h=buildCranioface(r,r.face),S=r.scale,Y=r.parameters.height;
@@ -67,7 +67,15 @@ export function buildFacialTissue(r,input=r.tissue){
  const insert=(name,group,origin,mid,end,normal,w,d,originType,endType)=>{
   const target=endType==='mandible'?rotate(end):endType==='soft-lower'?mix(end,rotate(end),.72):endType==='soft-corner'?mix(end,rotate(end),.32):end;
   const control=add(mid,mul(sub(target,end),.45));
-  items.push({name,group,volume:fascicle(name,origin,control,target,normal,w*S,d*S,cfg[group])});
+  // The temporalis and frontalis run over the cranial surface, not straight
+  // through the vault. Fade toward the exact origins and moving insertion.
+  const follow=['temporalis','forehead'].includes(group)?(p,t)=>{
+   if(t===0||t===1||group==='temporalis'&&t>.82)return p;
+   try{const surface=bind(s.upper,p,normal),weight=Math.sin(Math.PI*t)**.6*(group==='temporalis'?clamp((.82-t)/.18,0,1):1);
+    const offset=add(surface,mul(normal,d*S*.60));return mix(p,offset,weight);
+   }catch{return p;}
+  }:null;
+  items.push({name,group,volume:fascicle(name,origin,control,target,normal,w*S,d*S,cfg[group],follow)});
   links.push({name,group,origin,insertion:target,restInsertion:end,originType,insertionType:endType,originResidual:originType==='upper'?Math.abs(s.upper.distance(...origin)):originType==='lower'?Math.abs(s.lower.distance(...origin)):null,
    restInsertionResidual:endType==='mandible'?Math.abs(s.lower.distance(...end)):null});
  };
@@ -99,16 +107,16 @@ export function buildFacialTissue(r,input=r.tissue){
   const fr=upper(P(.026,.200,.025),front),brow=add(h.anchors[side+'_brow'],pt([0,.003,.004]));
   insert(side+'_frontalis','forehead',fr,add(mix(fr,brow,.5),P(.004,0,.008)),brow,front,.011,.0023,'upper','soft');
   const center=add(eye,pt([0,0,.011])),er=.012*r.parameters.eyeSize;
-  items.push({name:side+'_orbicularis_oculi',group:'orbit',volume:sphincter(side+'_orbicularis_oculi',center,er*1.55*S,er*1.30*S*Y,.0035*S,.0025*S,cfg.orbit)});
+  items.push({name:side+'_orbicularis_oculi',group:'orbit',volume:sphincter(side+'_orbicularis_oculi',center,er*1.55*S,er*1.30*S*Y,.0035*S,.0025*S,cfg.orbit,p=>{try{const q=bind(h.skin,p,front);return [p[0],p[1],clamp(q[2]-.002*S,p[2]-.009*S,p[2]+.009*S)];}catch{return p;}})});
  }
- const mc=mix(mouth,rotate(mouth),angle? .28:0);
- items.push({name:'orbicularis_oris',group:'mouth',volume:sphincter('orbicularis_oris',mc,.030*r.parameters.mouthWidth*S,.009*S*Y,.0035*S,.0032*S,cfg.mouth)});
+ const oralFollow=(p,t)=>{const y=Math.sin(t),w=y>=0?.32*(1-y):.32-.60*y;return mix(p,rotate(p),w);};
+ items.push({name:'orbicularis_oris',group:'mouth',volume:sphincter('orbicularis_oris',mouth,.030*r.parameters.mouthWidth*S,.009*S*Y,.0035*S,.0032*S,cfg.mouth,oralFollow)});
  return {recipe:cfg,items,links,anchors:a,skull:s,skin:h.skin};
 }
 export function generateFacialTissue(r,input=r.tissue,{includeSkull=true}={}){
  const b=buildFacialTissue(r,input),segments=[],audits=[];
  for(const item of b.items){
-  const m=fuseVolumes([item.volume],{resolution:44,blend:0});m.name=item.name;m.tissueGroup=item.group;segments.push(m);audits.push({name:m.name,...auditSurface(m)});
+  const m=item.volume.mesh;m.name=item.name;m.tissueGroup=item.group;segments.push(m);audits.push({name:m.name,...auditSurface(m)});
  }
  // Coverage audit of neutral H1 skin. Not a signed-distance thickness measure.
  // Positive field values identify samples beyond the old surface.

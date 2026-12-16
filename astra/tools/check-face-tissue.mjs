@@ -11,7 +11,7 @@ assert(neutral.links.every(m=>(m.originResidual===null||m.originResidual<1e-6)&&
 const opened=generateFacialTissue({...r,skull:{jawOpen:24}},undefined,{includeSkull:false});
 assert(opened.audits.every(valid));
 const n=neutral.links.find(m=>m.name==='R_masseter'),o=opened.links.find(m=>m.name==='R_masseter');
-assert.deepEqual(n.origin,o.origin);assert(o.insertion[1]<n.insertion[1]);
+assert.deepEqual(n.origin,o.origin);assert(o.insertion[2]<n.insertion[2]);assert(Math.abs(Math.hypot(n.insertion[1]-.101,n.insertion[2]+.029)-Math.hypot(o.insertion[1]-.101,o.insertion[2]+.029))<1e-10);
 const variant=generateFacialTissue({...r,face:{enabled:1,jawAngle:1.04,zygoma:1.06},tissue:{masseter:1.2,cheek:.8}},undefined,{includeSkull:false});
 assert(variant.audits.every(valid),JSON.stringify(variant.audits.filter(a=>!valid(a))));
 assert.deepEqual(generateHead(r).segments,generateHead({...r,tissue:{masseter:1.2}}).segments);
