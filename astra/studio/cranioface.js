@@ -23,19 +23,34 @@ export function normalizeFace(input={}){
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
-const smooth=t=>t*t*(3-2*t);
+// Shape-preserving cubic Hermite derivatives. A continuous first derivative
+// removes the artificial horizontal terraces of independent smoothsteps.
+function slopes(xs,ys){
+ const h=xs.slice(1).map((x,i)=>x-xs[i]),d=h.map((x,i)=>(ys[i+1]-ys[i])/x);
+ const m=[d[0]];
+ for(let i=1;i<ys.length-1;i++){
+  const a=d[i-1],b=d[i];
+  m.push(a*b<=0?0:3*(h[i]+h[i-1])/((2*h[i]+h[i-1])/a+(h[i]+2*h[i-1])/b));
+ }
+ m.push(d.at(-1));return m;
+}
+function curve(xs,ys){
+ const m=slopes(xs,ys);
+ return (i,t)=>{const h=xs[i+1]-xs[i],t2=t*t,t3=t2*t;
+  return (2*t3-3*t2+1)*ys[i]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*ys[i+1]+(t3-t2)*h*m[i+1];};
+}
 // Continuous cross-section field: each row [height, halfwidth, rear, front].
 // Smooth interpolation avoids disconnected ellipsoid lobes at jaw and forehead.
 // Signed field is approximate, not an exact signed distance.
 function loft(rows,planes,name){
  const min=[-Math.max(...rows.map(r=>r[1])),rows[0][0],Math.min(...rows.map(r=>r[2]))];
  const max=[-min[0],rows.at(-1)[0],Math.max(...rows.map(r=>r[3]))];
+ const xs=rows.map(r=>r[0]),width=curve(xs,rows.map(r=>r[1]**2)),center=curve(xs,rows.map(r=>(r[2]+r[3])*.5)),depth2=curve(xs,rows.map(r=>((r[3]-r[2])*.5)**2));
  return {name,min,max,distance(x,y,z){
   const yy=clamp(y,min[1],max[1]);let i=0;
   while(i<rows.length-2&&yy>rows[i+1][0])i++;
-  const a=rows[i],b=rows[i+1],t=smooth((yy-a[0])/(b[0]-a[0]));
-  const w=lerp(a[1],b[1],t),back=lerp(a[2],b[2],t),front=lerp(a[3],b[3],t);
-  const mid=(front+back)*.5,depth=(front-back)*.5,exponent=2+planes*.65;
+  const t=(yy-xs[i])/(xs[i+1]-xs[i]);
+  const w=Math.sqrt(Math.max(1e-10,width(i,t))),mid=center(i,t),depth=Math.sqrt(Math.max(1e-10,depth2(i,t))),exponent=2+planes*.65;
   const u=Math.abs(x/w),v=Math.abs((z-mid)/depth);
   const radial=((u**exponent+v**exponent)**(1/exponent)-1)*Math.min(w,depth);
   const cap=Math.max(min[1]-y,y-max[1]);
@@ -64,7 +79,7 @@ export function buildCranioface(r,input){
  [.182,.067*W,-.082*D,.066*q.forehead],
  [.204,.056*W,-.070*D,.055*q.forehead],
  [.225,.035*W,-.050*D,.036],
- [.241,.006*W,-.014,.003]
+ [.244,.0008*W,-.006,-.004]
  ];
  const skinCore=loft(rows.map(x=>row(...x)),q.planes,'facial_envelope');
  const skullRows=rows.slice(4).map(([y,w,b,f])=>row(y,w*.88,b*.90,f*.85));
@@ -73,8 +88,8 @@ export function buildCranioface(r,input){
  const add=(n,c,rad)=>positive.push(vol(n,c,rad));
  const cut=(n,c,rad)=>cutters.push(vol(n,c,rad));
  const mark=(n,v)=>anchors[n]=pt(v);
- const nx=.035*p.eyeSpacing,ey=.139,ez=.058+(1-q.orbitalDepth)*.018,er=.012*p.eyeSize;
- mark('neck_attachment',[0,0,-.015]);mark('chin',[0,.023,.056*q.chinDepth]);mark('vertex',[0,vault(.241),-.005]);
+ const nx=.035*p.eyeSpacing,ey=.139,ez=.050+(1-q.orbitalDepth)*.018,er=.012*p.eyeSize;
+ mark('neck_attachment',[0,0,-.015]);mark('chin',[0,.023,.056*q.chinDepth]);mark('vertex',[0,vault(.244),-.005]);
  mark('jaw_pivot',[0,.092,-.018]);mark('nasion',[0,.148,.064]);mark('subnasale',[0,.088,.083]);
  const mw=.029*p.mouthWidth,lipZ=.065*q.muzzle;
  for(const sign of [-1,1]){
@@ -85,19 +100,19 @@ export function buildCranioface(r,input){
   mark(side+'_eye_center',eye);mark(side+'_zygoma',zyg);mark(side+'_gonion',gon);mark(side+'_condyle',condyle);
   mark(side+'_inner_canthus',[x(nx-er*.93),ey,ez+.009]);mark(side+'_outer_canthus',[x(nx+er*.93),ey,ez+.008]);
   mark(side+'_brow',[x(nx),.156,.064]);
-  skullPositive.push(vol(side+'_zygomatic_bone',zyg,[.016,.016,.029]));
+  skullPositive.push(vol(side+'_zygomatic_bone',[zyg[0]*.91,zyg[1],zyg[2]-.009],[.014,.014,.025]));
   skullCuts.push(vol(side+'_bony_orbit',[x(nx),ey,ez+.010],[er*1.65,er*1.45,.035]));
   jaw.push(beam(side+'_ramus',condyle,gon,.012,.014),beam(side+'_mandible',gon,[x(.015*p.chin),.030,.038*q.chinDepth],.014,.012));
   // Broad muscle envelopes under the continuous surface, rather than exposed balls.
   const mass=vol(side+'_masseter',[x(.045*J),.079,.006],[.014*q.masseter,.030,.028]);
-  const cheek=vol(side+'_buccal',[x(.044*W),.104,.037],[.022*q.cheekFat,.025,.032]);
+  const cheek=vol(side+'_buccal',[x(.039*W),.104,.031],[.022*q.cheekFat,.028,.031]);
   muscleVolumes.push(mass,cheek);
   positive.push(mass,cheek);
-  add(side+'_malar',zyg,[.019,.019,.034]);
+  add(side+'_malar',[zyg[0]*.90,zyg[1],zyg[2]-.006],[.019,.020,.030]);
   add(side+'_supraorbital',[x(nx),.157,.041],[.027,.011*q.browRidge,.034*p.brow]);
   // Socket opening starts within the orbital volume and extends through the
   // external surface; globe remains a separate mesh. No eyelid rig yet.
-  cut(side+'_orbit',[x(nx),ey,ez+.013],[er*1.16,er*.78*q.lidOpening,.025]);
+  cut(side+'_orbit',[x(nx),ey,ez+.018],[er*1.09,er*.69*q.lidOpening,.025]);
   eyes.push({name:side+'_eye',volume:vol(side+'_eye',eye,[er,er,er])});
   const ear=[x(.069*W*q.earProjection),.111,-.013];
   add(side+'_ear',ear,[.013*p.earSize,.030*p.earSize,.020*p.earSize]);
@@ -107,8 +122,8 @@ export function buildCranioface(r,input){
   mark('mouth_'+side,[x(mw),.062,lipZ]);
  }
  add('nasal_bridge',[0,.124,.065],[.010*p.noseWidth,.028*p.noseLength,.014*p.noseProjection*q.bridge]);
- const tip=.078+.010*p.noseProjection*q.nasalTip;
- add('nasal_tip',[0,.099,tip],[.011*p.noseWidth,.012,.015*p.noseProjection*q.nasalTip]);mark('nose_tip',[0,.099,tip+.015*p.noseProjection*q.nasalTip]);
+ const tip=.073+.010*p.noseProjection*q.nasalTip;
+ add('nasal_tip',[0,.099,tip],[.010*p.noseWidth,.011,.013*p.noseProjection*q.nasalTip]);mark('nose_tip',[0,.099,tip+.015*p.noseProjection*q.nasalTip]);
  add('orbicularis_muzzle',[0,.061,lipZ-.008],[mw*1.12,.021,.015]);
  add('upper_lip',[0,.067,lipZ+.004],[mw,.006*p.lipVolume*q.lipShape,.011]);
  add('lower_lip',[0,.056,lipZ+.004],[mw*.94,.007*p.lipVolume*q.lipShape,.010]);
