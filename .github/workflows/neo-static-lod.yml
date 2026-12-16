@@ -18,3 +18,18 @@ jobs:
       - run: npm ci --prefix astra
       - name: Static LOD GLB round trip
         run: node astra/tools/check-static-lod.mjs fixture.glb
+      - name: Static LOD browser page and downloaded GLB
+        run: |
+          mkdir -p lod-review
+          cp astra/studio/static-lod.html lod-review/
+          astra/node_modules/.bin/esbuild astra/studio/static-lod-ui.js --bundle --format=esm --outfile=lod-review/static-lod-ui.js
+          python3 -m pip install playwright==1.51.0
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+          python3 astra/tools/check_static_lod_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NEO-static-LOD-proof
+          path: |
+            lod-review/*.png
+            lod-review/*.glb
