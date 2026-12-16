@@ -1,7 +1,7 @@
-name: Scavenger combat R3
+name: Scavenger combat R4
 on:
   push:
-    branches: [research/scavenger-combat-r3]
+    branches: [research/scavenger-combat-r4]
     paths:
       - 'research/scavenger-combat/**'
       - '.github/workflows/scavenger-combat-r3.yml'
@@ -49,12 +49,11 @@ jobs:
           npx playwright install chromium
           node test-arena.mjs ../../output
           cd ../../output
-          ffmpeg -y -hide_banner -loglevel error -framerate 10 -i frames/%03d.png -c:v libx264 -pix_fmt yuv420p -crf 21 Arena-demo.mp4
-          rm -rf frames
+          if command -v ffmpeg; then ffmpeg -y -hide_banner -loglevel error -framerate 10 -i frames/%03d.png -c:v libx264 -pix_fmt yuv420p -crf 21 Arena-demo.mp4; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Scavenger-Combat-R3
+          name: Scavenger-Combat-R4
           path: output/
           if-no-files-found: warn
           retention-days: 30
