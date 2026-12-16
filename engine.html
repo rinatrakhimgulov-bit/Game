@@ -1,0 +1,20 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Astra Engine Unified U1</title><link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}body{margin:0;color:#e3eaed;background:#0d141d;font:15px system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:24px}header{border-bottom:1px solid #344650;padding-bottom:18px;margin-bottom:20px}h1{margin:0;color:#7ecbc3;font-size:26px;letter-spacing:.08em}p{color:#93a9b5;line-height:1.55}h2{font-size:15px;color:#7ecbc3}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:22px}a{display:block;color:#e3eaed;text-decoration:none;background:#182630;border:1px solid #344650;border-radius:12px;padding:15px;min-height:84px}a:hover{border-color:#7ecbc3}a small{display:block;color:#93a9b5;margin-top:8px}a strong{font-size:15px}#api{font-size:13px;color:#93a9b5}.experimental{border-style:dashed}
+</style></head><body><main><header><h1>ASTRA ENGINE U1</h1><p>Единая среда разработки. Модульные инструменты и исходный графический движок. Без установки контента в игру.</p><div id="api" role="status">Проверка API…</div></header>
+<h2>Character Studio</h2><section>
+<a href="studio/anatomy-core.html"><strong>NEO · Anatomy Core</strong><small>Каркас, объёмы, мышцы и деформации</small></a>
+<a href="studio/index.html"><strong>Анатомия и поверхности</strong><small>Параметрическая геометрия A1–A2 · сборка A5 · цельная анатомия A6</small></a>
+<a href="studio/digits.html"><strong>Кисти и стопы</strong><small>Генерация деталей A3</small></a>
+<a href="studio/head.html"><strong>Голова и лицо</strong><small>Параметрические формы A4</small></a><a href="studio/head.html#character-assembly"><strong>Сборка персонажа</strong><small>Скелет, сменные GLB-детали и экспорт анимации</small></a>
+<a href="concept.html"><strong>Character Studio S6.1</strong><small>Редактирование и проверка существующих ресурсов, материалы и экспорт</small></a>
+<a href="character.html"><strong>Примерочная</strong><small>Нативные модели и экипировка</small></a>
+</section><h2>Environment & Render Studio</h2><section>
+<a href="environment-ingest-i3.html"><strong>Конструктор окружения I3</strong><small>Импорт, глубина, слои, зоны воды, свет</small></a>
+<a href="environment.html"><strong>Пространство и атмосфера</strong><small>A1–A12, геометрия, освещение, погода</small></a>
+<a href="cinematic-c5.html"><strong>Cinematic C5</strong><small>Цвет, свечение, экспозиция, фокус</small></a>
+<a href="material-scene.html"><strong>Material Studio M5</strong><small>Влажность, загрязнение, микрорельеф</small></a><a href="studio/detail-bake.html"><strong>Запекание рельефа</strong><small>Детальный GLB → игровая сетка → normal map</small></a>
+<a href="motion-me2.html"><strong>Motion ME2</strong><small>Дыхание и опорные коррекции</small></a>
+<a href="motion-runtime.html"><strong>Runtime Motion Audit</strong><small>Контроль фактического рендера движения</small></a>
+<a class="experimental" href="render-core-r1.html"><strong>Render Core R1 · эксперимент</strong><small>Профилирование и replay. Известная ошибка исходного теста восстановления; не подтверждён как рабочий профиль.</small></a>
+</section><h2>Нативные инструменты</h2><section><a href="native-tools.html"><strong>Исследовательская мастерская</strong><small>Хват, обратная кинематика, контакт, аудит анатомии · локальный Python</small></a></section><p>Нативные Python-инструменты W1, H1, S1–S6 и исследования доступны в исходниках. Общая сборка не означает автоматическую совместимость статической геометрии A1–A4 с игровым ригом.</p></main>
+<script type="module">import * as api from './authoring.js';document.getElementById('api').textContent='API '+api.engineAuthoringVersion+' · '+Object.keys(api).filter(k=>k!=='engineAuthoringVersion').length+' групп инструментов';window.astraAuthoring=api;</script></body></html>
