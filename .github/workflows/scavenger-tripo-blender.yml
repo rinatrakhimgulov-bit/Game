@@ -1,0 +1,35 @@
+name: Scavenger Tripo Blender audit
+on:
+  push:
+    branches: [research/scavenger-tripo-blender-r1]
+    paths:
+      - 'research/scavenger-tripo-blender/**'
+      - '.github/workflows/scavenger-tripo-blender.yml'
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Blender and immutable original
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/scavenger" output
+          cd "$RUNNER_TEMP/scavenger"
+          curl -fL --retry 2 https://download.blender.org/release/Blender4.5/blender-4.5.9-linux-x64.tar.xz -o blender.tar.xz
+          tar xf blender.tar.xz
+          curl -fL --retry 2 'https://d2ol7oe51mr4n9.cloudfront.net/user_3NH0D4qQzzU8PCr8FuUzupnoLps/93efddfe-31f2-433c-97d8-8679fe7e574f.glb' -o original.glb
+          echo '685531604e35bd2e0039ddd64ef3fe4662dd7724ab798b32b4b3abaab17f5ccf  original.glb' | sha256sum -c
+      - name: Clean model and render before and after
+        run: |
+          "$RUNNER_TEMP/scavenger/blender-4.5.9-linux-x64/blender" -b --factory-startup --python-exit-code 1 --python research/scavenger-tripo-blender/cleanup.py -- "$RUNNER_TEMP/scavenger/original.glb" "$GITHUB_WORKSPACE/output"
+      - name: Upload evidence and edited copy
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Scavenger-Tripo-Blender-R1
+          path: output/
+          if-no-files-found: warn
+          retention-days: 30
