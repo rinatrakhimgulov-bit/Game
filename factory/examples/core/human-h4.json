@@ -1,0 +1,11 @@
+{
+  "schema": "neo.anatomy.v1",
+  "stage": "anatomy",
+  "resolution": 156,
+  "face": {
+    "enabled": 1
+  },
+  "fit": {
+    "enabled": 1
+  }
+}

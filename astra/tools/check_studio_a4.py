@@ -53,6 +53,17 @@ def main():
             page.select_option('#layer-view','bones')
             page.screenshot(path=str(out/'H1-skull.png'))
             assert not errors,errors
+            page.locator('#fit-enabled').evaluate("el=>{el.value=1;el.dispatchEvent(new Event('input'))}")
+            page.click('#build')
+            page.wait_for_function('astraHead.recipe.fit.enabled===1 && astraHead.model.fitReport.adjusted>0')
+            page.screenshot(path=str(out/'H4-face.png'))
+            with page.expect_download(timeout=120000) as dl:page.click('#save-morphs')
+            dl.value.save_as(out/'H4-morphs.glb')
+            data=(out/'H4-morphs.glb').read_bytes()
+            size,kind=struct.unpack_from('<II',data,12)
+            doc=json.loads(data[20:20+size])
+            assert kind==0x4e4f534a and len(doc['meshes'][0]['primitives'][0]['targets'])==8
+            assert not errors,errors
             browser.close()
     finally:server.shutdown()
 if __name__=='__main__':main()

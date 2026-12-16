@@ -7,6 +7,8 @@ import {normalizeFace,buildCranioface} from './cranioface.js';
 import {normalizeSkull} from './skull.js';
 export {normalizeSkull,generateSkull,SKULL_RANGES,SKULL_LABELS} from './skull.js';
 import {normalizeTissue} from './face-muscles.js';
+import {normalizeFit,normalizePose,buildFittedHead,poseHead} from './head-fit.js';
+export {normalizeFit,normalizePose,FIT_RANGES,FIT_LABELS,POSE_RANGES,POSE_LABELS,faceMorphTargets} from './head-fit.js';
 export {normalizeTissue,generateFacialTissue,TISSUE_RANGES,TISSUE_LABELS} from './face-muscles.js';
 export {FACE_RANGES,FACE_LABELS,normalizeFace,generateFaceLayers} from './cranioface.js';
 export const HEAD_PARAMS=Object.freeze({
@@ -21,12 +23,13 @@ export function createHeadRecipe(){return normalizeHeadRecipe({schema:'astra.stu
 export function normalizeHeadRecipe(r){
  if(r?.schema!=='astra.studio.head'||r.version!==1||!Number.isFinite(r.scale)||r.scale<.6||r.scale>1.5||![84,112,144].includes(r.resolution))throw Error('Invalid head recipe');
  const parameters=Object.fromEntries(Object.entries(HEAD_PARAMS).map(([k,[lo,hi]])=>{const v=r.parameters?.[k];if(!Number.isFinite(v)||v<lo||v>hi)throw Error('Invalid parameter '+k);return [k,v];}));
- return {schema:r.schema,version:1,scale:r.scale,resolution:r.resolution,parameters,...(r.face!==undefined?{face:normalizeFace(r.face)}:{}),...(r.skull!==undefined?{skull:normalizeSkull(r.skull)}:{}),...(r.tissue!==undefined?{tissue:normalizeTissue(r.tissue)}:{})};
+ return {schema:r.schema,version:1,scale:r.scale,resolution:r.resolution,parameters,...(r.face!==undefined?{face:normalizeFace(r.face)}:{}),...(r.skull!==undefined?{skull:normalizeSkull(r.skull)}:{}),...(r.tissue!==undefined?{tissue:normalizeTissue(r.tissue)}:{}),...(r.fit!==undefined?{fit:normalizeFit(r.fit)}:{}),...(r.pose!==undefined?{pose:normalizePose(r.pose)}:{})};
 }
 export function buildHeadVolumes(input,form=0){
  if(!Number.isFinite(form)||form<0||form>1)throw Error('Invalid head form');
  const morph=(a,b)=>a+(b-a)*form;
  const r=normalizeHeadRecipe(input),p=r.parameters,S=r.scale,Y=p.height,positive=[],cutters=[],eyes=[],anchors={};
+ if(r.fit?.enabled)return buildFittedHead(r);
  if(r.face?.enabled)return buildCranioface(r,r.face);
  const pos=a=>[a[0]*S,a[1]*S*Y,a[2]*S],rad=a=>[a[0]*S,a[1]*S*Y,a[2]*S];
  const ell=(name,c,v)=>ellipsoidVolume(pos(c),rad(v),name);
@@ -64,8 +67,9 @@ export function buildHeadVolumes(input,form=0){
  return {recipe:r,skin,eyes,anchors,units:'metres'};
 }
 export function generateHead(input,form=0){
- const h=buildHeadVolumes(input,form),mesh=fuseVolumes([h.skin],{resolution:h.recipe.resolution,blend:0});mesh.name='head_skin';
+ const h=buildHeadVolumes(input,form);let mesh=fuseVolumes([h.skin],{resolution:h.recipe.resolution,blend:0});mesh.name='head_skin';
+ if(h.recipe.fit?.enabled)mesh=poseHead(mesh,h.recipe,h.anchors);
  const eyes=h.eyes.map(e=>{const m=fuseVolumes([e.volume],{resolution:32,blend:0});m.name=e.name;return m;});
  const audits=[mesh,...eyes].map(m=>({name:m.name,...auditSurface(m)}));
- return {segments:[mesh,...eyes],anchors:h.anchors,recipe:h.recipe,units:'metres',topology:'implicit-head-plus-eyes',rigged:false,audits};
+ return {segments:[mesh,...eyes],anchors:h.anchors,recipe:h.recipe,units:'metres',topology:'implicit-head-plus-eyes',rigged:false,audits,...(h.fitReport?{fitReport:h.fitReport}:{})};
 }

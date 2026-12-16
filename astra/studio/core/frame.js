@@ -5,6 +5,7 @@ import {sweep} from '../anatomy.js';
 import {normalizeSculpt} from './sculpt.js';
 import {styleRanges} from './style.js';
 import {FACE_RANGES,normalizeFace} from '../cranioface.js';
+import {normalizeFit} from '../head-fit.js';
 
 export const stages=['skeleton','volume','anatomy','mutant'];
 export const posture={
@@ -23,7 +24,7 @@ export const ranges={anatomy:PARAMS,posture,muscles,mutations,bias,breadth,style
 export function recipe(input={}){
   if(!input || Array.isArray(input)||typeof input!=='object'||
     (input.schema!==undefined&&input.schema!=='neo.anatomy.v1'))throw Error('Нужен проект neo.anatomy.v1');
-  for(const key of Object.keys(input))if(!['schema','stage','resolution','sculpt','face',...Object.keys(ranges)].includes(key))throw Error('Неизвестный параметр '+key);
+  for(const key of Object.keys(input))if(!['schema','stage','resolution','sculpt','face','fit',...Object.keys(ranges)].includes(key))throw Error('Неизвестный параметр '+key);
   const out={schema:'neo.anatomy.v1',stage:input.stage??'anatomy',resolution:input.resolution??116};
   if(!stages.includes(out.stage)||![88,116,156,196].includes(out.resolution))throw Error('Недопустимый этап или разрешение');
   for(const [group,fields] of Object.entries(ranges)){
@@ -40,6 +41,7 @@ export function recipe(input={}){
   out.anatomy=normalizeRecipe({...createRecipe(),anatomy:out.anatomy}).anatomy;
   if(input.sculpt!==undefined)out.sculpt=normalizeSculpt(input.sculpt);
   if(input.face!==undefined)out.face=normalizeFace(input.face);
+  if(input.fit!==undefined)out.fit=normalizeFit(input.fit);
   return out;
 }
 export const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);

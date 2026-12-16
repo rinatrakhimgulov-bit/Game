@@ -132,9 +132,10 @@ export function createGenerator(){
     d.head.parameters.jawWidth=d.head.parameters.chin=1+m.jaw;
     d.head.parameters=stylizedFace(d.head.parameters,style,cfg.stage==='mutant');
     if(cfg.face?.enabled&&['anatomy','mutant'].includes(cfg.stage))d.head.face=cfg.face;
+    if(cfg.fit?.enabled&&['anatomy','mutant'].includes(cfg.stage))d.head.fit=cfg.fit;
     d.hand=handDetails(m);
     const options={handSpan,claw:m.claws,hands:{},feet:{},
-      head:use('head',JSON.stringify([d.head.parameters,style.faceStyle,d.head.face]),()=>generateHead(d.head,style.faceStyle))};
+      head:use('head',JSON.stringify([d.head.parameters,style.faceStyle,d.head.face,d.head.fit]),()=>generateHead(d.head,style.faceStyle))};
     for(const [side] of sides){
       options.hands[side]=use(side+'h',[m.claws,m.fingers].join(),()=>generateAppendage({...d.hand,side},m.claws));
       options.feet[side]=use(side+'f',0,()=>generateAppendage({...d.foot,side:side==='L'?'R':'L'}));
