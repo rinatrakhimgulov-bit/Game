@@ -1,0 +1,44 @@
+name: NEO static LOD verification
+on:
+  push:
+    branches: [neo/u1-animation-notifies]
+  pull_request:
+    branches: [astra/engine-unified]
+    paths:
+      - 'astra/studio/static-lod*'
+      - 'astra/studio/vendor/meshoptimizer-v1.0/**'
+      - 'astra/tools/check_static_lod_browser.py'
+      - '.github/workflows/neo-static-lod.yml'
+permissions:
+  contents: read
+jobs:
+  lod:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build cumulative NEO U1
+        run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          npm run engine --prefix astra
+      - name: Static LOD GLB round trip
+        run: node astra/tools/check-static-lod.mjs fixture.glb
+      - name: Static LOD browser page and downloaded GLB
+        run: |
+          mkdir -p lod-review
+          python3 -m pip install playwright==1.51.0
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+          python3 astra/tools/check_static_lod_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NEO-static-LOD-proof
+          path: |
+            lod-review/*.png
+            lod-review/*.glb
