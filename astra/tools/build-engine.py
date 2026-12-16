@@ -21,6 +21,8 @@ run(esbuild,'studio/studio.js','studio/core-ui.js','studio/core-worker.js','stud
 run(esbuild,'studio/engine-api.js','--bundle','--format=esm','--outfile=dist/authoring.js')
 shutil.copyfile(root/'dist/authoring.js',root/'dist-concept/authoring.js')
 shutil.copytree(root/'dist-concept',out)
+shutil.copyfile(root/'tools/neo_blender_module_export.py',studio/'neo_blender_module_export.py')
+shutil.copyfile(root.parent/'docs/NEO_CHARACTER_ASSEMBLY.md',studio/'NEO_CHARACTER_ASSEMBLY.md')
 shutil.copytree(studio,out/'studio')
 shutil.copyfile(root/'studio/engine.html',out/'engine.html')
 shutil.copyfile(root/'studio/native-tools.html',out/'native-tools.html')

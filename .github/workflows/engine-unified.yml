@@ -61,6 +61,18 @@ jobs:
           cd astra
           node tools/check-image-import.mjs
           for f in tools/check-studio-a{1,2,3,4,5}.mjs tools/check-core.mjs tools/check-core-style.mjs tools/check-cranioface.mjs tools/check-skull.mjs tools/check-face-tissue.mjs tools/check-head-fit.mjs tools/check-core-sculpt.mjs tools/check-skin-light.mjs tools/check-sculpt.mjs tools/check-environment-{ingest,surfaces,layers}.mjs tools/check-material-m{1,2,3,4}.mjs tools/check-material-device-pair.mjs tools/check-cinematic-{grade,bloom,exposure}.mjs tools/check-device-review.mjs tools/check-motion-me2.mjs tools/check-render-core.mjs tools/check-step-path.mjs; do node "$f" || exit $?; done
+      - name: Dot facial animation and modular character GLB round trips
+        run: |
+          cd astra
+          mkdir -p ../review/character-pipeline/heads ../review/character-pipeline/assembled
+          node tools/check-head-expression.mjs
+          node tools/check-head-jaw.mjs
+          node tools/check-head-jaw-glb.mjs ../review/character-pipeline/heads
+          mv ../review/character-pipeline/heads/human.glb ../review/character-pipeline/heads/human-head.glb
+          mv ../review/character-pipeline/heads/creature.glb ../review/character-pipeline/heads/creature-head.glb
+          node tools/check-character-assembly.mjs ../review/character-pipeline/heads/human-head.glb ../review/character-pipeline/heads/creature-head.glb ../review/character-pipeline/assembled
+          node tools/check-character-assembly-ui.mjs ../review/character-pipeline/assembled ../review/character-pipeline/heads
+          python3 -m py_compile tools/neo_blender_module_export.py tools/check-neo-blender-module.py tools/check-neo-blender-roundtrip.py
       - name: Browser prerequisites
         run: |
           python3 -m pip install playwright==1.51.0 pillow
@@ -72,6 +84,7 @@ jobs:
           python3 astra/tools/check_studio_a2.py review/body
           python3 astra/tools/check_studio_a3.py review/digits
           python3 astra/tools/check_studio_a4.py review/head
+          python3 astra/tools/check_character_assembly_browser.py review/character-pipeline
           python3 astra/tools/check_s61.py review/concept
           python3 astra/tools/check_anatomy_core.py review/anatomy-core
           python3 astra/tools/check_skin_light.py review/skin
