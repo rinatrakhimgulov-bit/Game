@@ -1,0 +1,8 @@
+# NEO A7: reference projection production stage
+Native CPU companion integrated through the existing workshop CLI. Reuses unique xatlas layout, glTF mesh reader and portable PBR export, no new dependency or game installation.
+1. Make a creature with materials.atlasProfile=skin_unique_v1 (no vertex colour multiplication).
+2. python factory/workshop.py project-texture views MODEL.glb --mesh Organic --out views
+3. Supply matching unlit RGBA PNG colour views for the calibrated depth templates, with exact framing. No perspective changes, baked lighting, or hidden anatomy in the images.
+4. python factory/workshop.py project-texture bake MODEL.glb views/views.json --out projected --size 1024
+Outputs projected.glb (original geometry, rig, other materials preserved), textures_projection.png, coverage.png, report.json. Default coverage gate 80%; missing regions have explicit neutral fallback and mask. Ten orthographic directions including diagonals/top/bottom. Depth occlusion, normal-facing weights, linear RGB blending and UV padding. Source hashes recorded. Optional matching atlas normal.png and roughness.png supplied by caller using --maps-dir.
+Limitations: geometry must already have suitable nonoverlapping UVs and supported GLB structure; only selected mesh occludes itself, no clothing/other mesh occlusion. Nearest sampling and finite depth tolerance; no automatic registration, de-lighting, image generation, cross-view harmonization or full PBR inference. No new anatomy or retopology in this increment. Synthetic calibrated views prove transfer, not visual quality. Real art input required for artistic validation. Atlas cache now includes paintProfile and surfaceQuality to prevent reuse across material/normal settings.

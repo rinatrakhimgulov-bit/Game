@@ -178,6 +178,7 @@ class Studio:
         # Only the skin tint / normal mode, seed and bind coordinates enter bake_skin.
         materials = self.job["materials"]
         deps = [self.body_key, self.job["id"], materials.get("skin"), materials.get("normalProfile"),
+                materials.get("paintProfile"), self.job.get("surfaceQuality"),
                 self.job["seed"], rig.heads.tolist()]
         folder = self.cache.step("atlas", deps, compute)
         data = load(folder/"maps.json")
