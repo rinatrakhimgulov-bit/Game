@@ -117,16 +117,49 @@ actions.append(make("HitReact",[(1,{},zero),(6,{"Chest":(0,-15,-9),"Spine":(0,-8
 actions.append(make("Walk",[(1,{"Thigh.L":(0,-12,0),"Thigh.R":(0,12,0),"UpperArm.L":(0,11,0),"UpperArm.R":(0,-11,0)},zero),(9,{"Shin.R":(0,-18,0),"Thigh.L":(0,4,0)},(0,0,.015)),(17,{"Thigh.L":(0,12,0),"Thigh.R":(0,-12,0),"UpperArm.L":(0,-11,0),"UpperArm.R":(0,11,0)},zero),(25,{"Shin.L":(0,-18,0),"Thigh.R":(0,4,0)},(0,0,.015)),(33,{"Thigh.L":(0,-12,0),"Thigh.R":(0,12,0),"UpperArm.L":(0,11,0),"UpperArm.R":(0,-11,0)},zero)]))
 actions.append(make("Death",[(1,{},zero),(12,{"Spine":(0,12,0),"Chest":(0,20,0),"Head":(0,17,0),"UpperArm.L":(-10,14,0),"UpperArm.R":(10,14,0),"Thigh.L":(0,-12,0),"Thigh.R":(0,-12,0),"Shin.L":(0,22,0),"Shin.R":(0,22,0)},(-.12,0,-.10)),(25,{"Pelvis":(0,50,0),"Spine":(0,20,0),"Chest":(0,10,8),"Head":(0,15,0),"UpperArm.L":(-15,-20,0),"UpperArm.R":(15,-20,0),"Thigh.L":(0,-35,0),"Thigh.R":(0,-35,0),"Shin.L":(0,60,0),"Shin.R":(0,60,0)},(-.10,0,-.30)),(48,{"Pelvis":(0,78,0),"Spine":(0,12,0),"Chest":(0,3,8),"Head":(0,6,0),"UpperArm.L":(-12,-14,0),"UpperArm.R":(12,-14,0),"Thigh.L":(0,-50,0),"Thigh.R":(0,-50,0),"Shin.L":(0,60,0),"Shin.R":(0,60,0)},(-.05,0,-.47))]))
 scene.render.fps=30
-# Per-frame grounding correction using evaluated skinned mesh, including intermediate poses.
-for a in actions:
- rig.animation_data.action=a
- for f in range(int(a.frame_range[0]),int(a.frame_range[1])+1):
-  scene.frame_set(f);bpy.context.view_layer.update()
-  dg=bpy.context.evaluated_depsgraph_get();ev=mesh.evaluated_get(dg)
-  z=min((ev.matrix_world@v.co).z for v in ev.data.vertices)
+# Choose a single deformation-safe motion scale per clip from actual Blender evaluations.
+# Retain global root pitch/translation; attenuate local articulation only. Then ground and bake.
+base_lengths=np.linalg.norm(V[edges[:,0]]-V[edges[:,1]],axis=1); valid_edges=base_lengths>1e-5
+scales={}
+def evaluated_positions():
+ bpy.context.view_layer.update()
+ dg=bpy.context.evaluated_depsgraph_get();ev=mesh.evaluated_get(dg)
+ buf=np.empty(len(V)*3,dtype=np.float32);ev.data.vertices.foreach_get("co",buf)
+ return buf.reshape(-1,3)
+for action in actions:
+ rig.animation_data.action=action
+ frames=list(range(int(action.frame_range[0]),int(action.frame_range[1])+1))
+ saved={}
+ for frame in frames:
+  scene.frame_set(frame)
+  saved[frame]=({pb.name:pb.rotation_quaternion.copy() for pb in pbs},pbs["Root"].location.copy())
+ def set_sample(frame,scale):
+  scene.frame_set(frame)
+  rotations,location=saved[frame]
+  for pb in pbs:
+   q=rotations[pb.name]
+   pb.rotation_quaternion=q if pb.name=="Root" else Quaternion().slerp(q,scale)
+  pbs["Root"].location=location
+  return evaluated_positions()
+ accepted=None
+ for scale in [1.,.80,.64,.50,.40,.32,.25,.20,.15,.10,.05]:
+  worst=0.
+  for frame in frames:
+   vv=set_sample(frame,scale)
+   ratio=np.linalg.norm(vv[edges[:,0]]-vv[edges[:,1]],axis=1)[valid_edges]/base_lengths[valid_edges]
+   worst=max(worst,float(np.percentile(ratio,99)))
+   if worst>=1.43:break
+  if worst<1.43:
+   accepted=scale;break
+ assert accepted is not None,(action.name,"no safe articulation amplitude")
+ scales[action.name]={"local_motion_scale":accepted,"pre_grounding_p99":worst}
+ for frame in frames:
+  vv=set_sample(frame,accepted)
   root=pbs["Root"]
-  correction=root.bone.matrix_local.to_3x3().inverted()@Vector((0,0,-z))
-  root.location+=correction;root.keyframe_insert(data_path="location",frame=f,group="Root")
+  correction=root.bone.matrix_local.to_3x3().inverted()@Vector((0,0,-float(vv[:,2].min())))
+  root.location+=correction
+  for pb in pbs:pb.keyframe_insert(data_path="rotation_quaternion",frame=frame,group=pb.name)
+  root.keyframe_insert(data_path="location",frame=frame,group="Root")
 # Validate actual evaluated skinned deformation for every action at representative frames.
 checks={}
 for a in actions:
@@ -154,5 +187,5 @@ bpy.ops.wm.save_as_mainfile(filepath=str(out/"Scavenger-Combat.blend"))
 raw=(out/"Scavenger-Combat.glb").read_bytes();n,t=struct.unpack_from("<II",raw,12);j=json.loads(raw[20:20+n])
 exported=[a["name"] for a in j.get("animations",[])];assert set(a.name for a in actions)<=set(exported),exported
 assert len(j.get("skins",[]))==1 and len(j["skins"][0]["joints"])>=20
-report={"blender":bpy.app.version_string,"source_sha256":hashlib.sha256(src.read_bytes()).hexdigest(),"vertices":len(V),"triangles":len(mesh.data.polygons),"bones":len(arm.bones),"weighted_vertices":int(np.count_nonzero(A.sum(axis=1)>0)),"max_influences":int((A>0).sum(axis=1).max()),"exported_animations":exported,"checks":checks,"limitations":"Hand-fitted asymmetric combat-pose rig, grouped claws, FK animation. No individual finger rig, IK foot lock, cloth simulation or production retopology."}
+report={"blender":bpy.app.version_string,"source_sha256":hashlib.sha256(src.read_bytes()).hexdigest(),"vertices":len(V),"triangles":len(mesh.data.polygons),"bones":len(arm.bones),"weighted_vertices":int(np.count_nonzero(A.sum(axis=1)>0)),"max_influences":int((A>0).sum(axis=1).max()),"exported_animations":exported,"checks":checks,"deformation_scale":scales,"limitations":"Hand-fitted asymmetric combat-pose rig, grouped claws, FK animation. No individual finger rig, IK foot lock, cloth simulation or production retopology."}
 (out/"rig-report.json").write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
