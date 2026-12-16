@@ -115,6 +115,7 @@ export function buildCranioface(r,input){
  cut('mouth_line',[0,.0615,lipZ+.016],[mw*.91,.0024,.019]);
  const skin=subtractVolumes(unionVolumes(positive,.006*S,'face_skin'),cutters,.0007*S,'head_skin');
  const skull=subtractVolumes(unionVolumes(skullPositive,.003*S,'cranium'),skullCuts,.0005*S,'skull_envelope');
+ jaw.push(beam('mandibular_symphysis',[-.015*p.chin,.030,.038*q.chinDepth],[.015*p.chin,.030,.038*q.chinDepth],.012,.012));
  const mandible=unionVolumes(jaw,.004*S,'mandible_envelope');
  return {recipe:r,skin,eyes,anchors,units:'metres',diagnostic:{skull,mandible,muscleVolumes}};
 }
