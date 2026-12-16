@@ -1,0 +1,65 @@
+name: Scavenger combat R4
+on:
+  push:
+    branches: [research/scavenger-combat-r4]
+    paths:
+      - 'research/scavenger-combat/**'
+      - '.github/workflows/scavenger-combat-r4.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Scavenger-Tripo-Blender-R2
+          path: source
+          run-id: 49836635234
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install official Blender Python runtime
+        run: |
+          set -euxo pipefail
+          mkdir -p output
+          python -m pip install --retries 2 bpy==4.5.3 || python -m pip install --retries 2 bpy==4.5.0
+          python -c 'import bpy; print(bpy.app.version_string)'
+      - name: Rig and animate in Blender; export and validate
+        run: |
+          python research/scavenger-combat/rig.py -- "$GITHUB_WORKSPACE/source/Scavenger-R2.blend" "$GITHUB_WORKSPACE/output"
+      - name: Bundle self-contained mobile arena
+        run: |
+          cd research/scavenger-combat
+          npm install --no-audit --no-fund three@0.180.0 esbuild playwright
+          npx esbuild arena.mjs --bundle --format=esm --minify --outfile=arena-bundle.js
+          python3 - <<'PY'
+          import base64,pathlib
+          p=pathlib.Path('../../output')
+          s=pathlib.Path('arena-template.html').read_text().replace('__GLB__',base64.b64encode((p/'Scavenger-Combat.glb').read_bytes()).decode()).replace('__JS__',pathlib.Path('arena-bundle.js').read_text().replace('</script','<\\/script'))
+          (p/'Arena.html').write_text(s)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Scavenger-Combat-R4-build
+          path: output/
+          retention-days: 30
+      - name: Browser test and rendered arena footage
+        run: |
+          cd research/scavenger-combat
+          npx playwright install chromium
+          node test-arena.mjs ../../output
+          cd ../../output
+          ffmpeg -y -hide_banner -loglevel error -framerate 10 -i frames/%03d.png -c:v libx264 -pix_fmt yuv420p -crf 21 Arena-demo.mp4
+          rm -rf frames
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Scavenger-Combat-R4
+          path: output/
+          if-no-files-found: warn
+          retention-days: 30
