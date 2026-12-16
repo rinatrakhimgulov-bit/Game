@@ -1,10 +1,10 @@
-name: External character benchmark (Blender MPFB R1)
+name: Monster R1 — Blender MPFB
 on:
   push:
-    branches: [research/external-blender-mpfb-r1]
+    branches: [research/external-blender-monster-r1]
     paths:
       - '.github/workflows/external-blender-mpfb.yml'
-      - 'research/external-blender-mpfb/**'
+      - 'research/external-blender-monster/**'
 permissions:
   contents: read
 jobs:
@@ -25,14 +25,14 @@ jobs:
           curl -fL --retry 2 https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o assets.zip
           unzip -q assets.zip -d assets
           sha256sum blender.tar.xz mpfb.zip assets.zip > "$GITHUB_WORKSPACE/output/dependency-sha256.txt"
-      - name: Create and render independent character in Blender
+      - name: Create and render rigged mutant in Blender
         run: |
-          "$RUNNER_TEMP/external-r1/blender-4.5.9-linux-x64/blender" -b --factory-startup --python-exit-code 1 --python research/external-blender-mpfb/build_character.py -- "$RUNNER_TEMP/external-r1/mpfb.zip" "$RUNNER_TEMP/external-r1/assets" "$GITHUB_WORKSPACE/output"
+          "$RUNNER_TEMP/external-r1/blender-4.5.9-linux-x64/blender" -b --factory-startup --python-exit-code 1 --python research/external-blender-monster/build_monster.py -- "$RUNNER_TEMP/external-r1/mpfb.zip" "$RUNNER_TEMP/external-r1/assets" "$GITHUB_WORKSPACE/output"
       - name: Publish model, editable scene, renders and measurements
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: External-Blender-MPFB-R1
+          name: External-Blender-Monster-R1
           path: output/
           if-no-files-found: error
           retention-days: 30
