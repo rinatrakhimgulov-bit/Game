@@ -60,7 +60,7 @@ jobs:
         run: |
           cd astra
           node tools/check-image-import.mjs
-          for f in tools/check-studio-a{1,2,3,4,5}.mjs tools/check-core.mjs tools/check-skin-light.mjs tools/check-sculpt.mjs tools/check-environment-{ingest,surfaces,layers}.mjs tools/check-material-m{1,2,3,4}.mjs tools/check-material-device-pair.mjs tools/check-cinematic-{grade,bloom,exposure}.mjs tools/check-device-review.mjs tools/check-motion-me2.mjs tools/check-render-core.mjs tools/check-step-path.mjs; do node "$f" || exit $?; done
+          for f in tools/check-studio-a{1,2,3,4,5}.mjs tools/check-core.mjs tools/check-core-sculpt.mjs tools/check-skin-light.mjs tools/check-sculpt.mjs tools/check-environment-{ingest,surfaces,layers}.mjs tools/check-material-m{1,2,3,4}.mjs tools/check-material-device-pair.mjs tools/check-cinematic-{grade,bloom,exposure}.mjs tools/check-device-review.mjs tools/check-motion-me2.mjs tools/check-render-core.mjs tools/check-step-path.mjs; do node "$f" || exit $?; done
       - name: Browser prerequisites
         run: |
           python3 -m pip install playwright==1.51.0 pillow
@@ -150,6 +150,9 @@ jobs:
             python factory/anatomy_core.py "$src" --out "review/anatomy-core/models/$id"
             node astra/tools/check-core-rig.mjs "review/anatomy-core/models/$id"
           done
+          node astra/tools/check-core-sculpt.mjs review/sculpt-study
+          python factory/anatomy_core.py review/sculpt-study/recipe.json --out review/sculpt-study/rigged
+          node astra/tools/check-core-rig.mjs review/sculpt-study/rigged
       - uses: actions/upload-artifact@v4
         if: always()
         with:

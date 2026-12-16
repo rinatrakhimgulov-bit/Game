@@ -77,6 +77,7 @@ def build(src, out, tolerance):
     merged = fuse(model)
     glb = File(rig)
     report = {key:model[key] for key in ('recipe','bones','guides','anchors','muscles','support','warnings','audits')}
+    if 'sculptReport' in model: report['sculptReport'] = model['sculptReport']
     report.update(weld=merged['report'], toleranceMm=tolerance, parts=[], visualApproved=False,
                   status='manual-review', joints=len(rig.names))
     for segment in merged['segments']:

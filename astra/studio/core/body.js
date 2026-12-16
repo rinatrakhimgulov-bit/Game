@@ -4,6 +4,8 @@ import {generateHead} from '../head.js';
 import {fuseLocalVolumes} from '../volume-fusion.js';
 import {attachExtremities,createAssemblyDetails} from '../assembly.js';
 import {balance} from './balance.js';
+import {applySculpt} from './sculpt.js';
+export {normalizeSculpt,applySculpt} from './sculpt.js';
 export * from './frame.js';
 
 // Local transverse axes and an off-centre belly. Negative bias fills the origin.
@@ -122,7 +124,8 @@ export function createGenerator(){
       options.hands[side]=use(side+'h',[m.claws,m.fingers].join(),()=>generateAppendage({...d.hand,side},m.claws));
       options.feet[side]=use(side+'f',0,()=>generateAppendage({...d.foot,side:side==='L'?'R':'L'}));
     }
-    const model=attachExtremities({...p,height,hand:p.hand*H/height,foot:p.foot*H/height},{resolution:cfg.resolution},d,anchors,[body],options);
+    let model=attachExtremities({...p,height,hand:p.hand*H/height,foot:p.foot*H/height},{resolution:cfg.resolution},d,anchors,[body],options);
+    if(cfg.stage==='anatomy'||cfg.stage==='mutant')model=applySculpt(model,cfg.sculpt??[],bones);
     const support=balance(model.segments),warnings=[];
     for(const v of model.audits)if(v.components!==1||v.boundary||v.degenerate||v.orientationErrors||v.nonManifold||v.volume<=0)warnings.push('Проверить поверхность '+v.name);
     if(p.pelvis*.588 < .084*p.legBulk)warnings.push('Проверьте внутренний контур бёдер');

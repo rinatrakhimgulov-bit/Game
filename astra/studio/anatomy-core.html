@@ -38,7 +38,7 @@ nav,footer{padding:7px;gap:4px}nav b{display:none}nav button{padding:7px 2px}#in
 <aside><small>МАСТЕРСКАЯ &nbsp; / &nbsp; U1</small><h2 id="title"></h2><p id="desc"></p>
 <div class="row"><select id="grid" aria-label="Разрешение корпуса"><option value="88">Эскиз · 88</option><option value="116">Среднее · 116</option><option value="156">Детали · 156</option><option value="196">Точно · 196</option></select>
 <button id="apply">Перестроить</button></div>
-<div id="warning" role="alert"></div><div id="settings"></div>
+<div id="warning" role="alert"></div><details id="sculpt-panel" hidden open><summary>NEO Sculpt · локальная форма</summary><label><input id="brush-on" type="checkbox"> Режим кисти</label><div class="row"><select id="brush-mode"><option value="draw">Поднять</option><option value="carve">Углубить</option><option value="flatten">Выровнять</option><option value="pinch">Стянуть</option></select><label><input id="brush-mirror" type="checkbox" checked> Симметрия</label></div><label class="param">Радиус, мм<input id="brush-radius" type="range" min="12" max="140" step="1" value="45"></label><label class="param">Сила, %<input id="brush-strength" type="range" min="1" max="18" step="1" value="10"></label><div class="row"><button id="brush-undo">Отменить кисть</button><button id="brush-clear">Очистить</button><small id="sculpt-count">0 / 48</small></div><p id="sculpt-note" role="status"></p></details><div id="settings"></div>
 <details><summary>Измерения</summary><small id="stats"></small></details>
 <p>Вращайте модель пальцем или мышью. Масштаб меняется двумя пальцами или колесом.</p>
 <p>GLB сохраняет статические модули. Для сварки и привязки сохраните JSON и запустите модуль сборки NEO.</p>

@@ -30,6 +30,7 @@ for(const [x,y,z,p] of [[-4,6,3,2.7],[4,2,-3,3],[2,1,4,.65]]){
 const body=new T.Group(),overlay=new T.Group(),clay=new T.MeshStandardMaterial({color:0xbcb9b1,roughness:.92});
 scene.add(body,overlay);
 let cfg=recipe({stage:'skeleton'}),current,worker,box=new T.Box3(),angle=0;
+let brushStart=null,undoRecipe=null;
 const draw=()=>renderer.render(scene,camera);
 controls.addEventListener('change',draw);
 function resize(){
@@ -113,6 +114,7 @@ function display(model){
   $('stats').innerText=model.guides.map(g=>g.side+' • плечо '+mm(g.upper)+' / предплечье '+mm(g.lower)+'\nбедро '+mm(g.thigh)+' / голень '+mm(g.shin)).join('\n')+
     '\nЦепей мышц '+model.muscles.length+'\nОпора показывает расстояние от проекции центра объёма до края опорного контура. Плотность условно равномерная.';
   $('working').textContent='';$('export').disabled=false;$('apply').disabled=false;
+  $('sculpt-count').textContent=(cfg.sculpt?.length??0)+' / 48'+(model.sculptReport?' · '+model.sculptReport.movedVertices+' вершин':'');
   document.body.dataset.ready=cfg.stage;
 }
 function dirty(){
@@ -125,8 +127,8 @@ function rebuild(){
   delete document.body.dataset.ready;
   $('export').disabled=$('apply').disabled=true;
   $('working').textContent='Строим геометрию…';$('warning').textContent='';
-  const fail=msg=>{dirty();$('working').textContent='Сборка остановлена';$('warning').textContent=msg;};
-  worker.onmessage=({data})=>data.error?fail(data.error):display(data.model);
+  const fail=msg=>{if(undoRecipe){cfg=undoRecipe;undoRecipe=null;settings();rebuild();$('sculpt-note').textContent=msg;return;}dirty();$('working').textContent='Сборка остановлена';$('warning').textContent=msg;};
+  worker.onmessage=({data})=>{if(data.error)fail(data.error);else{undoRecipe=null;display(data.model);}};
   worker.onerror=e=>fail(e.message||'Ошибка загрузки модуля');
   worker.postMessage(cfg);
 }
@@ -135,6 +137,8 @@ function settings(){
   $('title').textContent=titles[step];$('desc').textContent=notes[step];$('grid').value=cfg.resolution;
   $('grid').disabled=$('balance').disabled=!step;$('focus').disabled=$('isolate').disabled=step<2;
   for(const [i,b] of [...$('steps').children].entries())b.setAttribute('aria-pressed',i===step);
+  $('sculpt-panel').hidden=step<2;
+  if(step<2){$('brush-on').checked=false;controls.enabled=true;}
   $('settings').replaceChildren();
   for(const [group,params] of Object.entries(ranges)){
     if(['muscles','bias','breadth'].includes(group)&&step<2||group==='mutations'&&step<3)continue;
@@ -182,4 +186,28 @@ $('export').onclick=async()=>{
     if(current===snapshot&&document.body.dataset.ready)save(data,'glb');
   }catch(e){$('warning').textContent=e.message;}
 };
+// Click-based sculpting, independent from OrbitControls. Each stamp is saved in
+// the same recipe consumed by worker and native A6 exporter.
+$('brush-on').onchange=()=>{controls.enabled=!$('brush-on').checked;$('sculpt-note').textContent=$('brush-on').checked?'Коснитесь поверхности. Выключите кисть для вращения.':'';};
+const canvas=renderer.domElement;
+canvas.addEventListener('pointerdown',e=>{if($('brush-on').checked)brushStart=[e.clientX,e.clientY];});
+canvas.addEventListener('pointercancel',()=>brushStart=null);
+canvas.addEventListener('pointerup',e=>{
+ if(!$('brush-on').checked||!brushStart)return;
+ const start=brushStart;brushStart=null;
+ if(Math.hypot(e.clientX-start[0],e.clientY-start[1])>9||!document.body.dataset.ready||!body.visible)return;
+ const r=canvas.getBoundingClientRect(),ndc=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ const ray=new T.Raycaster();ray.setFromCamera(ndc,camera);
+ const hit=ray.intersectObjects(body.children,false)[0];
+ if(!hit||!hit.face)return;
+ if((cfg.sculpt?.length??0)>=48){$('sculpt-note').textContent='Лимит 48 операций';return;}
+ const mode=$('brush-mode').value;
+ const strength=Number($('brush-strength').value)/100*(mode==='carve'?-1:1);
+ const direction=hit.normal?.clone().transformDirection(hit.object.matrixWorld)??hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+ const stroke={mode:mode==='carve'?'draw':mode,center:hit.point.toArray(),direction:direction.normalize().toArray(),radius:Number($('brush-radius').value)/1000,strength,mirror:$('brush-mirror').checked};
+ undoRecipe=structuredClone(cfg);cfg=recipe({...cfg,sculpt:[...(cfg.sculpt??[]),stroke]});
+ $('sculpt-note').textContent='';rebuild();
+});
+$('brush-undo').onclick=()=>{if(!document.body.dataset.ready||!cfg.sculpt?.length)return;cfg.sculpt.pop();rebuild();};
+$('brush-clear').onclick=()=>{if(!document.body.dataset.ready)return;cfg.sculpt=[];rebuild();};
 settings();rebuild();
