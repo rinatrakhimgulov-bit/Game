@@ -1,0 +1,48 @@
+name: NEO animation notifies
+on:
+  push:
+    branches: [neo/u1-animation-notifies]
+  pull_request:
+    branches: [astra/engine-unified]
+    paths:
+      - 'astra/studio/animation-notifies*'
+      - 'astra/studio/engine-api.js'
+      - 'astra/tools/check_animation_notifies_browser.py'
+      - '.github/workflows/neo-animation-notifies.yml'
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astra/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate playback clock, build actual U1 and prepare fixture
+        run: |
+          python3 restore_r12.py
+          npm ci --prefix astra
+          node astra/tools/check-animation-notifies.mjs
+          npm run engine --prefix astra
+          mkdir -p review
+          node astra/tools/make-notify-fixture.mjs review/fixture.glb
+      - name: Exercise authoring in Chromium
+        run: |
+          python3 -m pip install playwright==1.51.0 pillow
+          if ! command -v chromium && ! command -v google-chrome; then python3 -m playwright install --with-deps chromium; fi
+          python3 astra/tools/check_animation_notifies_browser.py review/notifies review/fixture.glb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: NEO-Animation-Notifies-Proof
+          path: review/notifies/
+          if-no-files-found: warn

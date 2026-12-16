@@ -18,3 +18,4 @@ export const engineAuthoringVersion='U1';
 
 export * as skinLighting from '../labs/skin-light.js';
 export * as anatomyCore from './core/body.js';
+export * as animationNotifies from './animation-notifies.mjs';
