@@ -7,11 +7,18 @@ function createV7SurvivorStance(model,bones,aim,grip){
   foot[side]={thigh,calf,ankle,length1:calf.position.length(),length2:ankle.position.length(),
    neutralQ:rootQ.clone().multiply(ankle.getWorldQuaternion(ankle.quaternion.clone()))};
  }
+ const pelvis=bones.pelvis,pelvisRest=pelvis.position.clone();
  const gripBase=grip?.quaternion.clone(),up=new L(0,1,0);
  function localPosition(o){return model.worldToLocal(o.getWorldPosition(new L()));}
  function localRotate(obj,orientation){
   const q=model.getWorldQuaternion(obj.quaternion.clone()).multiply(orientation);
   obj.quaternion.copy(obj.parent.getWorldQuaternion(obj.quaternion.clone()).invert().multiply(q));
+ }
+ function turn(obj,axis,angle){
+  const q=obj.getWorldQuaternion(obj.quaternion.clone());
+  const worldAxis=axis.clone().applyQuaternion(model.getWorldQuaternion(q.clone()));
+  const delta=q.clone().setFromAxisAngle(worldAxis,angle);
+  obj.quaternion.copy(obj.parent.getWorldQuaternion(q.clone()).invert().multiply(delta).multiply(q));
  }
  function leg(side,z,x,targetY) {
   const {thigh,calf,ankle,length1:a,length2:b,neutralQ}=foot[side],
@@ -34,8 +41,21 @@ function createV7SurvivorStance(model,bones,aim,grip){
  function readyBlend(bone,from,to,k){
   aim(bone,...from.map((v,i)=>v+(to[i]-v)*k));
  }
- return function update({p,draw,stride,step,fall,level,breath}){
+ const axisX=new L(1,0,0),axisY=new L(0,1,0);
+ function resetRoot(){pelvis.position.copy(pelvisRest);}
+ function update({p,draw,stride,step,fall,level,breath,lean,evade}){
   if(grip)grip.quaternion.copy(gripBase);
+  const k=(1-p)*(1-.58*draw)*(1-fall);
+  const settle=k*(1-.80*lean)*(1-.6*evade);
+  if(settle>0){
+   // Move the hips inside the support area; hinge from the pelvis, not from the neck.
+   const hip=localPosition(pelvis).addScaledVector(new L(.025,0,.038),settle);
+   pelvis.position.copy(pelvis.parent.worldToLocal(model.localToWorld(hip)));
+   turn(pelvis,axisX,.31*settle);
+   turn(bones.spine_03,axisY,-.115*settle);
+   turn(bones.head,axisX,-.19*settle);
+   turn(bones.head,axisY,.115*settle);
+  }
   const floorLocal=-model.position.y,ankleY=.174+floorLocal;
   if(fall>.00001){
    // A defeated actor no longer has planted feet; retain the older fall pose.
@@ -46,14 +66,13 @@ function createV7SurvivorStance(model,bones,aim,grip){
    leg('l',.281+.047*stride,.221,ankleY+.045*step);
    leg('r',-.362-.043*stride,-.235,ankleY);
   }
-  const k=(1-p)*(1-.58*draw)*(1-fall);
   readyBlend('upperarm_l',[.33,-.94,.27-.18*p],[.29,-.94,.17],k);
   readyBlend('lowerarm_l',[-.20,-.50-.20*p+breath,.82-.22*p],[-.17,-.55+breath,.79],k);
   readyBlend('hand_l',[-.23,-.38-.19*p,.94-.23*p],[-.19,-.49,.86],k);
-  readyBlend('upperarm_r',[-.32+.15*p,-.97+.67*p+.42*level*p,.12+.74*p-.55*draw],[-.28,-.94,-.19],k);
+  readyBlend('upperarm_r',[-.32+.15*p,-.97+.67*p+.42*level*p,.12+.74*p-.55*draw],[-.29,-.95,-.30],k);
   const fy=-.32+.53*p+.58*level*p+.38*draw;
-  readyBlend('lowerarm_r',[.12+.09*p,fy,.94],[.13,-.57,.82],k);
-  readyBlend('hand_r',[.12+.09*p,fy-.04,.94],[.13,-.61,.80],k);
+  readyBlend('lowerarm_r',[.12+.09*p,fy,.94],[.13,-.71,.72],k);
+  readyBlend('hand_r',[.12+.09*p,fy-.04,.94],[.13,-.73,.69],k);
   if(grip?.children.length&&k>.00001){
    const q=grip.getWorldQuaternion(grip.quaternion.clone()),old=up.clone().applyQuaternion(q);
    const target=new L(-.18,-.34,.92).normalize().applyQuaternion(model.getWorldQuaternion(q.clone()));
@@ -62,4 +81,5 @@ function createV7SurvivorStance(model,bones,aim,grip){
    grip.quaternion.slerp(local,k);
   }
  };
+ return {update,resetRoot};
 }

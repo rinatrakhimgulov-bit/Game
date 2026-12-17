@@ -1,0 +1,80 @@
+const fs=require('node:fs'),path=require('node:path'),A=require('node:assert/strict')
+const [client,source]=process.argv.slice(2)
+global.matchMedia=()=>({matches:false})
+global.self=global.window=global;global.navigator ||= {userAgent:"node"}
+global.document={body:{dataset:{}},querySelector(){return null},createElement(){return {getContext(){return {createRadialGradient(){return {addColorStop(){}}},fillRect(){}}}}}}
+global.Image=class {set src(s){this.width=this.height=1;queueMicrotask(()=>this.onload())}}
+global.createImageBitmap=async()=>({width:1,height:1,close(){}})
+global.ProgressEvent=class{}
+const code=f=>fs.readFileSync(f,'utf8').replace('window.Astra={','window.test={fa,r8Load,xr,yr,L,g71WorldX};window.Astra={')
+function init(c){eval(c);return global.test}
+const old=init(code(path.join(client,'astra.js'))),next=init(code(source))
+async function actor(eng,eid=null){
+ const set=eid===null?eng.xr({sex:'male',equipment:{weapon:'basicBlade'}}):eng.yr(eid)
+ async function load(p){const b=fs.readFileSync(path.join(client,p));return new eng.fa().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')}
+ const f=await eng.r8Load({loadAsync:load},set.spec)
+ return (await f.prepare(set))()
+}
+const snapshot=a=>{a.root.updateMatrixWorld(true);const out={};a.root.traverse(o=>{if(o.isBone||o.name==='v7-survivor-weapon')out[o.name]=o.matrixWorld.toArray()});return out}
+const compare=(p,q,tol=1e-8)=>{A.equal(p.length,q.length);for(let i=0;i<p.length;i++)A(Math.abs(p[i]-q[i])<tol, 'different matrix channel '+i)}
+function samples(actor,V){
+ const v=new V(),lows=[1e6,1e6]
+ actor.root.updateMatrixWorld(true)
+ actor.root.traverse(m=>{if(!m.isSkinnedMesh)return;m.skeleton.update();const pp=m.geometry.attributes.position
+  for(let i=0;i<pp.count;i++){
+    if(pp.getY(i)>.115)continue;const s=pp.getX(i)>=0?0:1
+    m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld);lows[s]=Math.min(lows[s],v.y)
+  }})
+ return lows
+}
+const c=.37, twoVec=(V,a)=>new V().fromArray(a)
+;(async()=>{
+ const [a,b,x,y]=await Promise.all([actor(old),actor(next),actor(old,'scavenger'),actor(next,'scavenger')])
+ const V=next.L, pos=(n)=>b.root.getObjectByName(n).getWorldPosition(new V())
+ function knee(side){const f=pos('foot_'+side),h=pos('thigh_'+side),k=pos('calf_'+side);return h.sub(k).angleTo(f.sub(k))*180/Math.PI}
+ b.pose(0,true);
+ const fw=pos('foot_l').sub(pos('foot_r'));fw.y=0;fw.normalize();
+ const line=pos('spine_03').sub(pos('pelvis'));
+ const tilt=Math.atan2(line.dot(fw),line.y)*180/Math.PI;
+ console.log('Fighting silhouette: forward torso tilt',tilt.toFixed(2));
+ A(tilt>=12 && tilt<=20,'torso should lean forward 12–20° along the stance, not stand upright');
+ const idle=snapshot(b),feet=samples(b,V),angles=['l','r'].map(knee),grip=b.root.getObjectByName('v7-survivor-weapon');
+ let tip=null; grip.traverse(m=>{if(m.isMesh){const p=m.geometry.attributes.position;const v=new V()
+ for(let i=0;i<p.count;i++){m.localToWorld(v.fromBufferAttribute(p,i));grip.worldToLocal(v)
+ if(!tip||tip.y<v.y)tip=v.clone()}
+ }})
+ A(tip)
+ const del=grip.localToWorld(tip.clone()).sub(grip.getWorldPosition(new V()))
+ A(del.y<-.04 && del.y>-.36,'weapon should not be vertical or horizontal above elbow');
+ A(Math.abs(feet[0])<.009&&Math.abs(feet[1])<.009)
+ A(angles[0]>138&&angles[0]<157&&angles[1]>161&&angles[1]<175)
+ A(pos('foot_l').x-pos('foot_r').x>.65)
+ console.log('IDLE FEET m',feet.map(z=>z.toFixed(5)),'KNEES deg',angles.map(z=>z.toFixed(2)),'blade tip offset m',del.toArray().map(z=>z.toFixed(3)))
+ const oldSoles=[],newSoles=[]
+ let poses=0,maxFloor=0,minToe=1
+ for(const side of ['hero','enemy'])for(const direction of ['up','center','down'])for(const hit of [true,false]){
+  const e={kind:'attack',actor:side,target:side==='hero'?'enemy':'hero',direction,hit,hp:{hero:55,enemy:100},enemyId:'scavenger'}
+  for(const t of [0,.08,.19,.3,c,.55,.72,.88,1]){
+   a.pose(0,true,e,t,c);b.pose(0,true,e,t,c);x.pose(0,true,e,t,c);y.pose(0,true,e,t,c)
+   const aa=snapshot(a),bb=snapshot(b),xx=snapshot(x),yy=snapshot(y)
+   for(const name in xx)compare(xx[name],yy[name])
+   A(Math.abs(a.anchor().x-b.anchor().x)<1e-8)
+   const soles=samples(b,V)
+   maxFloor=Math.max(maxFloor,Math.abs(soles[1]));minToe=Math.min(minToe,soles[0])
+   A(Math.abs(soles[1])<.012,'rear grounded '+[side,direction,hit,t,soles])
+   A(soles[0]>-.011&&soles[0]<.06,'front toe controlled '+[side,direction,hit,t,soles])
+   A(Object.values(bb).flat().every(Number.isFinite));
+   if(side==='hero'&&t===c){
+    for(const n of ['pelvis','spine_01','spine_03','head','upperarm_l','upperarm_r','lowerarm_r','hand_r','index_02_r','middle_02_r','v7-survivor-weapon'])compare(aa[n],bb[n])
+    oldSoles.push(samples(a,V));newSoles.push(soles)
+   }
+   if(t===0||t===1){
+    for(const n in bb)compare(bb[n],idle[n])
+   }
+   poses++
+  }
+ }
+ a.pose(0,false);b.pose(0,false);const aa=snapshot(a),bb=snapshot(b);for(const n in aa)if(n!=='v7-survivor-weapon')compare(aa[n],bb[n]);A.equal(grip.visible,false)
+ console.log('PASS',poses,'poses; idle/return symmetry, exact impact hand/grip and foe matrices, unchanged neutral profile; rear worst mm',(1000*maxFloor).toFixed(2),'front minimum mm',(1000*minToe).toFixed(2))
+ console.log('CONTACT BEFORE/AFTER meters',oldSoles[0],newSoles[0])
+})().catch(err=>{console.error(err.stack);process.exit(1)})
