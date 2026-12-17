@@ -1,0 +1,5 @@
+# R12 V7 — опорная стопа и замах Выжившего
+
+В стойке левая передняя стопа направлена на противника; правая опорная развернута в сторону центра арены. Левая рука чуть впереди, локоть согнут. Правая кисть держит оружие ниже и за тазом, отводится назад на замахе и выходит вперёд к контакту. Замах правки включается только с экипированным оружием ближнего боя. Кадр контакта Выжившего, механика, ответ противника, траектория сближения и синяя дуга G7.1 не изменены.
+
+На отдельной копии интегрированного V7 последовательно применить `apply_stance.py CLIENT_COPY`, `add_lunge.py CLIENT_COPY`, `add_guard.py CLIENT_COPY`, затем `add_footwork.py CLIENT_COPY`. Между этапами можно сохранить `astra.js` для отката. Валидатор: `node verify-footwork.cjs BASE_CLIENT PATCHED_ASTRA_JS PRE_GUARD_LUNGE_ASTRA_JS`. Кадры выводятся `node export-guard.cjs CLIENT_COPY PATCHED_ASTRA_JS MOTION_JSON` и `blender -b --python render-guard-motion.py -- CLIENT_COPY MOTION_JSON OUTPUT_FRAMES`. Это тестовый 3D-рендер из скелета, не запись боя с iPhone.
