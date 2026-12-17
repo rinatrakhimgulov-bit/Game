@@ -1,0 +1,65 @@
+// Survivor-only pose solver. G7.1 actor-root paths, event timing and VFX stay in Astra.
+function createV7SurvivorStance(model,bones,aim,grip){
+ const rootQ=model.getWorldQuaternion(bones.foot_l.quaternion.clone()).invert();
+ const foot={};
+ for(const side of ['l','r']){
+  const thigh=bones['thigh_'+side],calf=bones['calf_'+side],ankle=bones['foot_'+side];
+  foot[side]={thigh,calf,ankle,length1:calf.position.length(),length2:ankle.position.length(),
+   neutralQ:rootQ.clone().multiply(ankle.getWorldQuaternion(ankle.quaternion.clone()))};
+ }
+ const gripBase=grip?.quaternion.clone(),up=new L(0,1,0);
+ function localPosition(o){return model.worldToLocal(o.getWorldPosition(new L()));}
+ function localRotate(obj,orientation){
+  const q=model.getWorldQuaternion(obj.quaternion.clone()).multiply(orientation);
+  obj.quaternion.copy(obj.parent.getWorldQuaternion(obj.quaternion.clone()).invert().multiply(q));
+ }
+ function leg(side,z,x,targetY) {
+  const {thigh,calf,ankle,length1:a,length2:b,neutralQ}=foot[side],
+   hip=localPosition(thigh),toward=new L(x-hip.x,0,z-hip.z),dy=targetY-hip.y;
+  // Never reach past the chain: preserve y/ground rather than silently floating the ankle.
+  const max=a+b-.0055,maxHorizontal=Math.sqrt(Math.max(.001,max*max-dy*dy));
+  if(toward.length()>maxHorizontal)toward.setLength(maxHorizontal);
+  toward.y=dy;
+  const length=Math.max(.001,toward.length()),axis=toward.clone().divideScalar(length);
+  const along=(a*a+length*length-b*b)/(2*length);
+  // Anatomical knee bend pole, slightly splayed outward, ahead of the feet.
+  const pole=new L(side==='l'?.24:-.18,.05,1);
+  pole.addScaledVector(axis,-pole.dot(axis)).normalize();
+  const knee=hip.clone().addScaledVector(axis,along).addScaledVector(pole,Math.sqrt(Math.max(.000001,a*a-along*along)));
+  aim('thigh_'+side,...knee.clone().sub(hip).toArray());
+  aim('calf_'+side,...hip.clone().add(toward).sub(knee).toArray());
+  // Stable sole orientation: do not inherit knee bend or tibia twist.
+  localRotate(ankle,neutralQ);
+ }
+ function readyBlend(bone,from,to,k){
+  aim(bone,...from.map((v,i)=>v+(to[i]-v)*k));
+ }
+ return function update({p,draw,stride,step,fall,level,breath}){
+  if(grip)grip.quaternion.copy(gripBase);
+  const floorLocal=-model.position.y,ankleY=.174+floorLocal;
+  if(fall>.00001){
+   // A defeated actor no longer has planted feet; retain the older fall pose.
+   aim('thigh_l',.20,-.94,.39+.47*stride);aim('calf_l',.11,-.98,-.07-.25*step);
+   aim('thigh_r',-.24,-.96,.04-.38*stride);aim('calf_r',-.09,-.87,-.48-.12*stride);
+   for(const k of ['foot_l','foot_r'])aim(k,0,-.45,1);
+  }else{
+   leg('l',.281+.047*stride,.221,ankleY+.045*step);
+   leg('r',-.362-.043*stride,-.235,ankleY);
+  }
+  const k=(1-p)*(1-.58*draw)*(1-fall);
+  readyBlend('upperarm_l',[.33,-.94,.27-.18*p],[.29,-.94,.17],k);
+  readyBlend('lowerarm_l',[-.20,-.50-.20*p+breath,.82-.22*p],[-.17,-.55+breath,.79],k);
+  readyBlend('hand_l',[-.23,-.38-.19*p,.94-.23*p],[-.19,-.49,.86],k);
+  readyBlend('upperarm_r',[-.32+.15*p,-.97+.67*p+.42*level*p,.12+.74*p-.55*draw],[-.28,-.94,-.19],k);
+  const fy=-.32+.53*p+.58*level*p+.38*draw;
+  readyBlend('lowerarm_r',[.12+.09*p,fy,.94],[.13,-.57,.82],k);
+  readyBlend('hand_r',[.12+.09*p,fy-.04,.94],[.13,-.61,.80],k);
+  if(grip?.children.length&&k>.00001){
+   const q=grip.getWorldQuaternion(grip.quaternion.clone()),old=up.clone().applyQuaternion(q);
+   const target=new L(-.18,-.34,.92).normalize().applyQuaternion(model.getWorldQuaternion(q.clone()));
+   const down=q.clone().setFromUnitVectors(old,target).multiply(q);
+   const local=grip.parent.getWorldQuaternion(q.clone()).invert().multiply(down);
+   grip.quaternion.slerp(local,k);
+  }
+ };
+}
