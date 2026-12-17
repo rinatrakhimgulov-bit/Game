@@ -64,8 +64,8 @@ function setClip(){
 $('mode').onchange=()=>{mode=$('mode').value;style();};
 $('bones').onchange=style;$('clips').onchange=setClip;
 $('time').oninput=()=>{if(action){action.time=Number($('time').value);mixer.update(0);}};
-$('file').onchange=async()=>{
- const file=$('file').files[0];if(!file)return;
+async function loadFile(file){
+ if(!file)return;
  if(file.size>25*1024**2){status('Файл больше 25 МиБ.');return;}
  const epoch=++token;let next=null;
  try{
@@ -89,7 +89,9 @@ $('file').onchange=async()=>{
   }catch(e){if(epoch===token)status('Паспорт готов. Просмотр не запустился: '+e.message);}
  }catch(e){if(epoch===token)status(e.message);}
  finally{if(next)disposeCharacter(next.scene);}
-};
+}
+$('file').onchange=()=>loadFile($('file').files[0]);
+if(new URLSearchParams(location.search).get('generated')==='1'){(async()=>{try{const cache=await caches.open('neo-generated-v1');const key=new URL('./generated.glb',location.href);const response=await cache.match(key);if(!response)throw Error('Модель не найдена');await loadFile(new File([await response.blob()],'neo-generated.glb'));await cache.delete(key);}catch(e){status(e.message);}})();}
 $('save').onclick=()=>{
  if(!report)return;
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
