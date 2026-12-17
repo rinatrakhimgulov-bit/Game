@@ -1,13 +1,18 @@
 """Local NEO Image-to-3D service. Requires upstream TripoSR environment."""
 import os, sys, tempfile, subprocess, threading, struct
 from pathlib import Path
-from flask import Flask, request, send_file, jsonify
+from flask import Flask, request, send_file, jsonify, send_from_directory
 from PIL import Image
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 ROOT = Path(os.environ.get("TRIPOSR_ROOT", "TripoSR")).resolve()
 LOCK = threading.Lock()
+DIST = Path(__file__).resolve().parents[2] / 'astra' / 'dist-engine'
+
+@app.get('/<path:asset>')
+def engine_asset(asset):
+    return send_from_directory(DIST, asset)
 
 @app.get("/health")
 def health():
