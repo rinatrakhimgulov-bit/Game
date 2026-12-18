@@ -1,0 +1,203 @@
+using System;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Iskazhenie {
+    static class CreateDuelScene {
+        const string Models="Assets/Iskazhenie/Models/";
+        [MenuItem("Iskazhenie/Create R12 V7 Duel (FBX Fixed)")]
+        static void Build(){
+            var original=AssetDatabase.LoadAssetAtPath<GameObject>(Models+"Survivor.fbx");
+            var enemy=AssetDatabase.LoadAssetAtPath<GameObject>(Models+"Scavenger.fbx");
+            var blade=AssetDatabase.LoadAssetAtPath<GameObject>(Models+"Machete.fbx");
+            if(!original||!enemy||!blade){Debug.LogError("Place the three FBX files into Assets/Iskazhenie/Models, then retry.");return;}
+            if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
+            var old=SceneManager.GetActiveScene();
+            var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);
+            SceneManager.SetActiveScene(scene);
+            try {
+                var app=new GameObject("R12 V7 Duel").AddComponent<DuelPreview>();
+                app.hero=Spawn(original,"Survivor",out var heroRoot);
+                app.foe=Spawn(enemy,"Scavenger",out var foeRoot);
+                ApplyBodyMaterial(app.hero,"Survivor");ApplyBodyMaterial(app.foe,"Scavenger");
+                app.centerSlash=Clip("Survivor.fbx","CenterSlash");
+                app.centerCombo=Clip("Survivor.fbx","CenterSlashCombo");
+                app.foeIdle=Clip("Scavenger.fbx","Idle");
+                app.foeClaw=Clip("Scavenger.fbx","ClawAttack");
+                app.foeHeavy=Clip("Scavenger.fbx","HeavyAttack");
+                app.foeHit=Clip("Scavenger.fbx","HitReact");
+                app.foeDeath=Clip("Scavenger.fbx","Death");
+                foreach(var clip in new[]{app.centerSlash,app.centerCombo}) VerifyBindings(app.hero,clip);
+                foreach(var clip in new[]{app.foeIdle,app.foeClaw,app.foeHeavy,app.foeHit,app.foeDeath}) VerifyBindings(app.foe,clip);
+                PoseInitial(app.hero,app.centerSlash);PoseInitial(app.foe,app.foeIdle);
+                var h=FitFighter(app.hero,heroRoot,"pelvis","head",1.77f,90,new Vector3(-.78f,0,0));
+                var f=FitFighter(app.foe,foeRoot,"Pelvis","Head",1.82f,-90,new Vector3(.78f,0,.14f));
+                var palm=Find(app.hero,"hand_r");
+                app.grip=new GameObject("Grip_R").transform;
+                app.grip.SetParent(palm,false);
+                // Imported coordinates are an initial fit, not a Play Mode verification.
+                var middle=Find(app.hero,"middle_01_r");
+                var index=Find(app.hero,"index_01_r");
+                app.grip.position=Vector3.Lerp(palm.position,(middle.position+index.position)*.5f,.88f);
+                var dir=(foeRoot.position-heroRoot.position).normalized-Vector3.up*.68f;
+                app.grip.rotation=Quaternion.FromToRotation(Vector3.up,dir.normalized);
+                var prop=Spawn(blade,"Machete",out var weaponRoot);
+                var wrap=Find(prop,"Wrap").GetComponentInChildren<MeshRenderer>();
+                var edge=Find(prop,"Edge").GetComponentInChildren<MeshRenderer>();
+                if(!wrap||!edge)throw new InvalidOperationException("Missing blade or wrap mesh.");
+                var axis=(edge.bounds.center-wrap.bounds.center).normalized;
+                prop.transform.rotation=Quaternion.FromToRotation(axis,Vector3.up)*prop.transform.rotation;
+                var w=wrap.bounds; var e=edge.bounds;
+                var length=e.max.y-w.min.y;
+                if(!(length>1e-5f))throw new InvalidOperationException("FBX blade has invalid length.");
+                float factor=.537f/length;
+                var center=w.center;
+                prop.transform.position-=center;
+                var tip=weaponRoot.InverseTransformPoint(new Vector3(e.center.x,e.max.y,e.center.z)-center);
+                prop.transform.localPosition*=factor;
+                prop.transform.localScale*=factor;
+                app.weapon=weaponRoot;
+                app.bladeTip=new GameObject("Blade tip").transform;
+                app.bladeTip.SetParent(weaponRoot,false);
+                app.bladeTip.localPosition=tip*factor;
+                weaponRoot.SetPositionAndRotation(app.grip.position,app.grip.rotation);
+                ApplyWeaponMaterial(wrap,"Machete_Wrap",new Color(.14f,.105f,.084f),.1f,.27f);
+                ApplyWeaponMaterial(edge,"Machete_Edge",new Color(.34f,.37f,.4f),.65f,.4f);
+                Debug.Log($"Duel FBX dimensions: hero {h:F2} m, foe {f:F2} m, weapon {length*factor:F3} m.");
+                app.foeTarget=new GameObject("Impact target").transform;
+                app.foeTarget.SetParent(Find(app.foe,"Chest"),false);
+                var cam=new GameObject("Camera").AddComponent<Camera>();
+                cam.tag="MainCamera";cam.orthographic=true;cam.orthographicSize=1.65f;
+                cam.transform.position=new Vector3(0,1.34f,-7f);cam.transform.LookAt(new Vector3(0,1.05f,0));
+                cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.074f,.1f,.14f);
+                RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
+                RenderSettings.ambientLight=new Color(.45f,.48f,.52f);
+                AddLight("Warm key",new Vector3(35,-32,0),new Color(1,.83f,.68f),2.1f);
+                AddLight("Cool fill",new Vector3(47,145,0),new Color(.58f,.78f,1),1.2f);
+                var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);
+                ground.name="Arena floor";ground.transform.localScale=new Vector3(.7f,1,.6f);
+                var arc=new GameObject("Strike line").AddComponent<LineRenderer>();
+                var shader=Shader.Find("Sprites/Default");
+                if(!shader)throw new InvalidOperationException("Sprites/Default shader is unavailable.");
+                string materials="Assets/Iskazhenie/Duel_Arc.mat";
+                var mat=AssetDatabase.LoadAssetAtPath<Material>(materials);
+                if(!mat){mat=new Material(shader);AssetDatabase.CreateAsset(mat,materials);}
+                arc.sharedMaterial=mat;arc.positionCount=20;arc.startWidth=.027f;arc.endWidth=.012f;arc.enabled=false;
+                app.arc=arc;
+                var path=AssetDatabase.GenerateUniqueAssetPath("Assets/Iskazhenie/R12_V7_Duel_Fixed.unity");
+                if(!EditorSceneManager.SaveScene(scene,path))throw new InvalidOperationException("The duel scene could not be saved.");
+                if(old.IsValid()&&old.isLoaded)EditorSceneManager.CloseScene(old,true);
+                Selection.activeGameObject=app.gameObject;
+                Debug.Log("Saved: "+path+". Open the scene and press Play.");
+            } catch(Exception e){
+                EditorSceneManager.CloseScene(scene,true);
+                if(old.IsValid()&&old.isLoaded)SceneManager.SetActiveScene(old);
+                Debug.LogException(e);
+            }
+        }
+        static void ApplyBodyMaterial(GameObject actor,string label){
+            var shader=Shader.Find("Universal Render Pipeline/Lit");
+            if(!shader)throw new InvalidOperationException("The duel needs a Universal 3D (URP) project.");
+            string matPath="Assets/Iskazhenie/"+label+"_Body.mat";
+            var mat=AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if(!mat){
+                mat=new Material(shader);
+                var maps=Models+"Maps/"+label;
+                var baseMap=AssetDatabase.LoadAssetAtPath<Texture2D>(maps+"_Base.jpg");
+                var normal=AssetDatabase.LoadAssetAtPath<Texture2D>(maps+"_Normal.png");
+                var metal=AssetDatabase.LoadAssetAtPath<Texture2D>(maps+"_MetalSmooth.png");
+                if(!baseMap||!normal||!metal)throw new InvalidOperationException("Maps missing for "+label);
+                mat.SetTexture("_BaseMap",baseMap);
+                mat.SetTexture("_BumpMap",normal);
+                mat.SetTexture("_MetallicGlossMap",metal);
+                mat.SetFloat("_Smoothness",1);
+                mat.EnableKeyword("_NORMALMAP");
+                mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+                AssetDatabase.CreateAsset(mat,matPath);
+            }
+            bool matched=false;
+            foreach(var renderer in actor.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
+                var shared=renderer.sharedMaterials;
+                for(int i=0;i<shared.Length;i++){
+                    if((shared[i]&&shared[i].name.StartsWith("tripo_material",StringComparison.OrdinalIgnoreCase))||
+                      (label=="Survivor"&&shared.Length==1)||
+                      (label=="Scavenger"&&(renderer.name.Contains("Scavenger_Skin")||renderer.name.Contains("Scavenger Skin"))&&i==0)){
+                        shared[i]=mat;matched=true;
+                    }
+                }
+                renderer.sharedMaterials=shared;
+            }
+            if(!matched)throw new InvalidOperationException("Body material not mapped for "+label);
+        }
+        static void PoseInitial(GameObject obj,AnimationClip clip){clip.SampleAnimation(obj,0);}
+        static GameObject Spawn(GameObject asset,string name,out Transform root){
+            var obj=(GameObject)PrefabUtility.InstantiatePrefab(asset);
+            root=new GameObject(name).transform;
+            obj.transform.SetParent(root,false);
+            foreach(var r in obj.GetComponentsInChildren<SkinnedMeshRenderer>(true))r.updateWhenOffscreen=true;
+            return obj;
+        }
+        static Bounds PoseBounds(GameObject obj){
+            var mesh=new Mesh();
+            var has=false; var bounds=new Bounds();
+            try {
+                foreach(var renderer in obj.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
+                    mesh.Clear();
+                    renderer.BakeMesh(mesh,false);
+                    var matrix=renderer.transform.localToWorldMatrix;
+                    foreach(var vertex in mesh.vertices){
+                        var point=matrix.MultiplyPoint3x4(vertex);
+                        if(!has){bounds=new Bounds(point,Vector3.zero);has=true;}
+                        else bounds.Encapsulate(point);
+                    }
+                }
+            } finally { UnityEngine.Object.DestroyImmediate(mesh); }
+            if(!has)throw new InvalidOperationException(obj.name+": no skinned vertices found.");
+            return bounds;
+        }
+        static float FitFighter(GameObject obj,Transform root,string hip,string head,float height,float yaw,Vector3 stage){
+            var spine=(Find(obj,head).position-Find(obj,hip).position).normalized;
+            if(Vector3.Dot(spine,Vector3.up)<.55f)
+                root.rotation=Quaternion.FromToRotation(spine,Vector3.up)*root.rotation;
+            root.rotation=Quaternion.Euler(0,yaw,0)*root.rotation;
+            var raw=PoseBounds(obj);
+            if(!(raw.size.y>1e-4f))throw new InvalidOperationException(obj.name+": invalid skinned height.");
+            root.localScale*=height/raw.size.y;
+            var fitted=PoseBounds(obj);
+            root.position+=new Vector3(stage.x-fitted.center.x,stage.y-fitted.min.y,stage.z-fitted.center.z);
+            return fitted.size.y;
+        }
+        static void ApplyWeaponMaterial(Renderer renderer,string label,Color color,float metallic,float smoothness){
+            string path="Assets/Iskazhenie/"+label+".mat";
+            var mat=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(!mat){
+                mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                mat.SetColor("_BaseColor",color); mat.SetFloat("_Metallic",metallic); mat.SetFloat("_Smoothness",smoothness);
+                AssetDatabase.CreateAsset(mat,path);
+            }
+            renderer.sharedMaterial=mat;
+        }
+        static AnimationClip Clip(string file,string name){
+            var clip=AssetDatabase.LoadAllAssetsAtPath(Models+file).OfType<AnimationClip>().FirstOrDefault(c=>c.name==name||c.name.EndsWith("|"+name,StringComparison.Ordinal));
+            if(!clip)throw new InvalidOperationException("Clip missing: "+file+" / "+name);
+            return clip;
+        }
+        static Transform Find(GameObject obj,string name){
+            var node=obj.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name==name);
+            if(!node)throw new InvalidOperationException("Bone missing: "+obj.name+" / "+name);
+            return node;
+        }
+        static void VerifyBindings(GameObject actor,AnimationClip clip){
+            foreach(var b in AnimationUtility.GetCurveBindings(clip)){
+                if(b.path!=""&&!actor.transform.Find(b.path))throw new InvalidOperationException("Clip cannot bind to "+actor.name+": "+clip.name+" / "+b.path);
+            }
+        }
+        static void AddLight(string name,Vector3 rotation,Color color,float intensity){
+            var light=new GameObject(name).AddComponent<Light>();
+            light.type=LightType.Directional;light.transform.eulerAngles=rotation;light.color=color;light.intensity=intensity;
+        }
+    }
+}
