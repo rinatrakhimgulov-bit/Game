@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace Iskazhenie {
     static class CreateDuelScene {
         const string Models="Assets/Iskazhenie/Models/";
-        [MenuItem("Iskazhenie/Create R12 V7 Duel (FBX Fixed)")]
+        [MenuItem("Iskazhenie/Create R12 V7 Duel (FBX Markers)")]
         static void Build(){
             var original=AssetDatabase.LoadAssetAtPath<GameObject>(Models+"Survivor.fbx");
             var enemy=AssetDatabase.LoadAssetAtPath<GameObject>(Models+"Scavenger.fbx");
@@ -33,8 +33,8 @@ namespace Iskazhenie {
                 foreach(var clip in new[]{app.centerSlash,app.centerCombo}) VerifyBindings(app.hero,clip);
                 foreach(var clip in new[]{app.foeIdle,app.foeClaw,app.foeHeavy,app.foeHit,app.foeDeath}) VerifyBindings(app.foe,clip);
                 PoseInitial(app.hero,app.centerSlash);PoseInitial(app.foe,app.foeIdle);
-                var h=FitFighter(app.hero,heroRoot,"pelvis","head",1.77f,90,new Vector3(-.78f,0,0));
-                var f=FitFighter(app.foe,foeRoot,"Pelvis","Head",1.82f,-90,new Vector3(.78f,0,.14f));
+                var h=FitFighter(app.hero,heroRoot,"pelvis","head",1.4081f,.0621f,"ball_l","ball_r",90,new Vector3(-.78f,0,0));
+                var f=FitFighter(app.foe,foeRoot,"Pelvis","Head",1.6373f,.037f,"Toe.L","Toe.R",-90,new Vector3(.78f,0,.14f));
                 var palm=Find(app.hero,"hand_r");
                 app.grip=new GameObject("Grip_R").transform;
                 app.grip.SetParent(palm,false);
@@ -66,7 +66,7 @@ namespace Iskazhenie {
                 weaponRoot.SetPositionAndRotation(app.grip.position,app.grip.rotation);
                 ApplyWeaponMaterial(wrap,"Machete_Wrap",new Color(.14f,.105f,.084f),.1f,.27f);
                 ApplyWeaponMaterial(edge,"Machete_Edge",new Color(.34f,.37f,.4f),.65f,.4f);
-                Debug.Log($"Duel FBX dimensions: hero {h:F2} m, foe {f:F2} m, weapon {length*factor:F3} m.");
+                Debug.Log($"Duel FBX marker spans: hero {h:F2} m, foe {f:F2} m, weapon {length*factor:F3} m.");
                 app.foeTarget=new GameObject("Impact target").transform;
                 app.foeTarget.SetParent(Find(app.foe,"Chest"),false);
                 var cam=new GameObject("Camera").AddComponent<Camera>();
@@ -87,7 +87,7 @@ namespace Iskazhenie {
                 if(!mat){mat=new Material(shader);AssetDatabase.CreateAsset(mat,materials);}
                 arc.sharedMaterial=mat;arc.positionCount=20;arc.startWidth=.027f;arc.endWidth=.012f;arc.enabled=false;
                 app.arc=arc;
-                var path=AssetDatabase.GenerateUniqueAssetPath("Assets/Iskazhenie/R12_V7_Duel_Fixed.unity");
+                var path=AssetDatabase.GenerateUniqueAssetPath("Assets/Iskazhenie/R12_V7_Duel_Markers.unity");
                 if(!EditorSceneManager.SaveScene(scene,path))throw new InvalidOperationException("The duel scene could not be saved.");
                 if(old.IsValid()&&old.isLoaded)EditorSceneManager.CloseScene(old,true);
                 Selection.activeGameObject=app.gameObject;
@@ -140,35 +140,24 @@ namespace Iskazhenie {
             foreach(var r in obj.GetComponentsInChildren<SkinnedMeshRenderer>(true))r.updateWhenOffscreen=true;
             return obj;
         }
-        static Bounds PoseBounds(GameObject obj){
-            var mesh=new Mesh();
-            var has=false; var bounds=new Bounds();
-            try {
-                foreach(var renderer in obj.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
-                    mesh.Clear();
-                    renderer.BakeMesh(mesh,false);
-                    var matrix=renderer.transform.localToWorldMatrix;
-                    foreach(var vertex in mesh.vertices){
-                        var point=matrix.MultiplyPoint3x4(vertex);
-                        if(!has){bounds=new Bounds(point,Vector3.zero);has=true;}
-                        else bounds.Encapsulate(point);
-                    }
-                }
-            } finally { UnityEngine.Object.DestroyImmediate(mesh); }
-            if(!has)throw new InvalidOperationException(obj.name+": no skinned vertices found.");
-            return bounds;
-        }
-        static float FitFighter(GameObject obj,Transform root,string hip,string head,float height,float yaw,Vector3 stage){
-            var spine=(Find(obj,head).position-Find(obj,hip).position).normalized;
+        static float FitFighter(GameObject obj,Transform root,string hip,string head,float markerSpan,
+            float soleOffset,string leftToe,string rightToe,float yaw,Vector3 stage){
+            var pelvis=Find(obj,hip);
+            var skull=Find(obj,head);
+            var l=Find(obj,leftToe);var r=Find(obj,rightToe);
+            var spine=(skull.position-pelvis.position).normalized;
             if(Vector3.Dot(spine,Vector3.up)<.55f)
                 root.rotation=Quaternion.FromToRotation(spine,Vector3.up)*root.rotation;
             root.rotation=Quaternion.Euler(0,yaw,0)*root.rotation;
-            var raw=PoseBounds(obj);
-            if(!(raw.size.y>1e-4f))throw new InvalidOperationException(obj.name+": invalid skinned height.");
-            root.localScale*=height/raw.size.y;
-            var fitted=PoseBounds(obj);
-            root.position+=new Vector3(stage.x-fitted.center.x,stage.y-fitted.min.y,stage.z-fitted.center.z);
-            return fitted.size.y;
+            var raw=skull.position.y-(l.position.y+r.position.y)*.5f;
+            if(!(raw>1e-5f))throw new InvalidOperationException(obj.name+": invalid head-to-toe span.");
+            root.localScale*=markerSpan/raw;
+            var feet=(l.position+r.position)*.5f;
+            float minFoot=Mathf.Min(l.position.y,r.position.y)-soleOffset;
+            root.position+=new Vector3(stage.x-feet.x,stage.y-minFoot,stage.z-feet.z);
+            var final=skull.position.y-(l.position.y+r.position.y)*.5f;
+            Debug.Log($"{obj.name}: raw marker span={raw:F6}; stage span={final:F3}; head.y={skull.position.y:F3}; feet.y={l.position.y:F3}/{r.position.y:F3}; scale={root.localScale.x:F6}.");
+            return final;
         }
         static void ApplyWeaponMaterial(Renderer renderer,string label,Color color,float metallic,float smoothness){
             string path="Assets/Iskazhenie/"+label+".mat";
