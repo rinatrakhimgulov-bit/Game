@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -27,9 +28,11 @@ namespace Iskazhenie {
             if(!original||!enemy||!blade){Debug.LogError("Place the three FBX files into Assets/Iskazhenie/Models, then retry.");return;}
             if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
             var old=SceneManager.GetActiveScene();
-            var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);
-            SceneManager.SetActiveScene(scene);
+            Scene scene=default;
             try {
+                var mode=old.IsValid()&&!string.IsNullOrEmpty(old.path)?NewSceneMode.Additive:NewSceneMode.Single;
+                scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,mode);
+                SceneManager.SetActiveScene(scene);
                 var app=new GameObject("R12 V7 Duel").AddComponent<DuelPreview>();
                 app.hero=Spawn(original,"Survivor",out var heroRoot);
                 app.foe=Spawn(enemy,"Scavenger",out var foeRoot);
@@ -113,8 +116,10 @@ namespace Iskazhenie {
                 Selection.activeGameObject=app.gameObject;
                 Debug.Log("Saved: "+path+". Open the scene and press Play.");
             } catch(Exception e){
-                EditorSceneManager.CloseScene(scene,true);
-                if(old.IsValid()&&old.isLoaded)SceneManager.SetActiveScene(old);
+                if(scene.IsValid()&&scene.isLoaded){
+                    if(old.IsValid()&&old.isLoaded){EditorSceneManager.CloseScene(scene,true);SceneManager.SetActiveScene(old);}
+                    else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+                }
                 Debug.LogException(e);
             }
         }
@@ -131,10 +136,9 @@ namespace Iskazhenie {
             if(!mat){
                 mat=new Material(shader);
                 var maps=Models+"Maps/"+label;
-                var baseMap=AssetDatabase.LoadAssetAtPath<Texture2D>(maps+"_Base.jpg");
-                var normal=AssetDatabase.LoadAssetAtPath<Texture2D>(maps+"_Normal.png");
-                var metal=AssetDatabase.LoadAssetAtPath<Texture2D>(maps+"_MetalSmooth.png");
-                if(!baseMap||!normal||!metal)throw new InvalidOperationException("Maps missing for "+label);
+                var baseMap=ReadMap(maps+"_Base",false);
+                var normal=ReadMap(maps+"_Normal",true);
+                var metal=ReadMap(maps+"_MetalSmooth",true);
                 mat.mainTexture=baseMap;
                 mat.SetTexture("_BumpMap",normal);
                 mat.SetTexture("_MetallicGlossMap",metal);
@@ -156,6 +160,24 @@ namespace Iskazhenie {
                 renderer.sharedMaterials=shared;
             }
             if(!matched)throw new InvalidOperationException("Body material not mapped for "+label);
+        }
+        static Texture2D ReadMap(string path,bool linear){
+            var name=Path.GetFileName(path);
+            string generated="Assets/Iskazhenie/"+name+"_Decoded.asset";
+            var cached=AssetDatabase.LoadAssetAtPath<Texture2D>(generated);
+            if(cached)return cached;
+            string bytesPath=path+".bytes";
+            var info=AssetDatabase.LoadAssetAtPath<TextAsset>(bytesPath);
+            byte[] data=info?info.bytes:null;
+            if(data==null){
+                var diskPath=Path.Combine(Directory.GetParent(Application.dataPath).FullName,bytesPath);
+                if(File.Exists(diskPath))data=File.ReadAllBytes(diskPath);
+            }
+            if(data==null)throw new FileNotFoundException("Texture bytes missing: "+bytesPath);
+            var tex=new Texture2D(2,2,TextureFormat.RGBA32,true,linear) { name=name, wrapMode=TextureWrapMode.Repeat };
+            if(!ImageConversion.LoadImage(tex,data,false)){UnityEngine.Object.DestroyImmediate(tex);throw new InvalidOperationException("Cannot decode "+bytesPath);}
+            AssetDatabase.CreateAsset(tex,generated);
+            return tex;
         }
         static void PoseInitial(GameObject obj,AnimationClip clip){clip.SampleAnimation(obj,0);}
         static GameObject Spawn(GameObject asset,string name,out Transform root){
