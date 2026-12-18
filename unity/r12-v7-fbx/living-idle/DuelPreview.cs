@@ -1,0 +1,212 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Iskazhenie {
+    public sealed class DuelPreview : MonoBehaviour {
+        public GameObject hero, foe;
+        public AnimationClip centerSlash, centerCombo, foeIdle, foeClaw, foeHeavy, foeHit, foeDeath;
+        public Transform grip, bladeTip, foeTarget, weapon;
+        public LineRenderer arc;
+        public Camera duelCamera;
+        public Transform heroStage,foeStage,heroSpine,heroChest,heroNeck,leftElbow,leftHand;
+        int framedWidth,framedHeight;
+        Transform foeSpineIdle,foeChestIdle,foeNeckIdle,foeHeadIdle,foeShoulderLIdle,foeShoulderRIdle;
+        TurnDuel rules;
+        DuelEvent active, last;
+        double now, start, deadline, enemyAt, replayStart;
+        bool replay, paused;
+        int heroHp, foeHp;
+        Vector2? touchStart;
+        string label="";
+
+        void Start(){
+            foeSpineIdle=Bone(foe,"Spine");foeChestIdle=Bone(foe,"Chest");
+            foeNeckIdle=Bone(foe,"Neck");foeHeadIdle=Bone(foe,"Head");
+            foeShoulderLIdle=Bone(foe,"Clavicle.L");foeShoulderRIdle=Bone(foe,"Clavicle.R");
+            ResetFight();
+        }
+        void ResetFight(){
+            rules=new TurnDuel(); active=last=null; now=start=enemyAt=0; deadline=TurnDuel.TurnMs;
+            paused=replay=false; heroHp=rules.HeroHp; foeHp=rules.EnemyHp;
+            touchStart=null; label=""; if(arc)arc.enabled=false;
+        }
+        double Roll(){ return (double)Random.Range(0,16777216)/16777216; }
+        void Begin(Command cmd,Direction dir){
+            var evt=rules.Resolve(cmd,dir,Roll());
+            if(evt==null)return;
+            active=last=evt; start=now; deadline=now+TurnDuel.TurnMs;
+            label=evt.Kind==Command.Timeout?"Время вышло":evt.Kind==Command.Heal?"Аптечка: +"+evt.Amount+" HP":
+                (evt.Actor==Side.Hero?"Выживший: ":"Падальщик: ")+(evt.Hit?"−"+evt.Amount+" HP":"промах")+(evt.Combo!=null?" · комбо":"");
+        }
+        bool PlayerTurn(){ return rules!=null && !paused && active==null && !rules.Finished && rules.Actor==Side.Hero && now<deadline; }
+        void DirectionInput(Direction dir){ if(PlayerTurn())Begin(Command.Attack,dir); }
+        void Update(){
+            if(rules==null||paused)return;
+            now+=Time.unscaledDeltaTime*1000;
+            if(active!=null){
+                var p=TurnDuel.Progress(now-start,active.Kind==Command.Attack&&active.Hit,replay);
+                if(p>=TurnDuel.Contact&&!replay){heroHp=active.HeroHp;foeHp=active.EnemyHp;}
+                if(p>=1){
+                    if(replay)deadline+=now-replayStart;
+                    else enemyAt=now+TurnDuel.EnemyDelayMs;
+                    active=null;replay=false;
+                }
+            }
+            if(active==null&&!rules.Finished){
+                if(now>=deadline)Begin(Command.Timeout,Direction.Center);
+                else if(rules.Actor==Side.Enemy&&now>=enemyAt)Begin(Command.Attack,rules.EnemyChoice(Roll()));
+            }
+            ReadInput();
+        }
+        void ReadInput(){
+            var key=Keyboard.current;
+            if(key!=null){
+                if(key.upArrowKey.wasPressedThisFrame)DirectionInput(Direction.Up);
+                if(key.rightArrowKey.wasPressedThisFrame)DirectionInput(Direction.Center);
+                if(key.downArrowKey.wasPressedThisFrame)DirectionInput(Direction.Down);
+            }
+            var screen=Touchscreen.current;
+            if(screen==null)return;
+            var touch=screen.primaryTouch;
+            if(touch.press.wasPressedThisFrame){
+                var pos=touch.position.ReadValue();
+                touchStart=pos.y>210*UiScale()&&pos.y<Screen.height-90*UiScale()?(Vector2?)pos:null;
+            }
+            if(touch.press.wasReleasedThisFrame&&touchStart.HasValue){
+                var d=touch.position.ReadValue()-touchStart.Value;touchStart=null;
+                if(d.sqrMagnitude>Mathf.Pow(26*UiScale(),2))DirectionInput(Mathf.Abs(d.x)>=Mathf.Abs(d.y)?Direction.Center:d.y>0?Direction.Up:Direction.Down);
+            }
+        }
+        static void Pose(GameObject obj,AnimationClip clip,float progress){ if(obj&&clip)clip.SampleAnimation(obj,Mathf.Clamp01(progress)*clip.length); }
+        void LateUpdate(){
+            if(rules==null)return;
+            if(Screen.width!=framedWidth||Screen.height!=framedHeight)FrameCamera();
+            var evt=active;
+            bool attack=evt!=null&&evt.Kind==Command.Attack;
+            var p=evt==null?0f:(float)TurnDuel.Progress(now-start,attack&&evt.Hit,replay);
+            bool heroAttacks=attack&&evt.Actor==Side.Hero;
+            bool foeAttacks=attack&&evt.Actor==Side.Enemy;
+            // Center is the only authored Survivor attack. Use it for other inputs as a placeholder.
+            Pose(hero,heroAttacks&&evt.Combo!=null&&centerCombo?centerCombo:centerSlash,heroAttacks?p:0);
+            if(centerSlash)ApplyGuard(heroAttacks?GuardEnvelope(p):1f,heroAttacks?GuardEnvelope(p):attack ? .32f:1f);
+            if(foeAttacks) Pose(foe,evt.Combo!=null&&foeHeavy?foeHeavy:foeClaw,p);
+            else if(heroAttacks&&evt.Hit&&p>=TurnDuel.Contact)
+                Pose(foe,evt.EnemyHp==0&&foeDeath?foeDeath:foeHit,(p-(float)TurnDuel.Contact)/(1-(float)TurnDuel.Contact));
+            else if(foeHp==0&&!replay)Pose(foe,foeDeath,1);
+            else {
+                Pose(foe,foeIdle,foeIdle&&foeIdle.length>0?(float)(now*.001%foeIdle.length/foeIdle.length):0);
+                if(!attack&&foeIdle&&foeHp>0)ApplyFoeIdle();
+            }
+            if(weapon&&grip)weapon.SetPositionAndRotation(grip.position,grip.rotation);
+            if(!arc)return;
+            arc.enabled=heroAttacks&&evt.Hit&&p>=TurnDuel.Contact&&p<TurnDuel.Contact+.22&&bladeTip&&grip&&foeTarget;
+            if(!arc.enabled)return;
+            var a=bladeTip.position;
+            var z=foeTarget.position+Vector3.up*(evt.Direction==Direction.Up? .27f:evt.Direction==Direction.Down?-.32f:0);
+            var b=Vector3.Lerp(a,z,.5f)+Vector3.up*.21f;
+            for(int i=0;i<arc.positionCount;i++){
+                float s=(float)i/(arc.positionCount-1), q=1-s;
+                arc.SetPosition(i,q*q*a+2*q*s*b+s*s*z);
+            }
+            var color=new Color(.14f,.66f,1,1-Mathf.Clamp01((p-(float)TurnDuel.Contact)/.22f));
+            arc.startColor=color;arc.endColor=new Color(.65f,.91f,1,color.a);
+        }
+        static float UiScale(){return Mathf.Max(.65f,Mathf.Min(Screen.width/650f,1.35f,Screen.height/440f));}
+        public void FrameCamera(){
+            if(!duelCamera)return;
+            framedWidth=Screen.width;framedHeight=Screen.height;
+            if(framedWidth<=0||framedHeight<=0)return;
+            float s=UiScale(),bottom=172*s/framedHeight,top=76*s/framedHeight;
+            float middle=(bottom+1-top)*.5f;
+            float aspect=(float)framedWidth/framedHeight;
+            float size=Mathf.Max(2.14f/(2*Mathf.Max(.22f,1-bottom-top)),3.45f/(2*aspect));
+            float center=.96f-(2*middle-1)*size;
+            duelCamera.orthographicSize=size;
+            duelCamera.transform.position=new Vector3(0,center+.31f,-7);
+            duelCamera.transform.LookAt(new Vector3(0,center,0));
+        }
+        static float GuardEnvelope(float phase){
+            return Mathf.Max(1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01(phase/.14f)),
+                Mathf.SmoothStep(0f,1f,Mathf.Clamp01((phase-.82f)/.18f)));
+        }
+        static void TurnWorld(Transform bone,Vector3 axis,float angle){
+            if(bone)bone.rotation=Quaternion.AngleAxis(angle,axis)*bone.rotation;
+        }
+        static Transform Bone(GameObject actor,string name){
+            if(actor)foreach(var bone in actor.GetComponentsInChildren<Transform>(true))
+                if(bone.name==name)return bone;
+            return null;
+        }
+        static float Breath(float seconds,float period,float inhalePart){
+            float p=Mathf.Repeat(seconds,period)/period;
+            return p<inhalePart?Mathf.SmoothStep(-1f,1f,p/inhalePart):
+                Mathf.SmoothStep(1f,-1f,(p-inhalePart)/(1f-inhalePart));
+        }
+        void ApplyGuard(float weight,float living){
+            if(weight<=0||!heroStage||!foeStage||!heroSpine||!heroChest||!heroNeck||!leftElbow||!leftHand)return;
+            var forward=Vector3.ProjectOnPlane(foeStage.position-heroStage.position,Vector3.up).normalized;
+            if(forward.sqrMagnitude<.1f)return;
+            var leanAxis=Vector3.Cross(Vector3.up,forward);
+            float seconds=(float)(now*.001);
+            float inhale=Breath(seconds,3.52f,.42f)*living;
+            float sway=Mathf.Sin(seconds*.84f+.42f)*living;
+            float follow=Breath(seconds+3.40f,3.52f,.42f)*living;
+            // Each frame starts from the sampled clip. Root, pelvis, legs and grip are not edited.
+            TurnWorld(heroSpine,leanAxis,(5.5f+inhale*1.65f)*weight);
+            TurnWorld(heroSpine,forward,sway*1.05f*weight);
+            TurnWorld(heroChest,Vector3.up,(-4f+sway*1.3f+follow*.7f)*weight);
+            TurnWorld(heroChest,leanAxis,follow*1.10f*weight);
+            TurnWorld(heroNeck,leanAxis,(-3f-follow*.95f)*weight);
+            TurnWorld(heroNeck,Vector3.up,(4f-sway*.95f)*weight);
+            var current=leftHand.position-leftElbow.position;
+            if(current.sqrMagnitude>1e-6f){
+                var toward=current+forward*(.095f+follow*.014f)+Vector3.up*(.071f+inhale*.018f);
+                var delta=Quaternion.FromToRotation(current,toward);
+                leftElbow.rotation=Quaternion.RotateTowards(Quaternion.identity,delta,21f*weight)*leftElbow.rotation;
+            }
+        }
+        void ApplyFoeIdle(){
+            if(!heroStage||!foeStage||!foeSpineIdle||!foeChestIdle)return;
+            var forward=Vector3.ProjectOnPlane(heroStage.position-foeStage.position,Vector3.up).normalized;
+            if(forward.sqrMagnitude<.1f)return;
+            float seconds=(float)(now*.001);
+            float inhale=Breath(seconds+.61f,2.65f,.33f);
+            float delayed=Breath(seconds+.38f,2.65f,.33f);
+            float restless=Mathf.Sin(seconds*1.17f+1.6f)*.65f+Mathf.Sin(seconds*2.83f+.1f)*.35f;
+            var leanAxis=Vector3.Cross(Vector3.up,forward);
+            TurnWorld(foeSpineIdle,leanAxis,inhale*1.9f);
+            TurnWorld(foeSpineIdle,forward,restless*1.7f);
+            TurnWorld(foeChestIdle,leanAxis,delayed*2.25f);
+            TurnWorld(foeChestIdle,Vector3.up,restless*1.6f);
+            TurnWorld(foeNeckIdle,leanAxis,-delayed*1.15f);
+            TurnWorld(foeHeadIdle,Vector3.up,-restless*1.35f);
+            TurnWorld(foeShoulderLIdle,forward,delayed*1.85f+.35f*restless);
+            TurnWorld(foeShoulderRIdle,forward,-delayed*1.8f+.4f*restless);
+        }
+        void OnGUI(){
+            if(rules==null)return;
+            float s=UiScale(), w=Screen.width/s,h=Screen.height/s;
+            var old=GUI.matrix; GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
+            GUI.Box(new Rect(8,8,w-16,65),"ИСКАЖЕНИЕ · R12 V7");
+            GUI.Label(new Rect(20,33,w-40,25),$"Выживший {heroHp}/{TurnDuel.HeroMaxHp}  ·  Падальщик {foeHp}/{TurnDuel.EnemyMaxHp}");
+            string status=paused?"Пауза":replay?"Повтор":active!=null?label:rules.Finished?(heroHp>0?"Победа":"Поражение"):
+                rules.Actor==Side.Hero?$"Ход {rules.Turn} · {Mathf.CeilToInt((float)(deadline-now)/1000)} с":"Ход Падальщика";
+            GUI.Box(new Rect(8,h-164,w-16,156),status);
+            float bw=(w-32)/3;
+            GUI.enabled=PlayerTurn();
+            if(GUI.Button(new Rect(12,h-130,bw,48),"↑ Верх"))DirectionInput(Direction.Up);
+            if(GUI.Button(new Rect(16+bw,h-130,bw,48),"→ Центр"))DirectionInput(Direction.Center);
+            if(GUI.Button(new Rect(20+bw*2,h-130,bw,48),"↓ Низ"))DirectionInput(Direction.Down);
+            GUI.enabled=PlayerTurn()&&rules.CanHeal;
+            if(GUI.Button(new Rect(12,h-76,bw,30),"Аптечка ×"+rules.Heals))Begin(Command.Heal,Direction.Center);
+            GUI.enabled=!paused&&active==null&&last!=null;
+            if(GUI.Button(new Rect(16+bw,h-76,bw,30),"Повтор ×2,7")){
+                active=last;replay=true;start=replayStart=now;
+            }
+            GUI.enabled=true;
+            if(GUI.Button(new Rect(20+2*bw,h-76,bw,30),paused?"Продолжить":"Пауза"))paused=!paused;
+            if(GUI.Button(new Rect(12,h-40,bw,30),"Новый бой"))ResetFight();
+            GUI.matrix=old;
+        }
+    }
+}
