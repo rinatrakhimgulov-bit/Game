@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace Iskazhenie {
     static class CreateDuelScene {
         const string Models="Assets/Iskazhenie/Models/";
-        [MenuItem("Iskazhenie/Create R12 V7 Duel (FBX Markers)")]
+        [MenuItem("Iskazhenie/Create R12 V7 Duel (Stance)")]
         static void Build(){
             var original=AssetDatabase.LoadAssetAtPath<GameObject>(Models+"Survivor.fbx");
             var enemy=AssetDatabase.LoadAssetAtPath<GameObject>(Models+"Scavenger.fbx");
@@ -35,6 +35,13 @@ namespace Iskazhenie {
                 PoseInitial(app.hero,app.centerSlash);PoseInitial(app.foe,app.foeIdle);
                 var h=FitFighter(app.hero,heroRoot,"pelvis","head",1.4081f,.0621f,"ball_l","ball_r",90,new Vector3(-.78f,0,0));
                 var f=FitFighter(app.foe,foeRoot,"Pelvis","Head",1.6373f,.037f,"Toe.L","Toe.R",-90,new Vector3(.78f,0,.14f));
+                BoneToeYaw(foeRoot,app.foe,heroRoot.position);
+                app.heroStage=heroRoot; app.foeStage=foeRoot;
+                app.heroSpine=Find(app.hero,"spine_01");
+                app.heroChest=Find(app.hero,"spine_03");
+                app.heroNeck=Find(app.hero,"head");
+                app.leftElbow=Find(app.hero,"lowerarm_l");
+                app.leftHand=Find(app.hero,"hand_l");
                 var palm=Find(app.hero,"hand_r");
                 app.grip=new GameObject("Grip_R").transform;
                 app.grip.SetParent(palm,false);
@@ -71,7 +78,8 @@ namespace Iskazhenie {
                 app.foeTarget.SetParent(Find(app.foe,"Chest"),false);
                 var cam=new GameObject("Camera").AddComponent<Camera>();
                 cam.tag="MainCamera";cam.orthographic=true;cam.orthographicSize=1.65f;
-                cam.transform.position=new Vector3(0,1.34f,-7f);cam.transform.LookAt(new Vector3(0,1.05f,0));
+                app.duelCamera=cam;
+                app.FrameCamera();
                 cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.074f,.1f,.14f);
                 RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
                 RenderSettings.ambientLight=new Color(.45f,.48f,.52f);
@@ -79,6 +87,7 @@ namespace Iskazhenie {
                 AddLight("Cool fill",new Vector3(47,145,0),new Color(.58f,.78f,1),1.2f);
                 var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);
                 ground.name="Arena floor";ground.transform.localScale=new Vector3(.7f,1,.6f);
+                ground.GetComponent<Renderer>().sharedMaterial=Solid("Duel_Floor",new Color(.095f,.108f,.117f),.08f,.24f);
                 var arc=new GameObject("Strike line").AddComponent<LineRenderer>();
                 var shader=Shader.Find("Sprites/Default");
                 if(!shader)throw new InvalidOperationException("Sprites/Default shader is unavailable.");
@@ -87,7 +96,7 @@ namespace Iskazhenie {
                 if(!mat){mat=new Material(shader);AssetDatabase.CreateAsset(mat,materials);}
                 arc.sharedMaterial=mat;arc.positionCount=20;arc.startWidth=.027f;arc.endWidth=.012f;arc.enabled=false;
                 app.arc=arc;
-                var path=AssetDatabase.GenerateUniqueAssetPath("Assets/Iskazhenie/R12_V7_Duel_Markers.unity");
+                var path=AssetDatabase.GenerateUniqueAssetPath("Assets/Iskazhenie/R12_V7_Duel_Stance.unity");
                 if(!EditorSceneManager.SaveScene(scene,path))throw new InvalidOperationException("The duel scene could not be saved.");
                 if(old.IsValid()&&old.isLoaded)EditorSceneManager.CloseScene(old,true);
                 Selection.activeGameObject=app.gameObject;
@@ -158,6 +167,25 @@ namespace Iskazhenie {
             var final=skull.position.y-(l.position.y+r.position.y)*.5f;
             Debug.Log($"{obj.name}: raw marker span={raw:F6}; stage span={final:F3}; head.y={skull.position.y:F3}; feet.y={l.position.y:F3}/{r.position.y:F3}; scale={root.localScale.x:F6}.");
             return final;
+        }
+        static void BoneToeYaw(Transform root,GameObject actor,Vector3 target){
+            var toeL=Find(actor,"Toe.L"); var toeR=Find(actor,"Toe.R");
+            var footL=Find(actor,"Foot.L"); var footR=Find(actor,"Foot.R");
+            var start=Vector3.ProjectOnPlane(toeL.position+toeR.position-footL.position-footR.position,Vector3.up);
+            var toward=Vector3.ProjectOnPlane(target-root.position,Vector3.up);
+            if(start.sqrMagnitude<.000001f||toward.sqrMagnitude<.000001f)return;
+            var pivot=(toeL.position+toeR.position)*.5f;
+            root.RotateAround(pivot,Vector3.up,Vector3.SignedAngle(start,toward,Vector3.up));
+        }
+        static Material Solid(string label,Color color,float metallic,float smoothness){
+            string path="Assets/Iskazhenie/"+label+".mat";
+            var mat=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(!mat){
+                mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                mat.SetColor("_BaseColor",color); mat.SetFloat("_Metallic",metallic); mat.SetFloat("_Smoothness",smoothness);
+                AssetDatabase.CreateAsset(mat,path);
+            }
+            return mat;
         }
         static void ApplyWeaponMaterial(Renderer renderer,string label,Color color,float metallic,float smoothness){
             string path="Assets/Iskazhenie/"+label+".mat";

@@ -7,6 +7,9 @@ namespace Iskazhenie {
         public AnimationClip centerSlash, centerCombo, foeIdle, foeClaw, foeHeavy, foeHit, foeDeath;
         public Transform grip, bladeTip, foeTarget, weapon;
         public LineRenderer arc;
+        public Camera duelCamera;
+        public Transform heroStage,foeStage,heroSpine,heroChest,heroNeck,leftElbow,leftHand;
+        int framedWidth,framedHeight;
         TurnDuel rules;
         DuelEvent active, last;
         double now, start, deadline, enemyAt, replayStart;
@@ -71,6 +74,7 @@ namespace Iskazhenie {
         static void Pose(GameObject obj,AnimationClip clip,float progress){ if(obj&&clip)clip.SampleAnimation(obj,Mathf.Clamp01(progress)*clip.length); }
         void LateUpdate(){
             if(rules==null)return;
+            if(Screen.width!=framedWidth||Screen.height!=framedHeight)FrameCamera();
             var evt=active;
             bool attack=evt!=null&&evt.Kind==Command.Attack;
             var p=evt==null?0f:(float)TurnDuel.Progress(now-start,attack&&evt.Hit,replay);
@@ -78,6 +82,7 @@ namespace Iskazhenie {
             bool foeAttacks=attack&&evt.Actor==Side.Enemy;
             // Center is the only authored Survivor attack. Use it for other inputs as a placeholder.
             Pose(hero,heroAttacks&&evt.Combo!=null&&centerCombo?centerCombo:centerSlash,heroAttacks?p:0);
+            ApplyGuard(heroAttacks?GuardEnvelope(p):1f);
             if(foeAttacks) Pose(foe,evt.Combo!=null&&foeHeavy?foeHeavy:foeClaw,p);
             else if(heroAttacks&&evt.Hit&&p>=TurnDuel.Contact)
                 Pose(foe,evt.EnemyHp==0&&foeDeath?foeDeath:foeHit,(p-(float)TurnDuel.Contact)/(1-(float)TurnDuel.Contact));
@@ -97,7 +102,44 @@ namespace Iskazhenie {
             var color=new Color(.14f,.66f,1,1-Mathf.Clamp01((p-(float)TurnDuel.Contact)/.22f));
             arc.startColor=color;arc.endColor=new Color(.65f,.91f,1,color.a);
         }
-        static float UiScale(){return Mathf.Clamp(Screen.width/650f,.8f,1.5f);}
+        static float UiScale(){return Mathf.Max(.65f,Mathf.Min(Screen.width/650f,1.35f,Screen.height/440f));}
+        public void FrameCamera(){
+            if(!duelCamera)return;
+            framedWidth=Screen.width;framedHeight=Screen.height;
+            if(framedWidth<=0||framedHeight<=0)return;
+            float s=UiScale(),bottom=172*s/framedHeight,top=76*s/framedHeight;
+            float middle=(bottom+1-top)*.5f;
+            float aspect=(float)framedWidth/framedHeight;
+            float size=Mathf.Max(2.14f/(2*Mathf.Max(.22f,1-bottom-top)),3.45f/(2*aspect));
+            float center=.96f-(2*middle-1)*size;
+            duelCamera.orthographicSize=size;
+            duelCamera.transform.position=new Vector3(0,center+.31f,-7);
+            duelCamera.transform.LookAt(new Vector3(0,center,0));
+        }
+        static float GuardEnvelope(float phase){
+            return Mathf.Max(1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01(phase/.14f)),
+                Mathf.SmoothStep(0f,1f,Mathf.Clamp01((phase-.82f)/.18f)));
+        }
+        static void TurnWorld(Transform bone,Vector3 axis,float angle){
+            if(bone)bone.rotation=Quaternion.AngleAxis(angle,axis)*bone.rotation;
+        }
+        void ApplyGuard(float weight){
+            if(weight<=0||!heroStage||!foeStage||!heroSpine||!heroChest||!heroNeck||!leftElbow||!leftHand)return;
+            var forward=Vector3.ProjectOnPlane(foeStage.position-heroStage.position,Vector3.up).normalized;
+            var leanAxis=Vector3.Cross(Vector3.up,forward);
+            float inhale=Mathf.Sin((float)now*.001f*2.35f);
+            // Applied after a clip sample: rest and breathing do not accumulate. Never write to the legs.
+            TurnWorld(heroSpine,leanAxis,(5.5f+inhale*.7f)*weight);
+            TurnWorld(heroChest,Vector3.up,(-4f+inhale*.5f)*weight);
+            TurnWorld(heroNeck,leanAxis,-3f*weight);
+            TurnWorld(heroNeck,Vector3.up,4f*weight);
+            var current=leftHand.position-leftElbow.position;
+            if(current.sqrMagnitude>1e-6f){
+                var toward=current+forward*.095f+Vector3.up*(.071f+inhale*.005f);
+                var delta=Quaternion.FromToRotation(current,toward);
+                leftElbow.rotation=Quaternion.RotateTowards(Quaternion.identity,delta,21f*weight)*leftElbow.rotation;
+            }
+        }
         void OnGUI(){
             if(rules==null)return;
             float s=UiScale(), w=Screen.width/s,h=Screen.height/s;
