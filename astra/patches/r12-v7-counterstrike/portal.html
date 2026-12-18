@@ -1,0 +1,14 @@
+<style>
+.r12-counter-entry{display:block;width:100%;margin:12px 0 0;padding:12px;min-height:44px;background:#1f3136;color:#edf8f7;border:1px solid #63948f;border-radius:8px;font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation}
+#r12-counter-dialog{height:100vh;height:100dvh;width:100%;max-width:100%;max-height:100%;border:0;padding:0;margin:0;color:#e8f4f4;background:#111719;inset:0;overscroll-behavior:contain}
+#r12-counter-dialog:not([open]){display:none}
+#r12-counter-dialog[open]{display:flex;flex-direction:column}
+#r12-counter-dialog::backdrop{background:#111719}
+#r12-counter-bar{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:12px;padding:8px 13px max(8px,env(safe-area-inset-top,0px));border-bottom:1px solid #425659}
+#r12-counter-close{color:#edf8f7;background:#243638;border:1px solid #6b8f89;border-radius:8px;min-height:44px;padding:8px 12px;font:inherit}
+#r12-counter-content{flex:1 1 0;min-height:0}#r12-counter-content iframe{display:block;width:100%;height:100%;border:0;background:#111719}
+</style>
+<dialog id="r12-counter-dialog" aria-label="Арена: Контрудар">
+ <div id="r12-counter-bar"><strong>АРЕНА · НОВЫЙ РЕЖИМ</strong><button type="button" id="r12-counter-close">← В игру</button></div>
+ <div id="r12-counter-content"></div>
+</dialog>

@@ -1,0 +1,20 @@
+const A=require('node:assert/strict'),{newFight,advance,input}=require('./rules');
+let f=newFight();
+advance(f,660);A.equal(f.enemyAttack.type,'quick');
+const hit=f.enemyAttack.at;
+A(input(f,'guard',hit-100));advance(f,hit);
+A.equal(f.heroHP,100);A.equal(f.last.kind,'parry');
+A(input(f,'heavy',hit+50));advance(f,hit+950);
+A.equal(f.foeHP,86);A.equal(f.last.kind,'counter');
+f=newFight();advance(f,660);const at=f.enemyAttack.at;
+A(input(f,'guard',at-300));advance(f,at);A.equal(f.last.kind,'block');A.equal(f.heroHP,96);
+f=newFight();advance(f,660);A(input(f,'quick',670));advance(f,950);
+A.equal(f.last.kind,'interrupt');A.equal(f.foeHP,112);A.equal(f.heroHP,100);
+f=newFight();advance(f,660);advance(f,760);A.equal(input(f,'heavy',760),true);
+advance(f,1190);A.equal(f.last.kind,'enemyHit');A.equal(f.heroAttack,null);
+f=newFight();advance(f,20000);A.equal(f.winner,'enemy');
+f=newFight();for(let t=0;t<20000&&!f.winner;t+=10){advance(f,t);
+ if(f.enemyAttack&&!f.enemyAttack.resolved&&f.enemyAttack.at-t<=120 && (f.guardUntil||0)<=t)input(f,'guard',t);
+ if(f.counterUntil>t)input(f,'heavy',t);}
+A.equal(f.winner,'hero');
+console.log('PASS autonomous enemy, interrupt, chip, perfect guard, riposte, canceled attack, win and loss');
