@@ -8,6 +8,17 @@ using UnityEngine.SceneManagement;
 namespace Iskazhenie {
     static class CreateDuelScene {
         const string Models="Assets/Iskazhenie/Models/";
+        [MenuItem("Iskazhenie/Play R12 V7 Duel")]
+        static void BuildAndPlay() {
+            if(EditorApplication.isPlayingOrWillChangePlaymode)return;
+            var oldPath=SceneManager.GetActiveScene().path;
+            Build();
+            var newPath=SceneManager.GetActiveScene().path;
+            if(newPath==oldPath||!newPath.StartsWith("Assets/Iskazhenie/R12_V7_Duel_Stance",StringComparison.Ordinal))return;
+            EditorApplication.delayCall+=()=>{
+                if(SceneManager.GetActiveScene().path==newPath)EditorApplication.isPlaying=true;
+            };
+        }
         [MenuItem("Iskazhenie/Create R12 V7 Duel (Stance)")]
         static void Build(){
             var original=AssetDatabase.LoadAssetAtPath<GameObject>(Models+"Survivor.fbx");
@@ -107,9 +118,14 @@ namespace Iskazhenie {
                 Debug.LogException(e);
             }
         }
+        static Shader DuelLit(){
+            var name=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline==null?"Standard":"Universal Render Pipeline/Lit";
+            var shader=Shader.Find(name);
+            if(!shader)throw new InvalidOperationException("Duel material shader unavailable: "+name);
+            return shader;
+        }
         static void ApplyBodyMaterial(GameObject actor,string label){
-            var shader=Shader.Find("Universal Render Pipeline/Lit");
-            if(!shader)throw new InvalidOperationException("The duel needs a Universal 3D (URP) project.");
+            var shader=DuelLit();
             string matPath="Assets/Iskazhenie/"+label+"_Body.mat";
             var mat=AssetDatabase.LoadAssetAtPath<Material>(matPath);
             if(!mat){
@@ -119,7 +135,7 @@ namespace Iskazhenie {
                 var normal=AssetDatabase.LoadAssetAtPath<Texture2D>(maps+"_Normal.png");
                 var metal=AssetDatabase.LoadAssetAtPath<Texture2D>(maps+"_MetalSmooth.png");
                 if(!baseMap||!normal||!metal)throw new InvalidOperationException("Maps missing for "+label);
-                mat.SetTexture("_BaseMap",baseMap);
+                mat.mainTexture=baseMap;
                 mat.SetTexture("_BumpMap",normal);
                 mat.SetTexture("_MetallicGlossMap",metal);
                 mat.SetFloat("_Smoothness",1);
@@ -181,8 +197,8 @@ namespace Iskazhenie {
             string path="Assets/Iskazhenie/"+label+".mat";
             var mat=AssetDatabase.LoadAssetAtPath<Material>(path);
             if(!mat){
-                mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                mat.SetColor("_BaseColor",color); mat.SetFloat("_Metallic",metallic); mat.SetFloat("_Smoothness",smoothness);
+                mat=new Material(DuelLit());
+                mat.color=color; mat.SetFloat("_Metallic",metallic); mat.SetFloat("_Smoothness",smoothness);
                 AssetDatabase.CreateAsset(mat,path);
             }
             return mat;
@@ -191,8 +207,8 @@ namespace Iskazhenie {
             string path="Assets/Iskazhenie/"+label+".mat";
             var mat=AssetDatabase.LoadAssetAtPath<Material>(path);
             if(!mat){
-                mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                mat.SetColor("_BaseColor",color); mat.SetFloat("_Metallic",metallic); mat.SetFloat("_Smoothness",smoothness);
+                mat=new Material(DuelLit());
+                mat.color=color; mat.SetFloat("_Metallic",metallic); mat.SetFloat("_Smoothness",smoothness);
                 AssetDatabase.CreateAsset(mat,path);
             }
             renderer.sharedMaterial=mat;
