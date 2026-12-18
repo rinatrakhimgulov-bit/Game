@@ -1,0 +1,688 @@
+using UnityEngine;
+using IskazhenieSurvivor;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace IskazhenieFieldHit {
+    public sealed class FieldHitDuel : MonoBehaviour {
+        public GameObject hero, foe;
+        public AnimationClip centerSlash, centerCombo, foeIdle, foeClaw, foeHeavy, foeHit, foeDeath;
+        public Transform grip, bladeTip, foeTarget;
+        public AnimationClip quiet,highSlash,lowSlash,highCombo,lowCombo;
+        public LineRenderer arc;
+        public Camera duelCamera;
+        public Transform heroStage,foeStage;
+        int framedWidth,framedHeight;
+        readonly Vector3[] tipPath=new Vector3[26];
+        readonly float[] tipPhases=new float[26];
+        int tipCount,damage;
+        DuelEvent painted;
+        Vector3 numberAt;
+        bool captured;
+        float hitPhase,damageAlpha;
+        LineRenderer halo;
+        GUIStyle damageStyle;
+        Vector3 heroRestRoot;
+        Transform[] upperBody;
+        Transform heroUpperR,heroForeR,heroHandR;
+        Transform foeUpperL,foeUpperR;
+        bool toeWasPivoted;
+        Quaternion toeSampleLocal;
+        Transform heroPelvis,heroSpine,heroLegR,heroKneeR,heroFootR,heroToeR,heroLegL,heroKneeL,heroFootL;
+        Quaternion[] breathing;
+        Transform heroChestIdle,heroNeckIdle,heroHeadIdle,heroShoulderLIdle,heroShoulderRIdle;
+        Transform[] heroIdleBones;
+        Quaternion[] heroIdleBase;
+        bool heroIdleApplied;
+        Transform[] heroBalanceLegs;
+        Quaternion[] heroBalanceBase;
+        Vector3 heroBalancePelvisBase;
+        bool heroBalanceApplied;
+        Transform foeLegL,foeKneeL,foeFootL,foeLegR,foeKneeR,foeFootR;
+        Vector3 foeRestRoot,foeRestL,foeRestR,foeRestPoleL,foeRestPoleR;
+        float foeRestFlexL,foeRestFlexR;
+        Transform[] foeLowerBones;
+        Vector3[] foeLowerPositions;
+        Quaternion[] foeLowerRotations;
+        Quaternion foeRestLRotation,foeRestRRotation;
+        bool foeStepReady;
+        Transform foeSpineIdle,foeChestIdle,foeNeckIdle,foeHeadIdle,foeShoulderLIdle,foeShoulderRIdle;
+        TurnDuel rules;
+        DuelEvent active, last;
+        double now, start, deadline, enemyAt, replayStart;
+        bool replay, paused;
+        int heroHp, foeHp;
+        Vector2? touchStart;
+        string label="";
+
+        void Start(){
+            foeSpineIdle=Bone(foe,"Spine");foeChestIdle=Bone(foe,"Chest");
+            foeNeckIdle=Bone(foe,"Neck");foeHeadIdle=Bone(foe,"Head");
+            foeShoulderLIdle=Bone(foe,"Clavicle.L");foeShoulderRIdle=Bone(foe,"Clavicle.R");
+            foeUpperL=Bone(foe,"UpperArm.L");foeUpperR=Bone(foe,"UpperArm.R");
+            var baseline=GetComponent<IskazhenieSurvivor.DuelPreview>();
+            if(baseline)baseline.enabled=false;
+            var prior=GetComponent<IskazhenieFieldImpactV4.FieldImpactDuel>();
+            if(prior)prior.enabled=false;
+            InitFoeStep();
+            if(arc){
+                arc.positionCount=0;arc.numCapVertices=4;arc.numCornerVertices=4;
+                arc.widthCurve=new AnimationCurve(new Keyframe(0,.15f),new Keyframe(.65f,1f),new Keyframe(1,.36f));
+                var glow=new GameObject("Blade ribbon halo");glow.transform.SetParent(arc.transform,false);
+                halo=glow.AddComponent<LineRenderer>();
+                halo.useWorldSpace=true;halo.sharedMaterial=arc.sharedMaterial;
+                halo.numCapVertices=4;halo.numCornerVertices=4;
+                halo.widthCurve=arc.widthCurve;
+                halo.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                halo.receiveShadows=false;halo.enabled=false;
+            }
+            heroRestRoot=heroStage.position;
+            heroUpperR=Bone(hero,"upperarm_r");heroForeR=Bone(hero,"lowerarm_r");heroHandR=Bone(hero,"hand_r");
+            heroPelvis=Bone(hero,"pelvis");heroSpine=Bone(hero,"spine_01");
+            heroLegR=Bone(hero,"thigh_r");heroKneeR=Bone(hero,"calf_r");heroFootR=Bone(hero,"foot_r");heroToeR=Bone(hero,"ball_r");
+            heroLegL=Bone(hero,"thigh_l");heroKneeL=Bone(hero,"calf_l");heroFootL=Bone(hero,"foot_l");
+            upperBody=heroSpine.GetComponentsInChildren<Transform>(true);
+            breathing=new Quaternion[upperBody.Length];
+            heroChestIdle=Bone(hero,"spine_03");
+            heroNeckIdle=Bone(hero,"neck_01");heroHeadIdle=Bone(hero,"head");
+            heroShoulderLIdle=Bone(hero,"clavicle_l");heroShoulderRIdle=Bone(hero,"clavicle_r");
+            heroIdleBones=new[]{heroSpine,heroChestIdle,heroNeckIdle,heroHeadIdle,heroShoulderLIdle,heroShoulderRIdle};
+            heroIdleBase=new Quaternion[heroIdleBones.Length];
+            heroBalanceLegs=new[]{heroLegL,heroKneeL,heroFootL,heroLegR,heroKneeR,heroFootR};
+            heroBalanceBase=new Quaternion[heroBalanceLegs.Length];
+            ResetFight();
+        }
+        void ResetFight(){
+            rules=new TurnDuel(); active=last=null; now=start=enemyAt=0; deadline=TurnDuel.TurnMs;
+            paused=replay=false; heroHp=rules.HeroHp; foeHp=rules.EnemyHp;
+            touchStart=null; label=""; ClearHitArt();
+        }
+        double Roll(){ return (double)Random.Range(0,16777216)/16777216; }
+        void Begin(Command cmd,Direction dir){
+            var evt=rules.Resolve(cmd,dir,Roll());
+            if(evt==null)return;
+            ClearHitArt();
+            active=last=evt; start=now; deadline=now+TurnDuel.TurnMs;
+            label=evt.Kind==Command.Timeout?"Время вышло":evt.Kind==Command.Heal?"Аптечка: +"+evt.Amount+" HP":
+                (evt.Actor==Side.Hero?"Выживший: ":"Падальщик: ")+(evt.Hit?"−"+evt.Amount+" HP":"промах")+(evt.Combo!=null?" · комбо":"");
+        }
+        bool PlayerTurn(){ return rules!=null && !paused && active==null && !rules.Finished && rules.Actor==Side.Hero && now<deadline; }
+        void DirectionInput(Direction dir){ if(PlayerTurn())Begin(Command.Attack,dir); }
+        void Update(){
+            if(rules==null||paused)return;
+            now+=Time.unscaledDeltaTime*1000;
+            if(active!=null){
+                var p=TurnDuel.Progress(now-start,active.Kind==Command.Attack&&active.Hit,replay);
+                if(p>=TurnDuel.Contact&&!replay){heroHp=active.HeroHp;foeHp=active.EnemyHp;}
+                if(p>=1){
+                    if(replay)deadline+=now-replayStart;
+                    else enemyAt=now+TurnDuel.EnemyDelayMs;
+                    active=null;replay=false;
+                }
+            }
+            if(active==null&&!rules.Finished){
+                if(now>=deadline)Begin(Command.Timeout,Direction.Center);
+                else if(rules.Actor==Side.Enemy&&now>=enemyAt)Begin(Command.Attack,rules.EnemyChoice(Roll()));
+            }
+            ReadInput();
+        }
+        void ReadInput(){
+#if ENABLE_INPUT_SYSTEM
+            var key=Keyboard.current;
+            if(key!=null){
+                if(key.upArrowKey.wasPressedThisFrame)DirectionInput(Direction.Up);
+                if(key.rightArrowKey.wasPressedThisFrame)DirectionInput(Direction.Center);
+                if(key.downArrowKey.wasPressedThisFrame)DirectionInput(Direction.Down);
+            }
+            var screen=Touchscreen.current;
+            if(screen==null)return;
+            var touch=screen.primaryTouch;
+            if(touch.press.wasPressedThisFrame){
+                var pos=touch.position.ReadValue();
+                touchStart=pos.y>210*UiScale()&&pos.y<Screen.height-90*UiScale()?(Vector2?)pos:null;
+            }
+            if(touch.press.wasReleasedThisFrame&&touchStart.HasValue){
+                var d=touch.position.ReadValue()-touchStart.Value;touchStart=null;
+                if(d.sqrMagnitude>Mathf.Pow(26*UiScale(),2))DirectionInput(Mathf.Abs(d.x)>=Mathf.Abs(d.y)?Direction.Center:d.y>0?Direction.Up:Direction.Down);
+            }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            if(Input.GetKeyDown(KeyCode.UpArrow))DirectionInput(Direction.Up);
+            if(Input.GetKeyDown(KeyCode.RightArrow))DirectionInput(Direction.Center);
+            if(Input.GetKeyDown(KeyCode.DownArrow))DirectionInput(Direction.Down);
+#endif
+        }
+        void SampleSurvivor(DuelEvent evt,bool attacking,float phase){
+            float loop=Mathf.Repeat((float)(now*.001/3.52),1f);
+            if(!attacking){
+                Pose(hero,quiet,loop);
+                AddHeroIdle();
+                return;
+            }
+            bool combo=evt.Combo!=null;
+            var clip=evt.Direction==Direction.Up?(combo?highCombo:highSlash):
+                     evt.Direction==Direction.Down?(combo?lowCombo:lowSlash):
+                     (combo?centerCombo:centerSlash);
+            // Fade only torso rotations. The step and the shoe contacts stay on the authored track.
+            float rest=GuardEnvelope(phase);
+            if(rest>0f){
+                Pose(hero,quiet,loop);
+                AddHeroIdle();
+                for(int i=0;i<upperBody.Length;i++)breathing[i]=upperBody[i].localRotation;
+                ClearHeroIdle();
+            }
+            Pose(hero,clip,phase);
+            if(rest>0f)for(int i=0;i<upperBody.Length;i++){
+                var b=upperBody[i];b.localRotation=Quaternion.Slerp(b.localRotation,breathing[i],rest);
+            }
+        }
+        void AddHeroIdle(){
+            if(!quiet||!heroStage||!foeStage||!heroChestIdle)return;
+            var up=Vector3.up;
+            var forward=Vector3.ProjectOnPlane(foeStage.position-heroStage.position,up).normalized;
+            if(forward.sqrMagnitude<.1f)return;
+            var lean=Vector3.Cross(up,forward);
+            float seconds=(float)(now*.001);
+            float inhale=Breath(seconds+.42f,2.85f,.37f);
+            float delayed=Breath(seconds+.19f,2.85f,.37f);
+            float sway=Mathf.Sin(seconds*1.14f+1.1f)*.74f+Mathf.Sin(seconds*2.08f+.23f)*.26f;
+            // Add upper-body motion on top of the stance; don't rotate the pelvis or move the feet.
+            for(int i=0;i<heroIdleBones.Length;i++)if(heroIdleBones[i])heroIdleBase[i]=heroIdleBones[i].localRotation;
+            heroIdleApplied=true;
+            TurnWorld(heroSpine,lean,2.6f*inhale);
+            TurnWorld(heroSpine,forward,1.35f*sway);
+            TurnWorld(heroSpine,up,1.65f*sway);
+            TurnWorld(heroChestIdle,lean,2.8f*delayed+.45f*sway);
+            TurnWorld(heroChestIdle,up,.85f*sway);
+            TurnWorld(heroNeckIdle,lean,-2.35f*delayed);
+            TurnWorld(heroHeadIdle,up,-1.85f*sway);
+            TurnWorld(heroShoulderLIdle,forward,2.1f*delayed+.65f*sway);
+            TurnWorld(heroShoulderRIdle,forward,-1.35f*delayed+.4f*sway);
+        }
+        void ClearHeroIdle(){
+            if(!heroIdleApplied)return;
+            for(int i=heroIdleBones.Length-1;i>=0;i--)if(heroIdleBones[i])heroIdleBones[i].localRotation=heroIdleBase[i];
+            heroIdleApplied=false;
+        }
+        void AddHeroBalance(float amount){
+            if(amount<=.0001f||!heroPelvis||!heroLegL||!heroKneeL||!heroFootL||!heroLegR||!heroKneeR||!heroFootR)return;
+            var left=new FootGoal(heroLegL,heroKneeL,heroFootL);
+            var right=new FootGoal(heroLegR,heroKneeR,heroFootR);
+            var direction=Vector3.ProjectOnPlane(left.point-right.point,Vector3.up).normalized;
+            if(direction.sqrMagnitude<.1f)return;
+            var lPole=RestKneePole(heroLegL,heroKneeL,heroFootL);
+            var rPole=RestKneePole(heroLegR,heroKneeR,heroFootR);
+            float lFlex=KneeAngle(heroLegL.position,heroKneeL.position,left.point);
+            float rFlex=KneeAngle(heroLegR.position,heroKneeR.position,right.point);
+            float seconds=(float)(now*.001);
+            float sway=Mathf.Sin(seconds*1.52f+.28f);
+            float sink=.5f+.5f*Breath(seconds+.42f,2.85f,.37f);
+            var offset=(direction*(sway*.007f)-Vector3.up*(.0018f+sink*.0022f))*amount;
+            var origin=heroPelvis.position;
+            heroBalancePelvisBase=heroPelvis.localPosition;
+            for(int i=0;i<heroBalanceLegs.Length;i++)heroBalanceBase[i]=heroBalanceLegs[i].localRotation;
+            // Shift the body over the supports. Solve both legs before committing so neither foot can slide.
+            for(int i=0;i<3;i++){
+                heroPelvis.position=origin+offset*(1f-i*.35f);
+                if(!PlanScavengerKnee(heroLegL,heroKneeL,heroFootL,left,lPole,lFlex,out var l,178f)||
+                   !PlanScavengerKnee(heroLegR,heroKneeR,heroFootR,right,rPole,rFlex,out var r,178f))continue;
+                CommitLeg(heroLegL,heroKneeL,heroFootL,left,l);
+                CommitLeg(heroLegR,heroKneeR,heroFootR,right,r);
+                heroBalanceApplied=true;
+                return;
+            }
+            heroPelvis.localPosition=heroBalancePelvisBase;
+        }
+        void ClearHeroBalance(){
+            if(!heroBalanceApplied)return;
+            heroPelvis.localPosition=heroBalancePelvisBase;
+            for(int i=0;i<heroBalanceLegs.Length;i++)heroBalanceLegs[i].localRotation=heroBalanceBase[i];
+            heroBalanceApplied=false;
+        }
+        static void Pose(GameObject obj,AnimationClip clip,float progress){ if(obj&&clip)clip.SampleAnimation(obj,Mathf.Clamp01(progress)*clip.length); }
+        void LateUpdate(){
+            if(rules==null)return;
+            if(Screen.width!=framedWidth||Screen.height!=framedHeight)FrameCamera();
+            if(foeStepReady&&foeStage)foeStage.position=foeRestRoot;
+            if(heroStage)heroStage.position=heroRestRoot;
+            var evt=active;
+            bool attack=evt!=null&&evt.Kind==Command.Attack;
+            var p=evt==null?0f:(float)TurnDuel.Progress(now-start,attack&&evt.Hit,replay);
+            bool heroAttacks=attack&&evt.Actor==Side.Hero;
+            bool foeAttacks=attack&&evt.Actor==Side.Enemy;
+            if(toeWasPivoted&&heroToeR){heroToeR.localRotation=toeSampleLocal;toeWasPivoted=false;}
+            ClearHeroBalance();
+            ClearHeroIdle();
+            SampleSurvivor(evt,heroAttacks,p);
+            AddHeroBalance(heroAttacks?GuardEnvelope(p):1f);
+            if(heroAttacks)SoftenHeroSupport(p);
+            if(foeAttacks){
+                bool heavy=evt.Combo!=null&&foeHeavy;
+                var strike=heavy?foeHeavy:foeClaw;
+                Pose(foe,strike,ScavengerStrikeClipPhase(p,heavy));
+                if(strike){
+                    ApplyFoeStep(p);
+                    TightenScavengerImpact(p,heavy);
+                }
+            }
+            else if(heroAttacks&&evt.Hit&&p>=TurnDuel.Contact){
+                Pose(foe,evt.EnemyHp==0&&foeDeath?foeDeath:foeHit,(p-(float)TurnDuel.Contact)/(1-(float)TurnDuel.Contact));
+                if(evt.EnemyHp>0){
+                    RecoilStep(p,evt.Combo!=null);
+                    ShowScavengerRecoil(p);
+                }
+            }
+            else if(foeHp==0&&!replay)Pose(foe,foeDeath,1);
+            else {
+                Pose(foe,foeIdle,foeIdle&&foeIdle.length>0?(float)(now*.001%foeIdle.length/foeIdle.length):0);
+                if(!attack&&foeIdle&&foeHp>0)ApplyFoeIdle();
+            }
+            UpdateHitArt(evt,heroAttacks,p);
+        }
+        void ClearHitArt(){
+            painted=null;tipCount=0;captured=false;damage=0;damageAlpha=0;
+            if(arc)arc.enabled=false;
+            if(halo)halo.enabled=false;
+        }
+        void UpdateHitArt(DuelEvent evt,bool heroAttacks,float p){
+            if(!heroAttacks||!evt.Hit){ClearHitArt();return;}
+            if(painted!=evt){ClearHitArt();painted=evt;}
+            float hit=(float)TurnDuel.Contact;
+            // Keep the actual sampled blade-tip positions. No synthetic line to the opponent.
+            if(bladeTip&&p>=.12f&&p<=.575f&&(tipCount==0||p-tipPhases[tipCount-1]>.0001f)){
+                if(tipCount==tipPath.Length){
+                    for(int i=1;i<tipCount;i++){tipPath[i-1]=tipPath[i];tipPhases[i-1]=tipPhases[i];}
+                    tipCount--;
+                }
+                tipPhases[tipCount]=p;tipPath[tipCount++]=bladeTip.position;
+            }
+            if(p>=hit&&!captured){
+                captured=true;damage=evt.Amount;
+                numberAt=foeTarget?foeTarget.position+Vector3.up*.39f:foe.transform.position+Vector3.up*1.6f;
+            }
+            hitPhase=StepPhase(p,hit,.91f);
+            damageAlpha=captured?1f-StepRamp(StepPhase(p,.67f,.91f)):0f;
+            float opacity=1f-StepRamp(StepPhase(p,.49f,.65f));
+            int first=0;
+            float oldest=Mathf.Min(p,.575f)-.23f;
+            while(first<tipCount-2&&tipPhases[first]<oldest)first++;
+            int count=tipCount-first;
+            if(!arc)return;
+            arc.enabled=p>=hit&&opacity>.002f&&count>=2;
+            if(halo)halo.enabled=arc.enabled;
+            if(!arc.enabled)return;
+            arc.positionCount=count;
+            arc.widthMultiplier=evt.Combo!=null?.046f:.036f;
+            arc.startColor=new Color(.07f,.47f,1f,0f);
+            arc.endColor=new Color(.69f,.93f,1f,opacity);
+            if(halo){
+                halo.positionCount=count;halo.widthMultiplier=evt.Combo!=null?.14f:.11f;
+                halo.startColor=new Color(.03f,.20f,.75f,0f);
+                halo.endColor=new Color(.14f,.58f,1f,.30f*opacity);
+            }
+            for(int i=0;i<count;i++){
+                var pos=tipPath[first+i];arc.SetPosition(i,pos);
+                if(halo)halo.SetPosition(i,pos);
+            }
+        }
+        void DrawHitNumber(float scale){
+            if(damage<=0||damageAlpha<=.005f||!duelCamera)return;
+            Vector3 screen=duelCamera.WorldToScreenPoint(numberAt+Vector3.up*(.30f*hitPhase));
+            if(screen.z<=0)return;
+            if(damageStyle==null)damageStyle=new GUIStyle(GUI.skin.label){
+                alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.BoldAndItalic,clipping=TextClipping.Clip
+            };
+            damageStyle.fontSize=Mathf.RoundToInt(34f+9f*(1f-StepRamp(StepPhase(hitPhase,0,.25f))));
+            Rect rect=new Rect(screen.x/scale-65f,(Screen.height-screen.y)/scale-29f,130f,58f);
+            string value="−"+damage;
+            damageStyle.normal.textColor=new Color(.18f,.035f,.025f,.90f*damageAlpha);
+            for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+                if(i==0&&j==0)continue;
+                GUI.Label(new Rect(rect.x+i*2,rect.y+j*2,rect.width,rect.height),value,damageStyle);
+            }
+            damageStyle.normal.textColor=new Color(1f,.81f,.75f,damageAlpha);
+            GUI.Label(rect,value,damageStyle);
+        }
+        void RecoilStep(float p,bool combo){
+            if(!foeStepReady||!heroStage||!foeStage)return;
+            float t=StepPhase(p,(float)TurnDuel.Contact,1f);
+            if(t<=0f)return;
+            var away=Vector3.ProjectOnPlane(foeStage.position-heroStage.position,Vector3.up).normalized;
+            if(away.sqrMagnitude<.1f)return;
+            var l=new FootGoal(foeLegL,foeKneeL,foeFootL) { rotation=foeRestLRotation };
+            var r=new FootGoal(foeLegR,foeKneeR,foeFootR) { rotation=foeRestRRotation };
+            bool leftBack=Vector3.Dot(foeRestL-foeRestR,away)>0f;
+            float step=StepRamp(StepPhase(t,.05f,.43f))*(1f-StepRamp(StepPhase(t,.64f,.98f)));
+            float lift=.055f*StepLift(StepPhase(t,.05f,.43f))+.044f*StepLift(StepPhase(t,.64f,.98f));
+            float follow=StepRamp(StepPhase(t,.045f,.43f))*(1f-StepRamp(StepPhase(t,.63f,.99f)));
+            float stride=(combo?.35f:.32f)*step;
+            Vector3 move=away*((combo?.229f:.202f)*follow)-Vector3.up*(.018f*follow);
+            Vector3 foot=away*stride+Vector3.up*lift;
+            // Keep the front foot planted. Refine the maximum feasible rebound instead
+            // of jumping between fixed strength bands when a joint reaches its limit.
+            bool Fit(float amount,out Vector3 kL,out Vector3 kR){
+                foeStage.position=foeRestRoot+move*amount;
+                l.point=foeRestL+(leftBack?foot*amount:Vector3.zero);
+                r.point=foeRestR+(leftBack?Vector3.zero:foot*amount);
+                kR=Vector3.zero;
+                return PlanScavengerKnee(foeLegL,foeKneeL,foeFootL,l,foeRestPoleL,foeRestFlexL,out kL)&&
+                       PlanScavengerKnee(foeLegR,foeKneeR,foeFootR,r,foeRestPoleR,foeRestFlexR,out kR);
+            }
+            if(!Fit(1f,out var leftKnee,out var rightKnee)){
+                float low=-1f,high=1f;
+                for(int i=1;i<=5;i++){
+                    float probe=1f-i*.20f;
+                    if(Fit(probe,out _,out _)){low=probe;break;}
+                    high=probe;
+                }
+                if(low<0f){foeStage.position=foeRestRoot;return;}
+                for(int i=0;i<9;i++){
+                    float mid=(low+high)*.5f;
+                    if(Fit(mid,out _,out _))low=mid;else high=mid;
+                }
+                if(!Fit(low,out leftKnee,out rightKnee)){foeStage.position=foeRestRoot;return;}
+            }
+            CommitLeg(foeLegL,foeKneeL,foeFootL,l,leftKnee);
+            CommitLeg(foeLegR,foeKneeR,foeFootR,r,rightKnee);
+        }
+        static float UiScale(){return Mathf.Max(.65f,Mathf.Min(Screen.width/650f,1.35f,Screen.height/440f));}
+        public void FrameCamera(){
+            if(!duelCamera)return;
+            framedWidth=Screen.width;framedHeight=Screen.height;
+            if(framedWidth<=0||framedHeight<=0)return;
+            float s=UiScale(),bottom=172*s/framedHeight,top=76*s/framedHeight;
+            float middle=(bottom+1-top)*.5f;
+            float aspect=(float)framedWidth/framedHeight;
+            float size=Mathf.Max(2.14f/(2*Mathf.Max(.22f,1-bottom-top)),3.45f/(2*aspect));
+            float center=.96f-(2*middle-1)*size;
+            duelCamera.orthographicSize=size;
+            duelCamera.transform.position=new Vector3(0,center+.31f,-7);
+            duelCamera.transform.LookAt(new Vector3(0,center,0));
+        }
+        static float GuardEnvelope(float phase){
+            return Mathf.Max(1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01(phase/.14f)),
+                Mathf.SmoothStep(0f,1f,Mathf.Clamp01((phase-.82f)/.18f)));
+        }
+        static void TurnWorld(Transform bone,Vector3 axis,float angle){
+            if(bone)bone.rotation=Quaternion.AngleAxis(angle,axis)*bone.rotation;
+        }
+        static Transform Bone(GameObject actor,string name){
+            if(actor)foreach(var bone in actor.GetComponentsInChildren<Transform>(true))
+                if(bone.name==name)return bone;
+            return null;
+        }
+        static float Breath(float seconds,float period,float inhalePart){
+            float p=Mathf.Repeat(seconds,period)/period;
+            return p<inhalePart?Mathf.SmoothStep(-1f,1f,p/inhalePart):
+                Mathf.SmoothStep(1f,-1f,(p-inhalePart)/(1f-inhalePart));
+        }
+        struct FootGoal {
+            public Vector3 point,knee;
+            public Quaternion rotation;
+            public float upper,lower;
+            public FootGoal(Transform leg,Transform shin,Transform foot) {
+                point=foot.position; knee=shin.position; rotation=foot.rotation;
+                upper=Vector3.Distance(leg.position,knee); lower=Vector3.Distance(knee,point);
+            }
+        }
+        static void CommitLeg(Transform leg,Transform shin,Transform foot,FootGoal goal,Vector3 knee){
+            leg.rotation=Quaternion.FromToRotation(shin.position-leg.position,knee-leg.position)*leg.rotation;
+            shin.rotation=Quaternion.FromToRotation(foot.position-shin.position,goal.point-shin.position)*shin.rotation;
+            foot.rotation=goal.rotation;
+        }
+        void InitFoeStep(){
+            foeLegL=Bone(foe,"Thigh.L");foeKneeL=Bone(foe,"Shin.L");foeFootL=Bone(foe,"Foot.L");
+            foeLegR=Bone(foe,"Thigh.R");foeKneeR=Bone(foe,"Shin.R");foeFootR=Bone(foe,"Foot.R");
+            foeStepReady=foeStage&&foeIdle&&foeLegL&&foeKneeL&&foeFootL&&foeLegR&&foeKneeR&&foeFootR;
+            if(!foeStepReady)return;
+            Pose(foe,foeIdle,0);
+            foeRestRoot=foeStage.position;
+            foeRestL=foeFootL.position;foeRestR=foeFootR.position;
+            foeRestLRotation=foeFootL.rotation;foeRestRRotation=foeFootR.rotation;
+            foeRestPoleL=RestKneePole(foeLegL,foeKneeL,foeFootL);
+            foeRestPoleR=RestKneePole(foeLegR,foeKneeR,foeFootR);
+            foeRestFlexL=KneeAngle(foeLegL.position,foeKneeL.position,foeFootL.position);
+            foeRestFlexR=KneeAngle(foeLegR.position,foeKneeR.position,foeFootR.position);
+            foeLowerBones=new[]{Bone(foe,"Root"),Bone(foe,"Pelvis"),foeLegL,foeKneeL,foeFootL,Bone(foe,"Toe.L"),
+                foeLegR,foeKneeR,foeFootR,Bone(foe,"Toe.R")};
+            foeLowerPositions=new Vector3[foeLowerBones.Length];
+            foeLowerRotations=new Quaternion[foeLowerBones.Length];
+            for(int i=0;i<foeLowerBones.Length;i++){
+                var bone=foeLowerBones[i];
+                if(!bone)continue;
+                foeLowerPositions[i]=bone.localPosition;foeLowerRotations[i]=bone.localRotation;
+            }
+        }
+        static float StepPhase(float p,float start,float end){return Mathf.Clamp01((p-start)/(end-start));}
+        static float StepRamp(float x){return x*x*(3f-2f*x);}
+        static float StepLift(float x){return 16f*x*x*(1f-x)*(1f-x);}
+        static float ScavengerStrikeClipPhase(float p,bool heavy){
+            if(heavy)return p;
+            // The authored claw is already withdrawing at .37. Align its reach, not the damage clock.
+            float hit=(float)TurnDuel.Contact;
+            if(p<=hit)return Mathf.Lerp(0f,.28f,p/hit);
+            if(p<=.54f)return Mathf.Lerp(.28f,.47f,StepPhase(p,hit,.54f));
+            return Mathf.Lerp(.47f,1f,StepPhase(p,.54f,1f));
+        }
+        void TightenScavengerImpact(float p,bool heavy){
+            if(!foeChestIdle||!heroStage||!foeStage)return;
+            var forward=Vector3.ProjectOnPlane(heroStage.position-foeStage.position,Vector3.up).normalized;
+            if(forward.sqrMagnitude<.1f)return;
+            float peak=StepRamp(StepPhase(p,.19f,.37f))*(1f-StepRamp(StepPhase(p,.41f,.59f)));
+            TurnWorld(foeChestIdle,Vector3.Cross(Vector3.up,forward),peak*(heavy?2.5f:5f));
+            if(!foeUpperL||!foeUpperR)return;
+            // Small outward arc in the attack, gone at the contact key. No reach or joint lengths change.
+            float spread=StepRamp(StepPhase(p,.12f,.25f))*(1f-StepRamp(StepPhase(p,.25f,.37f)));
+            float side=Mathf.Sign(Vector3.Dot(Vector3.Cross(Vector3.up,forward),foeUpperL.position-foeUpperR.position));
+            TurnWorld(foeUpperL,Vector3.up,side*spread*(heavy?4f:8f));
+            if(heavy)TurnWorld(foeUpperR,Vector3.up,-side*spread*4f);
+        }
+        void ShowScavengerRecoil(float p){
+            if(!foeChestIdle||!heroStage||!foeStage)return;
+            Vector3 away=Vector3.ProjectOnPlane(foeStage.position-heroStage.position,Vector3.up).normalized;
+            if(away.sqrMagnitude<.1f)return;
+            Vector3 hinge=Vector3.Cross(Vector3.up,away);
+            float hit=(float)TurnDuel.Contact;
+            // An initial recoil is visible at hit-stop; the head follows after the chest.
+            float torso=(.68f+.32f*StepRamp(StepPhase(p,hit,.414f)))*(1f-StepRamp(StepPhase(p,.452f,.66f)));
+            float head=StepRamp(StepPhase(p,.382f,.44f))*(1f-StepRamp(StepPhase(p,.45f,.66f)));
+            TurnWorld(foeSpineIdle,hinge,6.5f*torso);
+            TurnWorld(foeChestIdle,hinge,11f*torso);
+            TurnWorld(foeNeckIdle,hinge,4.5f*head);
+        }
+        void SoftenHeroSupport(float p){
+            if(!heroStage||!foeStage||!heroPelvis||!heroSpine||!heroLegR||!heroKneeR||!heroFootR||!heroToeR||!heroLegL||!heroKneeL||!heroFootL)return;
+            float mix=StepRamp(StepPhase(p,.24f,.37f))*(1f-StepRamp(StepPhase(p,.445f,.61f)));
+            if(mix<=.0001f)return;
+            var left=new FootGoal(heroLegL,heroKneeL,heroFootL);
+            var right=new FootGoal(heroLegR,heroKneeR,heroFootR);
+            float beforeR=KneeAngle(heroLegR.position,heroKneeR.position,right.point);
+            float beforeL=KneeAngle(heroLegL.position,heroKneeL.position,left.point);
+            Vector3 toe=heroToeR.position;
+            var toeRotation=heroToeR.rotation;
+            var toeLocal=heroToeR.localRotation;
+            Vector3 toeForward=Vector3.ProjectOnPlane(toe-right.point,Vector3.up);
+            if(toeForward.sqrMagnitude<.001f)return;
+            float lift=StepRamp(StepPhase(p,.24f,.36f))*(1f-StepRamp(StepPhase(p,.45f,.61f)));
+            float hipMix=StepRamp(StepPhase(p,.205f,.35f))*(1f-StepRamp(StepPhase(p,.45f,.62f)));
+            float chestMix=StepRamp(StepPhase(p,.255f,.37f))*(1f-StepRamp(StepPhase(p,.445f,.64f)));
+            var forward=Vector3.ProjectOnPlane(foeStage.position-heroStage.position,Vector3.up).normalized;
+            if(forward.sqrMagnitude<.1f)return;
+            float facingDelta=Vector3.SignedAngle(toeForward,forward,Vector3.up);
+            var plant=Vector3.up;
+            var pivot=Quaternion.AngleAxis(Mathf.Clamp(facingDelta,-22f,22f)*lift,plant);
+            var roll=pivot*Quaternion.AngleAxis(21f*lift,Vector3.Cross(plant,toeForward.normalized));
+            // Rock over the planted forefoot, then yaw around the contact without pitching the toes into the floor.
+            right.point=toe+roll*(right.point-toe);
+            right.rotation=roll*right.rotation;
+            float flex=Mathf.Min(6.5f,Mathf.Max(0f,beforeR-151f))*mix;
+            float desired=beforeR-flex;
+            float dist2=right.upper*right.upper+right.lower*right.lower-2f*right.upper*right.lower*Mathf.Cos(desired*Mathf.Deg2Rad);
+            var poleR=RestKneePole(heroLegR,heroKneeR,heroFootR);
+            var poleL=RestKneePole(heroLegL,heroKneeL,heroFootL);
+            var origin=heroPelvis.position;var pelvisRot=heroPelvis.rotation;
+            var spine=heroSpine;var chestPos=spine.position;var chestRot=spine.rotation;
+            float polarity=Mathf.Sign(facingDelta);
+            var wristGoal=heroHandR?heroHandR.position:Vector3.zero;
+            var wristRot=heroHandR?heroHandR.rotation:Quaternion.identity;
+            for(int i=0;i<4;i++){
+                float amount=1f-i*.25f;
+                heroPelvis.rotation=Quaternion.AngleAxis(polarity*9f*hipMix*amount,plant)*pelvisRot;
+                heroPelvis.position=origin;
+                Vector3 axis=heroLegR.position-right.point;
+                float heightSq=dist2-Vector3.ProjectOnPlane(axis,plant).sqrMagnitude;
+                if(heightSq<=0f)continue;
+                float adjust=Mathf.Clamp(Mathf.Sqrt(heightSq)-axis.y,-.033f,.043f);
+                heroPelvis.position=origin+plant*adjust;
+                if(!PlanScavengerKnee(heroLegL,heroKneeL,heroFootL,left,poleL,beforeL,out var kL,178f)||
+                   !PlanScavengerKnee(heroLegR,heroKneeR,heroFootR,right,poleR,beforeR,out var kR,178f))continue;
+                CommitLeg(heroLegL,heroKneeL,heroFootL,left,kL);
+                CommitLeg(heroLegR,heroKneeR,heroFootR,right,kR);
+                toeSampleLocal=toeLocal;toeWasPivoted=true;
+                heroToeR.rotation=Quaternion.AngleAxis(Mathf.Clamp(facingDelta,-26f,26f)*lift,plant)*toeRotation;
+                spine.SetPositionAndRotation(chestPos,chestRot);
+                TryTurnHeroChest(polarity*13f*chestMix,wristGoal,wristRot);
+                return;
+            }
+            heroPelvis.SetPositionAndRotation(origin,pelvisRot);
+        }
+        void TryTurnHeroChest(float angle,Vector3 wristGoal,Quaternion wristRot){
+            if(Mathf.Abs(angle)<.02f||!heroUpperR||!heroForeR||!heroHandR)return;
+            var spine=heroSpine;
+            var original=spine.rotation;
+            for(int i=0;i<4;i++){
+                spine.rotation=Quaternion.AngleAxis(angle*(1f-i*.25f),Vector3.up)*original;
+                var h=heroUpperR.position;var elbow=heroForeR.position;var wrist=heroHandR.position;
+                float a=Vector3.Distance(h,elbow),b=Vector3.Distance(elbow,wrist);
+                var span=wristGoal-h;float d=span.magnitude;
+                if(d<Mathf.Abs(a-b)+.004f||d>a+b-.001f)continue;
+                var axis=span/d;var pole=Vector3.ProjectOnPlane(elbow-h,axis);
+                if(pole.sqrMagnitude<1e-6f)continue;
+                float along=(a*a-b*b+d*d)/(2f*d);
+                var k=h+axis*along+pole.normalized*Mathf.Sqrt(Mathf.Max(0,a*a-along*along));
+                var turnA=Quaternion.FromToRotation(elbow-h,k-h);
+                var turnB=Quaternion.FromToRotation(turnA*(wrist-elbow),wristGoal-k);
+                var wristAfter=turnB*turnA*heroHandR.rotation;
+                if(Quaternion.Angle(Quaternion.identity,turnA)>19f||
+                   Quaternion.Angle(Quaternion.identity,turnB)>26f||
+                   Quaternion.Angle(wristAfter,wristRot)>28f)continue;
+                heroUpperR.rotation=turnA*heroUpperR.rotation;
+                heroForeR.rotation=turnB*heroForeR.rotation;
+                heroHandR.rotation=wristRot;
+                return;
+            }
+            spine.rotation=original;
+        }
+        void ApplyFoeStep(float p){
+            if(!foeStepReady||!heroStage||!foeStage)return;
+            var forward=Vector3.ProjectOnPlane(heroStage.position-foeRestRoot,Vector3.up).normalized;
+            if(forward.sqrMagnitude<.1f)return;
+            bool leftLeads=Vector3.Dot(foeRestL-foeRestR,forward)>=0f;
+            float outward=StepPhase(p,.075f,.335f), back=StepPhase(p,.63f,.955f);
+            float lead=StepRamp(outward)*(1f-StepRamp(back));
+            float lift=.077f*StepLift(outward)+.054f*StepLift(back);
+            float body=StepRamp(StepPhase(p,.10f,(float)TurnDuel.Contact))*(1f-StepRamp(StepPhase(p,.48f,.95f)));
+            var swing=forward*(.302f*lead)+Vector3.up*lift;
+            var drive=forward*(.181f*body)-Vector3.up*(.095f*body);
+            // Keep the authored strike above the hips; do not fight its keys below them.
+            for(int i=0;i<foeLowerBones.Length;i++){
+                var bone=foeLowerBones[i];
+                if(!bone)continue;
+                bone.SetLocalPositionAndRotation(foeLowerPositions[i],foeLowerRotations[i]);
+            }
+            var l=new FootGoal(foeLegL,foeKneeL,foeFootL) { rotation=foeRestLRotation };
+            var r=new FootGoal(foeLegR,foeKneeR,foeFootR) { rotation=foeRestRRotation };
+            if(!PlanFoeStep(1f,leftLeads,swing,drive,ref l,ref r,out var kl,out var kr)){
+                float low=0f, high=1f;
+                for(int i=0;i<9;i++){
+                    float mid=(low+high)*.5f;
+                    if(PlanFoeStep(mid,leftLeads,swing,drive,ref l,ref r,out _,out _))low=mid;
+                    else high=mid;
+                }
+                if(!PlanFoeStep(low,leftLeads,swing,drive,ref l,ref r,out kl,out kr)){
+                    foeStage.position=foeRestRoot;
+                    return;
+                }
+            }
+            CommitLeg(foeLegL,foeKneeL,foeFootL,l,kl);
+            CommitLeg(foeLegR,foeKneeR,foeFootR,r,kr);
+        }
+        bool PlanFoeStep(float scale,bool leftLeads,Vector3 swing,Vector3 drive,
+            ref FootGoal l,ref FootGoal r,out Vector3 kl,out Vector3 kr){
+            foeStage.position=foeRestRoot+drive*scale;
+            l.point=foeRestL+(leftLeads?swing*scale:Vector3.zero);
+            r.point=foeRestR+(!leftLeads?swing*scale:Vector3.zero);
+            kr=Vector3.zero;
+            return PlanScavengerKnee(foeLegL,foeKneeL,foeFootL,l,foeRestPoleL,foeRestFlexL,out kl)&&
+                PlanScavengerKnee(foeLegR,foeKneeR,foeFootR,r,foeRestPoleR,foeRestFlexR,out kr);
+        }
+        static float KneeAngle(Vector3 hip,Vector3 knee,Vector3 foot){
+            return Vector3.Angle(hip-knee,foot-knee);
+        }
+        static Vector3 RestKneePole(Transform leg,Transform shin,Transform foot){
+            var axis=(foot.position-leg.position).normalized;
+            return Vector3.ProjectOnPlane(shin.position-leg.position,axis).normalized;
+        }
+        static bool PlanScavengerKnee(Transform leg,Transform shin,Transform foot,FootGoal goal,
+            Vector3 restPole,float restFlex,out Vector3 knee,float safeExtension=168f){
+            knee=Vector3.zero; var hip=leg.position;
+            var span=goal.point-hip; float d=span.magnitude;
+            if(d<=Mathf.Abs(goal.upper-goal.lower)+.00005f||d>=goal.upper+goal.lower-.00005f)return false;
+            var axis=span/d;
+            var pole=Vector3.ProjectOnPlane(restPole,axis);
+            if(pole.sqrMagnitude<1e-10f)return false;
+            float along=(goal.upper*goal.upper-goal.lower*goal.lower+d*d)/(2*d);
+            float bend=Mathf.Sqrt(Mathf.Max(0,goal.upper*goal.upper-along*along));
+            knee=hip+axis*along+pole.normalized*bend;
+            float flex=KneeAngle(hip,knee,goal.point);
+            if(flex<Mathf.Max(74f,restFlex-34f)||flex>Mathf.Min(safeExtension,restFlex+25f))return false;
+            var thighTurn=Quaternion.FromToRotation(shin.position-hip,knee-hip);
+            var shinTurn=Quaternion.FromToRotation(thighTurn*(foot.position-shin.position),goal.point-knee);
+            return Quaternion.Angle(shinTurn*thighTurn*foot.rotation,goal.rotation)<=37f;
+        }
+        void ApplyFoeIdle(){
+            if(!heroStage||!foeStage||!foeSpineIdle||!foeChestIdle)return;
+            var forward=Vector3.ProjectOnPlane(heroStage.position-foeStage.position,Vector3.up).normalized;
+            if(forward.sqrMagnitude<.1f)return;
+            float seconds=(float)(now*.001);
+            float inhale=Breath(seconds+.61f,2.65f,.33f);
+            float delayed=Breath(seconds+.38f,2.65f,.33f);
+            float restless=Mathf.Sin(seconds*1.17f+1.6f)*.65f+Mathf.Sin(seconds*2.83f+.1f)*.35f;
+            var leanAxis=Vector3.Cross(Vector3.up,forward);
+            TurnWorld(foeSpineIdle,leanAxis,inhale*1.9f);
+            TurnWorld(foeSpineIdle,forward,restless*1.7f);
+            TurnWorld(foeChestIdle,leanAxis,delayed*2.25f);
+            TurnWorld(foeChestIdle,Vector3.up,restless*1.6f);
+            TurnWorld(foeNeckIdle,leanAxis,-delayed*1.15f);
+            TurnWorld(foeHeadIdle,Vector3.up,-restless*1.35f);
+            TurnWorld(foeShoulderLIdle,forward,delayed*1.85f+.35f*restless);
+            TurnWorld(foeShoulderRIdle,forward,-delayed*1.8f+.4f*restless);
+        }
+        void OnGUI(){
+            if(rules==null)return;
+            float s=UiScale(), w=Screen.width/s,h=Screen.height/s;
+            var old=GUI.matrix; GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
+            GUI.Box(new Rect(8,8,w-16,65),"ИСКАЖЕНИЕ · ВЫЖИВШИЙ / ЭФФЕКТ УДАРА V2.3");
+            GUI.Label(new Rect(20,33,w-40,25),$"Выживший {heroHp}/{TurnDuel.HeroMaxHp}  ·  Падальщик {foeHp}/{TurnDuel.EnemyMaxHp}");
+            string status=paused?"Пауза":replay?"Повтор":active!=null?label:rules.Finished?(heroHp>0?"Победа":"Поражение"):
+                rules.Actor==Side.Hero?$"Ход {rules.Turn} · {Mathf.CeilToInt((float)(deadline-now)/1000)} с":"Ход Падальщика";
+            GUI.Box(new Rect(8,h-164,w-16,156),status);
+            float bw=(w-32)/3;
+            GUI.enabled=PlayerTurn();
+            if(GUI.Button(new Rect(12,h-130,bw,48),"↑ Верх"))DirectionInput(Direction.Up);
+            if(GUI.Button(new Rect(16+bw,h-130,bw,48),"→ Центр"))DirectionInput(Direction.Center);
+            if(GUI.Button(new Rect(20+bw*2,h-130,bw,48),"↓ Низ"))DirectionInput(Direction.Down);
+            GUI.enabled=PlayerTurn()&&rules.CanHeal;
+            if(GUI.Button(new Rect(12,h-76,bw,30),"Аптечка ×"+rules.Heals))Begin(Command.Heal,Direction.Center);
+            GUI.enabled=!paused&&active==null&&last!=null;
+            if(GUI.Button(new Rect(16+bw,h-76,bw,30),"Повтор ×2,7")){
+                ClearHitArt();active=last;replay=true;start=replayStart=now;
+            }
+            GUI.enabled=true;
+            if(GUI.Button(new Rect(20+2*bw,h-76,bw,30),paused?"Продолжить":"Пауза"))paused=!paused;
+            if(GUI.Button(new Rect(12,h-40,bw,30),"Новый бой"))ResetFight();
+            DrawHitNumber(s);
+            GUI.matrix=old;
+        }
+    }
+}
