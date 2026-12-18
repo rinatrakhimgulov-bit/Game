@@ -16,6 +16,7 @@ namespace IskazhenieCampaign.Profile {
         public List<string> owned=new List<string>();
         public List<EquippedItem> equipped=new List<EquippedItem>();
         public List<KillCount> kills=new List<KillCount>();
+        public List<BattleHistoryEntry> battleHistory=new List<BattleHistoryEntry>();
 
         public int Level=>Progression.LevelForXP(xp);
         public int MaxHp=>Progression.MaxHp(Level);

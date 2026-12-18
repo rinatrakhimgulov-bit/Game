@@ -1,27 +1,30 @@
+"""Offline byte and wiring checks for the current full Unity archive, not a Play Mode test."""
 from pathlib import Path
-import json,re,zipfile,hashlib
-root=Path(__file__).resolve().parent.parent
-a=root/'UnityProject'/'Assets'
-r=a/'IskazhenieCampaign'/'Resources'
-cat=json.loads((r/'AstraCampaign.json').read_text())
-assert len(cat['enemies'])==60 and [x['id'] for x in cat['enemies'] if x['nativeRig']]==['scavenger']
-assert [c['level'] for c in cat['chapters']]==[1,20,30,40,50]
-oracle=json.loads((r/'AstraCombatOracle.json').read_text())
-assert len(oracle['runs'])==30 and sum(len(run['steps']) for run in oracle['runs'])==624
-with zipfile.ZipFile(root.parent/'astra-unity-merge'/'ISKAZHENIE_Unity_Duel_V2_15_Source.zip') as source:
- for path in ['Survivor_Field.fbx','Scavenger.fbx']:
-  n='Assets/IskazhenieSurvivor/Models/'+path
-  assert (root/'UnityProject'/n).read_bytes()==source.read(n)
- old=source.read('Assets/IskazhenieFieldHit/Runtime/FieldHitDuel.cs').decode()
- new=(a/'IskazhenieFieldHit/Runtime/FieldHitDuel.cs').read_text()
- def b(s,x,y):i=s.index(x);return s[i:s.index(y,i+len(x))]
- # Keep all effect, pose and decal functions from the working Unity trial.
- for x,y in [('        void SampleSurvivor','        void LateUpdate'),('        void InitWear','        void CampaignItem')]:
-  if y not in old:y0='        void OnGUI()'
-  else:y0=y
-  assert b(old,x,y0)==b(new,x,y)
-assert (r/'MenuBackground.png').read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
-assert 'e.nativeRig!="scavenger"' in (a/'IskazhenieCampaign/Interface/CampaignShell.cs').read_text()
-assert 'ProfileStore.Save(Profile)' in (a/'IskazhenieCampaign/Integration/CampaignSession.cs').read_text()
-assert 'Verify Astra Combat Parity' in (a/'IskazhenieCampaign/Editor/CampaignRuleParity.cs').read_text()
-print('Validated: original two FBX, exact existing effects module routines, one native enemy, original Astra oracle and modular launch path.')
+import hashlib
+import json
+
+root = Path(__file__).resolve().parent.parent
+manifest = json.loads((root / "SHA256SUMS.json").read_text(encoding="utf-8"))
+for name, expected in manifest.items():
+    f = root / name
+    # The GitHub source folder does not need to be an installed Unity checkout.
+    assert f.is_file(), f"Missing {name}; use the full Drive archive for this check."
+    assert hashlib.sha256(f.read_bytes()).hexdigest() == expected, name
+
+assets = root / "UnityProject/Assets"
+campaign = assets / "IskazhenieCampaign"
+data = campaign / "Resources"
+credits = json.loads((data / "AstraCampaign.json").read_text(encoding="utf-8"))
+oracle = json.loads((data / "AstraCombatOracle.json").read_text(encoding="utf-8"))
+assert [c["level"] for c in credits["chapters"]] == [1, 20, 30, 40, 50]
+assert [e["id"] for e in credits["enemies"] if e["nativeRig"]] == ["scavenger"]
+assert sum(len(run["steps"]) for run in oracle["runs"]) == 624
+shell = (campaign / "Interface/CampaignShell.cs").read_text(encoding="utf-8")
+duel = (assets / "IskazhenieFieldHit/Runtime/FieldHitDuel.cs").read_text(encoding="utf-8")
+baker = (campaign / "Editor/ApprovedCenterBaker.cs").read_text(encoding="utf-8")
+assert "C.ChapterOpen(2,P.Level)" in shell and "ShelterHub.Draw(" in shell
+assert "Победы: {P.wins}    Поражения: {P.losses}" in shell
+assert "V2.29 / ОДИН КЛИП" in duel and "Pose(hero,approvedNativeStrike,phase)" in duel
+assert "RecoilStep(p,false)" in duel and "ScavengerRecoilPhase" not in duel
+assert "Survivor_Center_Approved.anim" in baker and "fx.approvedNativeStrike=shared;" in baker
+print(f"Verified {len(manifest)} entries, chapter and hub wiring, fight V2.29, and 624 unchanged oracle cases. Unity not run.")

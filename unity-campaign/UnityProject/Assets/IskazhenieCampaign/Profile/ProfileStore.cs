@@ -20,6 +20,7 @@ namespace IskazhenieCampaign.Profile {
                 if(raw.Length==0)return New();
                 var p=JsonUtility.FromJson<CampaignProfile>(raw);
                 if(p==null||p.version!=1||p.xp<0||p.credits<0||p.items==null||p.owned==null||p.equipped==null||p.kills==null)return New();
+                if(p.battleHistory==null)p.battleHistory=new System.Collections.Generic.List<BattleHistoryEntry>();
                 p.hp=Mathf.Clamp(p.hp,0,p.MaxHp);p.energy=Mathf.Clamp(p.energy,0,100);
                 Progression.Refresh(p,UtcNow());return p;
             }catch(ArgumentException){return New();}

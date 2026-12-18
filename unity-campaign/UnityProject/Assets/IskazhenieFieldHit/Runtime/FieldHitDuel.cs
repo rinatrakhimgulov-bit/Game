@@ -50,6 +50,11 @@ namespace IskazhenieFieldHit {
         Transform heroUpperR,heroForeR,heroHandR;
         Transform foeUpperL,foeUpperR,foeClawTipL,foeClawTipR;
         Vector3 redWaveOrigin,redWaveForward,redWaveCameraSide;
+        Vector3 heroFrontRest;
+        Vector3 heroPelvisFront;
+        bool frontRestReady;
+        public AnimationClip approvedNativeStrike;
+        ApprovedCenterStrike approvedCenter;
         bool toeWasPivoted;
         Quaternion toeSampleLocal;
         Transform heroPelvis,heroSpine,heroLegR,heroKneeR,heroFootR,heroToeR,heroLegL,heroKneeL,heroFootL;
@@ -73,7 +78,7 @@ namespace IskazhenieFieldHit {
         Transform foeSpineIdle,foeChestIdle,foeNeckIdle,foeHeadIdle,foeShoulderLIdle,foeShoulderRIdle;
         IFieldRules rules;
         public bool campaignScene;
-        DuelEvent active, last;
+        DuelEvent active, last,lastHeroAttack;
         double now, start, deadline, enemyAt, replayStart;
         bool replay, paused;
         int heroHp, foeHp;
@@ -111,6 +116,20 @@ namespace IskazhenieFieldHit {
             heroPelvis=Bone(hero,"pelvis");heroSpine=Bone(hero,"spine_01");
             heroLegR=Bone(hero,"thigh_r");heroKneeR=Bone(hero,"calf_r");heroFootR=Bone(hero,"foot_r");heroToeR=Bone(hero,"ball_r");
             heroLegL=Bone(hero,"thigh_l");heroKneeL=Bone(hero,"calf_l");heroFootL=Bone(hero,"foot_l");
+            if(heroStage&&heroFootL&&centerSlash){
+                Pose(hero,centerSlash,0);
+                heroFrontRest=heroStage.InverseTransformPoint(heroFootL.position);
+                if(!approvedNativeStrike)approvedCenter=CaptureApproved(centerSlash,"ApprovedCenterStrike");
+                Pose(hero,centerSlash,0);
+                var lToe=Bone(hero,"ball_l");
+                if(lToe&&heroToeR&&heroFootR&&heroPelvis){
+                    var bootHeading=Vector3.ProjectOnPlane(lToe.position-heroFootL.position+
+                        heroToeR.position-heroFootR.position,Vector3.up);
+                    if(bootHeading.sqrMagnitude>.0001f)
+                        heroPelvisFront=heroPelvis.InverseTransformDirection(bootHeading.normalized);
+                }
+                frontRestReady=true;
+            }
             upperBody=heroSpine.GetComponentsInChildren<Transform>(true);
             breathing=new Quaternion[upperBody.Length];
             heroChestIdle=Bone(hero,"spine_03");
@@ -131,7 +150,7 @@ namespace IskazhenieFieldHit {
             ResetWear();
             if(crySource)crySource.Stop();
             cryPaused=false;
-            rules=DuelRulesBridge.Open(campaignScene); active=last=null; now=start=enemyAt=0; deadline=rules.TurnTime;
+            rules=DuelRulesBridge.Open(campaignScene); active=last=lastHeroAttack=null; now=start=enemyAt=0; deadline=rules.TurnTime;
             paused=replay=false; heroHp=rules.HeroHp; foeHp=rules.EnemyHp;
             touchStart=null; label=""; ClearHitArt();
         }
@@ -140,13 +159,20 @@ namespace IskazhenieFieldHit {
             var evt=rules.Resolve(cmd,dir,Roll());
             if(evt==null)return;
             ClearHitArt();
-            active=last=evt; start=now; deadline=now+rules.TurnTime;
+            active=last=evt;
+            if(evt.Actor==Side.Hero&&evt.Kind==Command.Attack)lastHeroAttack=evt;
+            start=now; deadline=now+rules.TurnTime;
             label=evt.Kind==Command.Timeout?"Время вышло":evt.Kind==Command.Heal?"Аптечка: +"+evt.Amount+" HP":
                 evt.Kind==Command.Food?"Паёк: +"+evt.Amount+" HP":evt.Kind==Command.Power?"Стимулятор":evt.Kind==Command.Guard?"Щит":
                 (evt.Actor==Side.Hero?"Выживший: ":"Падальщик: ")+(evt.Hit?"−"+evt.Amount+" HP":"промах")+(evt.Combo!=null?" · комбо":"");
         }
         bool PlayerTurn(){ return rules!=null && !paused && active==null && !rules.Finished && rules.Actor==Side.Hero && now<deadline; }
         void DirectionInput(Direction dir){ if(PlayerTurn())Begin(Command.Attack,dir); }
+        // The three buttons keep their gameplay direction. The Survivor always
+        // presents the exact normal center hit: same clip, arc and hit response.
+        static Direction VisualDirection(DuelEvent evt){
+            return evt.Actor==Side.Hero?Direction.Center:evt.Direction;
+        }
         void Update(){
             if(rules==null||paused)return;
             now+=Time.unscaledDeltaTime*1000;
@@ -190,17 +216,29 @@ namespace IskazhenieFieldHit {
             if(Input.GetKeyDown(KeyCode.DownArrow))DirectionInput(Direction.Down);
 #endif
         }
-        void SampleSurvivor(DuelEvent evt,bool attacking,float phase){
+        ApprovedCenterStrike CaptureApproved(AnimationClip clip,string trackName){
+            if(!clip)return null;
+            Pose(hero,clip,0);
+            return ApprovedCenterStrike.Load(name=>Bone(hero,name),trackName);
+        }
+        ApprovedCenterStrike lastApproved;
+        void SampleSurvivor(bool attacking,float phase,ApprovedCenterStrike approved){
             float loop=Mathf.Repeat((float)(now*.001/3.52),1f);
             if(!attacking){
                 Pose(hero,quiet,loop);
                 AddHeroIdle();
                 return;
             }
-            bool combo=evt.Combo!=null;
-            var clip=evt.Direction==Direction.Up?(combo?highCombo:highSlash):
-                     evt.Direction==Direction.Down?(combo?lowCombo:lowSlash):
-                     (combo?centerCombo:centerSlash);
+            if(approvedNativeStrike){
+                Pose(hero,approvedNativeStrike,phase);
+                return;
+            }
+            if(approved!=null){
+                Pose(hero,centerSlash,phase);
+                approved.Apply(phase);
+                lastApproved=approved;
+                return;
+            }
             // Fade only torso rotations. The step and the shoe contacts stay on the authored track.
             float rest=GuardEnvelope(phase);
             if(rest>0f){
@@ -209,7 +247,7 @@ namespace IskazhenieFieldHit {
                 for(int i=0;i<upperBody.Length;i++)breathing[i]=upperBody[i].localRotation;
                 ClearHeroIdle();
             }
-            Pose(hero,clip,phase);
+            Pose(hero,centerSlash,phase);
             if(rest>0f)for(int i=0;i<upperBody.Length;i++){
                 var b=upperBody[i];b.localRotation=Quaternion.Slerp(b.localRotation,breathing[i],rest);
             }
@@ -316,7 +354,10 @@ namespace IskazhenieFieldHit {
             if(toeWasPivoted&&heroToeR){heroToeR.localRotation=toeSampleLocal;toeWasPivoted=false;}
             ClearHeroBalance();
             ClearHeroIdle();
-            SampleSurvivor(evt,heroAttacks,p);
+            lastApproved?.Clear();
+            lastApproved=null;
+            var approved=heroAttacks?approvedCenter:null;
+            SampleSurvivor(heroAttacks,p,approved);
             bool heroTakesHit=foeAttacks&&evt.Hit&&p>=TurnDuel.Contact;
             float recoil=heroTakesHit?HeroHitEnvelope(p):0f;
             bool heavyHit=heroTakesHit&&evt.Combo!=null&&foeHeavy;
@@ -334,9 +375,12 @@ namespace IskazhenieFieldHit {
                 recoveryFoot=away*((heavyHit?.216f:.192f)*step)+Vector3.up*lift;
                 hitOffset+=away*((heavyHit?.079f:.065f)*follow)-Vector3.up*(.012f*follow+.048f*step*step);
             }
-            AddHeroBalance(heroAttacks?GuardEnvelope(p):1f,hitOffset,recoveryFoot,away);
+            if(approved==null&&!(heroAttacks&&approvedNativeStrike))AddHeroBalance(heroAttacks?GuardEnvelope(p):1f,hitOffset,recoveryFoot,away);
             if(heroTakesHit&&recoil>.0001f)ShowHeroRecoil(away,p,recoil,heavyHit);
-            if(heroAttacks)SoftenHeroSupport(p);
+            if(heroAttacks&&approved==null&&!approvedNativeStrike){
+                ShortenHeroLeadStep();
+                SoftenHeroSupport(p,true);
+            }
             ClearScavengerPain();
             if(foeAttacks){
                 bool heavy=evt.Combo!=null&&foeHeavy;
@@ -348,10 +392,11 @@ namespace IskazhenieFieldHit {
                 }
             }
             else if(heroAttacks&&evt.Hit&&p>=TurnDuel.Contact){
-                Pose(foe,evt.EnemyHp==0&&foeDeath?foeDeath:foeHit,(p-(float)TurnDuel.Contact)/(1-(float)TurnDuel.Contact));
+                float hitClip=(p-(float)TurnDuel.Contact)/(1-(float)TurnDuel.Contact);
+                Pose(foe,evt.EnemyHp==0&&foeDeath?foeDeath:foeHit,hitClip);
                 if(evt.EnemyHp>0){
-                    RecoilStep(p,evt.Combo!=null);
-                    ShowScavengerRecoil(p,evt.Direction,evt.Combo!=null);
+                    RecoilStep(p,false);
+                    ShowScavengerRecoil(p,Direction.Center,false);
                 }
             }
             else if(foeHp==0&&!replay)Pose(foe,foeDeath,1);
@@ -488,8 +533,9 @@ namespace IskazhenieFieldHit {
             if(attack&&evt.Hit&&evt.Amount>0&&p>=TurnDuel.Contact&&!replay&&markedEvent!=evt){
                 markedEvent=evt;
                 bool onHero=evt.Actor==Side.Enemy;
-                int slot=(onHero?0:3)+(int)evt.Direction;
-                if(marks[slot]==null)marks[slot]=BuildWear(onHero,evt.Direction);
+                var direction=VisualDirection(evt);
+                int slot=(onHero?0:3)+(int)direction;
+                if(marks[slot]==null)marks[slot]=BuildWear(onHero,direction);
                 else marks[slot].hits=Mathf.Min(4,marks[slot].hits+1);
                 var patch=marks[slot];
                 if(patch!=null){
@@ -824,11 +870,12 @@ namespace IskazhenieFieldHit {
                 if(away.sqrMagnitude<.1f)away=onHero?Vector3.left:Vector3.right;
                 var towardCamera=-cam.forward;
                 var side=Vector3.Cross(Vector3.up,away);
-                bool heavy=evt.Combo!=null;
+                bool heavy=onHero&&evt.Combo!=null;
+                var direction=VisualDirection(evt);
                 dropOrigin=ImpactSurface(evt,onHero,heavy,away,towardCamera);
-                float rise=evt.Direction==Direction.Up?.20f:evt.Direction==Direction.Down?-.14f:0f;
+                float rise=direction==Direction.Up?.20f:direction==Direction.Down?-.14f:0f;
                 dropCount=heavy?DropCapacity:34;
-                int seed=evt.Amount*191+(int)evt.Direction*589+(onHero?351:0);
+                int seed=evt.Amount*191+(int)direction*589+(onHero?351:0);
                 for(int i=0;i<dropCount;i++){
                     int key=seed+17*i;
                     bool boldDrop=i%5==0;
@@ -885,9 +932,10 @@ namespace IskazhenieFieldHit {
             var side=Vector3.Cross(Vector3.up,away);
             Vector3 center;
             float radius,width;
-            if(evt.Direction==Direction.Up){
+            var direction=VisualDirection(evt);
+            if(direction==Direction.Up){
                 center=Vector3.Lerp(chest,neck,.76f);radius=.105f;width=.112f;
-            }else if(evt.Direction==Direction.Down){
+            }else if(direction==Direction.Down){
                 var fallback=pelvis-Vector3.up*.13f;
                 var left=onHero?ThighImpact(heroLegL,heroKneeL,fallback):ThighImpact(foeLegL,foeKneeL,fallback);
                 var right=onHero?ThighImpact(heroLegR,heroKneeR,fallback):ThighImpact(foeLegR,foeKneeR,fallback);
@@ -1028,7 +1076,7 @@ namespace IskazhenieFieldHit {
             if(!captured){
                 captured=true;damage=evt.Amount;
                 numberAt=foeTarget?foeTarget.position+Vector3.up*.39f:foe.transform.position+Vector3.up*1.6f;
-                PlayFoeCry(evt.Combo!=null);
+                PlayFoeCry(false);
                 if(bladeTip){
                     blueOrigin=bladeTip.position;
                     blueForward=heroStage&&foeStage?Vector3.ProjectOnPlane(foeStage.position-heroStage.position,Vector3.up).normalized:Vector3.right;
@@ -1038,7 +1086,7 @@ namespace IskazhenieFieldHit {
             }
             hitPhase=StepPhase(p,hit,.91f);
             damageAlpha=1f-StepRamp(StepPhase(p,.67f,.91f));
-            if(bladeTip)DrawCrescent(p,evt.Direction,evt.Combo!=null,blueCore,blueGlow,blueEcho,blueOrigin,blueForward,blueCameraSide);
+            if(bladeTip)DrawCrescent(p,Direction.Center,false,blueCore,blueGlow,blueEcho,blueOrigin,blueForward,blueCameraSide);
         }
         void DrawCrescent(float p,Direction dir,bool combo,LineRenderer core,LineRenderer glow,LineRenderer echo,
             Vector3 origin,Vector3 forward,Vector3 cameraSide){
@@ -1163,10 +1211,20 @@ namespace IskazhenieFieldHit {
                 upper=Vector3.Distance(leg.position,knee); lower=Vector3.Distance(knee,point);
             }
         }
-        static void CommitLeg(Transform leg,Transform shin,Transform foot,FootGoal goal,Vector3 knee){
+        static void CommitLeg(Transform leg,Transform shin,Transform foot,FootGoal goal,Vector3 knee,float matchShin=0f){
             leg.rotation=Quaternion.FromToRotation(shin.position-leg.position,knee-leg.position)*leg.rotation;
             shin.rotation=Quaternion.FromToRotation(foot.position-shin.position,goal.point-shin.position)*shin.rotation;
+            if(matchShin>0f)shin.rotation=FitHeroRearShin(foot.rotation,goal.rotation,goal.point-shin.position,matchShin)*shin.rotation;
             foot.rotation=goal.rotation;
+        }
+        static Quaternion FitHeroRearShin(Quaternion current,Quaternion target,Vector3 axis,float maxDegrees){
+            if(maxDegrees<=0f||axis.sqrMagnitude<1e-8f)return Quaternion.identity;
+            axis.Normalize();
+            var d=target*Quaternion.Inverse(current);
+            float sign=d.w<0f?-1f:1f;
+            float axial=Vector3.Dot(new Vector3(d.x,d.y,d.z),axis)*sign;
+            float angle=2f*Mathf.Atan2(axial,d.w*sign)*Mathf.Rad2Deg;
+            return Quaternion.AngleAxis(Mathf.Clamp(angle,-maxDegrees,maxDegrees),axis);
         }
         void InitFoeStep(){
             foeLegL=Bone(foe,"Thigh.L");foeKneeL=Bone(foe,"Shin.L");foeFootL=Bone(foe,"Foot.L");
@@ -1241,9 +1299,22 @@ namespace IskazhenieFieldHit {
             for(int i=painBones.Length-1;i>=0;i--)if(painBones[i])painBones[i].localRotation=painBase[i];
             painApplied=false;
         }
-        void SoftenHeroSupport(float p){
+        void ShortenHeroLeadStep(){
+            if(!frontRestReady||!heroStage||!foeStage||!heroLegL||!heroKneeL||!heroFootL)return;
+            var direction=Vector3.ProjectOnPlane(foeStage.position-heroStage.position,Vector3.up).normalized;
+            if(direction.sqrMagnitude<.1f)return;
+            var goal=new FootGoal(heroLegL,heroKneeL,heroFootL);
+            float advance=Vector3.Dot(goal.point-heroStage.TransformPoint(heroFrontRest),direction);
+            if(advance<=.0001f)return;
+            float prior=KneeAngle(heroLegL.position,heroKneeL.position,heroFootL.position);
+            var pole=RestKneePole(heroLegL,heroKneeL,heroFootL);
+            goal.point-=direction*Mathf.Min(.058f,advance*.15f);
+            if(PlanScavengerKnee(heroLegL,heroKneeL,heroFootL,goal,pole,prior,out var knee,178f))
+                CommitLeg(heroLegL,heroKneeL,heroFootL,goal,knee);
+        }
+        void SoftenHeroSupport(float p,bool carryRearThigh){
             if(!heroStage||!foeStage||!heroPelvis||!heroSpine||!heroLegR||!heroKneeR||!heroFootR||!heroToeR||!heroLegL||!heroKneeL||!heroFootL)return;
-            float mix=StepRamp(StepPhase(p,.24f,.37f))*(1f-StepRamp(StepPhase(p,.445f,.61f)));
+            float mix=StepRamp(StepPhase(p,.24f,.37f))*(1f-StepRamp(StepPhase(p,carryRearThigh?.54f:.445f,carryRearThigh?.71f:.61f)));
             if(mix<=.0001f)return;
             var left=new FootGoal(heroLegL,heroKneeL,heroFootL);
             var right=new FootGoal(heroLegR,heroKneeR,heroFootR);
@@ -1254,19 +1325,33 @@ namespace IskazhenieFieldHit {
             var toeLocal=heroToeR.localRotation;
             Vector3 toeForward=Vector3.ProjectOnPlane(toe-right.point,Vector3.up);
             if(toeForward.sqrMagnitude<.001f)return;
-            float lift=StepRamp(StepPhase(p,.24f,.36f))*(1f-StepRamp(StepPhase(p,.45f,.61f)));
-            float hipMix=StepRamp(StepPhase(p,.205f,.35f))*(1f-StepRamp(StepPhase(p,.45f,.62f)));
+            float lift=StepRamp(StepPhase(p,carryRearThigh?.245f:.24f,.36f))*(1f-StepRamp(StepPhase(p,carryRearThigh?.55f:.45f,carryRearThigh?.71f:.61f)));
+            float hipMix=StepRamp(StepPhase(p,.205f,.35f))*(1f-StepRamp(StepPhase(p,carryRearThigh?.53f:.45f,carryRearThigh?.71f:.62f)));
             float chestMix=StepRamp(StepPhase(p,.255f,.37f))*(1f-StepRamp(StepPhase(p,.445f,.64f)));
             var forward=Vector3.ProjectOnPlane(foeStage.position-heroStage.position,Vector3.up).normalized;
             if(forward.sqrMagnitude<.1f)return;
             float facingDelta=Vector3.SignedAngle(toeForward,forward,Vector3.up);
             var plant=Vector3.up;
-            var pivot=Quaternion.AngleAxis(Mathf.Clamp(facingDelta,-22f,22f)*lift,plant);
-            var roll=pivot*Quaternion.AngleAxis(21f*lift,Vector3.Cross(plant,toeForward.normalized));
+            float kneeContact=carryRearThigh?StepRamp(StepPhase(p,.285f,.365f))*(1f-StepRamp(StepPhase(p,.445f,.525f))):0f;
+            float rearYaw=carryRearThigh?65f:22f;
+            var pivot=Quaternion.AngleAxis(Mathf.Clamp(facingDelta,-rearYaw,rearYaw)*lift,plant);
+            float rearPitch=carryRearThigh?34f:21f;
+            var roll=pivot*Quaternion.AngleAxis(rearPitch*lift,Vector3.Cross(plant,toeForward.normalized));
             // Rock over the planted forefoot, then yaw around the contact without pitching the toes into the floor.
-            right.point=toe+roll*(right.point-toe);
+            var rearOffset=Vector3.zero;
+            if(carryRearThigh){
+                // Tuck the rear leg before impact; keep one stable toe contact through impact.
+                float gather=StepPhase(p,.243f,.342f);
+                float returnStep=StepPhase(p,.55f,.703f);
+                float settle=StepRamp(gather)*(1f-StepRamp(returnStep));
+                rearOffset=forward*(.037f*settle)+plant*(.011f*(StepLift(gather)+StepLift(returnStep)));
+            }
+            // Rotate the central strike around the visible boot sole, not the elevated toe bone.
+            var rocker=carryRearThigh?toe+toeForward.normalized*.046f-plant*.061f:toe;
+            if(carryRearThigh)rearOffset-=plant*(.003f*lift);
+            right.point=rocker+rearOffset+roll*(right.point-rocker);
             right.rotation=roll*right.rotation;
-            float flex=Mathf.Min(6.5f,Mathf.Max(0f,beforeR-151f))*mix;
+            float flex=Mathf.Min(6.5f+3f*kneeContact,Mathf.Max(0f,beforeR-(151f-3f*kneeContact)))*mix;
             float desired=beforeR-flex;
             float dist2=right.upper*right.upper+right.lower*right.lower-2f*right.upper*right.lower*Mathf.Cos(desired*Mathf.Deg2Rad);
             var poleR=RestKneePole(heroLegR,heroKneeR,heroFootR);
@@ -1278,24 +1363,48 @@ namespace IskazhenieFieldHit {
             var wristRot=heroHandR?heroHandR.rotation:Quaternion.identity;
             for(int i=0;i<4;i++){
                 float amount=1f-i*.25f;
-                heroPelvis.rotation=Quaternion.AngleAxis(polarity*9f*hipMix*amount,plant)*pelvisRot;
+                float hipYaw=polarity*(carryRearThigh?23f:9f)*hipMix*amount;
+                heroPelvis.rotation=Quaternion.AngleAxis(hipYaw,plant)*pelvisRot;
                 heroPelvis.position=origin;
                 Vector3 axis=heroLegR.position-right.point;
                 float heightSq=dist2-Vector3.ProjectOnPlane(axis,plant).sqrMagnitude;
                 if(heightSq<=0f)continue;
-                float adjust=Mathf.Clamp(Mathf.Sqrt(heightSq)-axis.y,-.033f,.043f);
+                float adjust=Mathf.Clamp(Mathf.Sqrt(heightSq)-axis.y,carryRearThigh?-.055f:-.033f,carryRearThigh?.012f:.043f);
                 heroPelvis.position=origin+plant*adjust;
-                if(!PlanScavengerKnee(heroLegL,heroKneeL,heroFootL,left,poleL,beforeL,out var kL,178f)||
-                   !PlanScavengerKnee(heroLegR,heroKneeR,heroFootR,right,poleR,beforeR,out var kR,178f))continue;
+                if(!PlanScavengerKnee(heroLegL,heroKneeL,heroFootL,left,poleL,beforeL,out var kL,178f))continue;
+                // The whole chain follows the turn: aim the knee between hip and fixed
+                // toe, then distribute the remaining shoe rotation into the shin.
+                var supportAxis=(heroLegR.position-right.point).normalized;
+                var rearPole=carryRearThigh?Quaternion.AngleAxis(hipYaw*1.55f,supportAxis)*poleR:poleR;
+                if(!PlanScavengerKnee(heroLegR,heroKneeR,heroFootR,right,rearPole,beforeR,
+                    out var kR,178f,carryRearThigh?46f:37f,carryRearThigh?20f:0f))continue;
                 CommitLeg(heroLegL,heroKneeL,heroFootL,left,kL);
-                CommitLeg(heroLegR,heroKneeR,heroFootR,right,kR);
+                CommitLeg(heroLegR,heroKneeR,heroFootR,right,kR,carryRearThigh?20f:0f);
+                if(carryRearThigh)TurnRightHipInward(p,forward);
                 toeSampleLocal=toeLocal;toeWasPivoted=true;
-                heroToeR.rotation=Quaternion.AngleAxis(Mathf.Clamp(facingDelta,-26f,26f)*lift,plant)*toeRotation;
+                heroToeR.rotation=carryRearThigh?roll*toeRotation:Quaternion.AngleAxis(Mathf.Clamp(facingDelta,-26f,26f)*lift,plant)*toeRotation;
                 spine.SetPositionAndRotation(chestPos,chestRot);
                 TryTurnHeroChest(polarity*13f*chestMix,wristGoal,wristRot);
                 return;
             }
             heroPelvis.SetPositionAndRotation(origin,pelvisRot);
+        }
+        void TurnRightHipInward(float p,Vector3 towardOpponent){
+            // Roll the proximal femur itself into the medial direction. Do not bend
+            // the shin or rotate the boot: the solved lower leg remains stationary.
+            float rollPhase=StepRamp(StepPhase(p,.23f,.37f))*(1f-StepRamp(StepPhase(p,.49f,.65f)));
+            if(rollPhase<=.0001f)return;
+            var shaft=(heroLegR.position-heroKneeR.position).normalized;
+            var medial=Vector3.ProjectOnPlane(heroLegL.position-heroLegR.position,shaft).normalized;
+            if(shaft.sqrMagnitude<.1f||medial.sqrMagnitude<.1f)return;
+            var front=Vector3.Cross(shaft,medial);
+            var frontReference=heroPelvisFront.sqrMagnitude>.1f?
+                heroPelvis.TransformDirection(heroPelvisFront):towardOpponent;
+            if(Vector3.Dot(front,frontReference)<0f)front=-front;
+            float inward=Mathf.Sign(Vector3.Dot(Vector3.Cross(shaft,front),medial));
+            var shin=heroKneeR.rotation;
+            heroLegR.rotation=Quaternion.AngleAxis(inward*26f*rollPhase,shaft)*heroLegR.rotation;
+            heroKneeR.rotation=shin;
         }
         void TryTurnHeroChest(float angle,Vector3 wristGoal,Quaternion wristRot){
             if(Mathf.Abs(angle)<.02f||!heroUpperR||!heroForeR||!heroHandR)return;
@@ -1375,7 +1484,7 @@ namespace IskazhenieFieldHit {
             return Vector3.ProjectOnPlane(shin.position-leg.position,axis).normalized;
         }
         static bool PlanScavengerKnee(Transform leg,Transform shin,Transform foot,FootGoal goal,
-            Vector3 restPole,float restFlex,out Vector3 knee,float safeExtension=168f){
+            Vector3 restPole,float restFlex,out Vector3 knee,float safeExtension=168f,float safeAnkle=37f,float matchShin=0f){
             knee=Vector3.zero; var hip=leg.position;
             var span=goal.point-hip; float d=span.magnitude;
             if(d<=Mathf.Abs(goal.upper-goal.lower)+.00005f||d>=goal.upper+goal.lower-.00005f)return false;
@@ -1389,7 +1498,9 @@ namespace IskazhenieFieldHit {
             if(flex<Mathf.Max(74f,restFlex-34f)||flex>Mathf.Min(safeExtension,restFlex+25f))return false;
             var thighTurn=Quaternion.FromToRotation(shin.position-hip,knee-hip);
             var shinTurn=Quaternion.FromToRotation(thighTurn*(foot.position-shin.position),goal.point-knee);
-            return Quaternion.Angle(shinTurn*thighTurn*foot.rotation,goal.rotation)<=37f;
+            var projected=shinTurn*thighTurn*foot.rotation;
+            projected=FitHeroRearShin(projected,goal.rotation,goal.point-knee,matchShin)*projected;
+            return Quaternion.Angle(projected,goal.rotation)<=safeAnkle;
         }
         void ApplyFoeIdle(){
             if(!heroStage||!foeStage||!foeSpineIdle||!foeChestIdle)return;
@@ -1417,10 +1528,13 @@ namespace IskazhenieFieldHit {
             if(rules==null)return;
             float s=UiScale(), w=Screen.width/s,h=Screen.height/s;
             var old=GUI.matrix; GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
-            GUI.Box(new Rect(8,8,w-16,65),rules.Campaign?"ИСКАЖЕНИЕ · "+(CampaignSession.Active.Zone?.name??"Арена"):"ИСКАЖЕНИЕ · ЭФФЕКТ УДАРА V2.15");
+            GUI.Box(new Rect(8,8,w-16,65),approvedNativeStrike?"ИСКАЖЕНИЕ · V2.29 / ОДИН КЛИП":
+                (approvedCenter!=null?"ИСКАЖЕНИЕ · V2.29 / РЕЗЕРВНЫЙ РЕЖИМ":"ИСКАЖЕНИЕ · V2.29 / КЛИП НЕ ЗАГРУЖЕН"));
             GUI.Label(new Rect(20,33,w-40,25),$"{(rules.Campaign?CampaignSession.Profile.name:"Выживший")} {heroHp}/{rules.HeroLimit}  ·  Падальщик {foeHp}/{rules.EnemyLimit}");
             string status=paused?"Пауза":replay?"Повтор":active!=null?label:rules.Finished?(heroHp>0?"Победа":"Поражение"):
                 rules.Actor==Side.Hero?$"Ход {rules.Turn} · {Mathf.CeilToInt((float)(deadline-now)/1000)} с":"Ход Падальщика";
+            if(replay&&paused&&active!=null&&active.Actor==Side.Hero)
+                status="Пауза · повтор удара";
             GUI.Box(new Rect(8,h-164,w-16,156),status);
             float bw=(w-32)/3;
             GUI.enabled=PlayerTurn();
@@ -1453,6 +1567,13 @@ namespace IskazhenieFieldHit {
                 GUI.enabled=true;
                 if(GUI.Button(new Rect(20+2*bw,h-76,bw,30),paused?"Продолжить":"Пауза"))paused=!paused;
                 if(GUI.Button(new Rect(12,h-40,bw,30),"Новый бой"))ResetFight();
+                GUI.enabled=(approvedNativeStrike||approvedCenter!=null)&&active==null&&lastHeroAttack!=null;
+                if(GUI.Button(new Rect(16+bw,h-40,bw,30),"Кадр удара")){
+                    ClearHitArt();
+                    active=lastHeroAttack;replay=true;paused=true;replayStart=now;
+                    start=now-(TurnDuel.DurationMs*TurnDuel.ReplayScale*(TurnDuel.Contact+.000001));
+                }
+                GUI.enabled=true;
                 if(campaignScene&&GUI.Button(new Rect(16+bw,h-40,bw,30),"‹ В меню")){
                     GUI.enabled=true;GUI.matrix=old;CampaignSession.BackFromPractice();return;
                 }

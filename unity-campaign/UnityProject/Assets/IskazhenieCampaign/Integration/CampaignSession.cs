@@ -83,6 +83,10 @@ namespace IskazhenieCampaign.Integration {
             else Progression.ApplyLoss(Profile,run.Battle.Hero.Items);
             Report=new BattleReport{Win=win,Enemy=run.Enemy.name,Zone=run.Zone?.name,
                 XP=win?run.Enemy.reward.xp:0,Credits=win?run.Enemy.reward.credits:0,Damage=run.Damage,Taken=run.Taken,HP=Profile.hp};
+            BattleHistory.Append(Profile,new BattleHistoryEntry{
+                finishedAt=ProfileStore.UtcNow(),chapter=run.Enemy.chapter,enemy=Report.Enemy,zone=Report.Zone,
+                win=Report.Win,xp=Report.XP,credits=Report.Credits
+            });
             Active=null;ProfileStore.Save(Profile);
             SceneManager.LoadScene(HomeScene);
         }
