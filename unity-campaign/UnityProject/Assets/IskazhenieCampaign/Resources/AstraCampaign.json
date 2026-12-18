@@ -1,0 +1,2902 @@
+{
+  "chapters": [
+    {
+      "id": 1,
+      "name": "Убежище",
+      "level": 1
+    },
+    {
+      "id": 2,
+      "name": "Голод",
+      "level": 20
+    },
+    {
+      "id": 3,
+      "name": "Смерть",
+      "level": 30
+    },
+    {
+      "id": 4,
+      "name": "Война",
+      "level": 40
+    },
+    {
+      "id": 5,
+      "name": "Завоевание",
+      "level": 50
+    }
+  ],
+  "enemies": [
+    {
+      "id": "sentinel",
+      "name": "Искажённый",
+      "level": 1,
+      "description": "Бывший человек. Беспорядочные удары.",
+      "stats": {
+        "hp": 100,
+        "attack": 12,
+        "armor": 5,
+        "hitChance": 0.75,
+        "items": {},
+        "id": "sentinel"
+      },
+      "policy": "instinct",
+      "skin": "sentinel",
+      "reward": {
+        "credits": 20,
+        "xp": 25
+      },
+      "chapter": 1,
+      "comboCount": 1,
+      "places": [
+        "street",
+        "clinic"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "raider",
+      "name": "Хищник",
+      "level": 3,
+      "description": "Быстрые серии коротких комбо.",
+      "stats": {
+        "hp": 170,
+        "attack": 24,
+        "armor": 15,
+        "hitChance": 0.9,
+        "items": {},
+        "id": "raider"
+      },
+      "policy": "hunter",
+      "skin": "raider",
+      "reward": {
+        "credits": 32,
+        "xp": 45
+      },
+      "chapter": 1,
+      "comboCount": 1,
+      "places": [
+        "street",
+        "tunnel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "bulwark",
+      "name": "Колосс",
+      "level": 5,
+      "description": "Медленные нисходящие удары, редко собирает комбо.",
+      "stats": {
+        "hp": 280,
+        "attack": 27,
+        "armor": 45,
+        "hitChance": 0.7,
+        "items": {},
+        "id": "bulwark"
+      },
+      "policy": "siege",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 48,
+        "xp": 75
+      },
+      "chapter": 1,
+      "comboCount": 1,
+      "places": [
+        "street",
+        "clinic"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "reaper",
+      "name": "Фантом",
+      "level": 8,
+      "description": "Запоминает направления атак героя и подстраивает свой ритм.",
+      "stats": {
+        "hp": 365,
+        "attack": 33,
+        "armor": 35,
+        "hitChance": 0.85,
+        "items": {},
+        "id": "reaper"
+      },
+      "policy": "adaptive",
+      "skin": "reaper",
+      "reward": {
+        "credits": 70,
+        "xp": 120
+      },
+      "chapter": 1,
+      "comboCount": 1,
+      "places": [
+        "clinic",
+        "tunnel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "scavenger",
+      "name": "Падальщик",
+      "level": 9,
+      "description": "Часто меняет направление, редко завершает серии.",
+      "stats": {
+        "hp": 400,
+        "attack": 37,
+        "armor": 24,
+        "hitChance": 0.83,
+        "items": {},
+        "id": "scavenger"
+      },
+      "policy": "wild",
+      "skin": "raider",
+      "reward": {
+        "credits": 80,
+        "xp": 135
+      },
+      "chapter": 1,
+      "comboCount": 2,
+      "places": [
+        "street",
+        "clinic"
+      ],
+      "nativeRig": "scavenger"
+    },
+    {
+      "id": "stalker",
+      "name": "Преследователь",
+      "level": 10,
+      "description": "Быстро атакует, предпочитает четырёхударные серии.",
+      "stats": {
+        "hp": 435,
+        "attack": 39,
+        "armor": 30,
+        "hitChance": 0.88,
+        "items": {},
+        "id": "stalker"
+      },
+      "policy": "pursuit",
+      "skin": "reaper",
+      "reward": {
+        "credits": 90,
+        "xp": 150
+      },
+      "chapter": 1,
+      "comboCount": 2,
+      "places": [
+        "street",
+        "tunnel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "carapace",
+      "name": "Панцирник",
+      "level": 11,
+      "description": "Плотная броня, размеренные удары в центр.",
+      "stats": {
+        "hp": 480,
+        "attack": 36,
+        "armor": 48,
+        "hitChance": 0.74,
+        "items": {},
+        "id": "carapace"
+      },
+      "policy": "fortress",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 100,
+        "xp": 165
+      },
+      "chapter": 1,
+      "comboCount": 2,
+      "places": [
+        "clinic",
+        "tunnel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "ravager",
+      "name": "Потрошитель",
+      "level": 12,
+      "description": "Быстрые серии верхних и нижних ударов.",
+      "stats": {
+        "hp": 490,
+        "attack": 40,
+        "armor": 32,
+        "hitChance": 0.9,
+        "items": {},
+        "id": "ravager"
+      },
+      "policy": "fury",
+      "skin": "raider",
+      "reward": {
+        "credits": 115,
+        "xp": 180
+      },
+      "chapter": 1,
+      "comboCount": 2,
+      "places": [
+        "street",
+        "tunnel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "hollow",
+      "name": "Заражённый",
+      "level": 13,
+      "description": "Циклические атаки и длинные комбинации.",
+      "stats": {
+        "hp": 550,
+        "attack": 40,
+        "armor": 35,
+        "hitChance": 0.86,
+        "items": {},
+        "id": "hollow"
+      },
+      "policy": "rhythm",
+      "skin": "sentinel",
+      "reward": {
+        "credits": 130,
+        "xp": 200
+      },
+      "chapter": 1,
+      "comboCount": 3,
+      "places": [
+        "street",
+        "tunnel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "abomination",
+      "name": "Разносчик",
+      "level": 14,
+      "description": "Медленные повторяющиеся нисходящие удары.",
+      "stats": {
+        "hp": 590,
+        "attack": 40,
+        "armor": 42,
+        "hitChance": 0.8,
+        "items": {},
+        "id": "abomination"
+      },
+      "policy": "brute",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 145,
+        "xp": 220
+      },
+      "chapter": 1,
+      "comboCount": 3,
+      "places": [
+        "clinic",
+        "tunnel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "nightmare",
+      "name": "Кошмар",
+      "level": 15,
+      "description": "Подстраивает ритм и предпочитает пятиударные серии.",
+      "stats": {
+        "hp": 630,
+        "attack": 42,
+        "armor": 40,
+        "hitChance": 0.9,
+        "items": {},
+        "id": "nightmare"
+      },
+      "policy": "night",
+      "skin": "reaper",
+      "reward": {
+        "credits": 160,
+        "xp": 240
+      },
+      "chapter": 1,
+      "comboCount": 3,
+      "places": [
+        "clinic",
+        "tunnel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "herald",
+      "name": "Предвестник",
+      "level": 16,
+      "description": "Владеет всеми тремя комбо; при низком здоровье настойчивее завершает серии.",
+      "stats": {
+        "hp": 680,
+        "attack": 41,
+        "armor": 46,
+        "hitChance": 0.92,
+        "items": {},
+        "id": "herald"
+      },
+      "policy": "herald",
+      "skin": "reaper",
+      "reward": {
+        "credits": 190,
+        "xp": 300
+      },
+      "chapter": 1,
+      "comboCount": 3,
+      "places": [
+        "tunnel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "starved",
+      "name": "Истощённый",
+      "level": 20,
+      "description": "Бывший человек, лишённый воли. Нервные серии ударов.",
+      "stats": {
+        "hp": 720,
+        "attack": 48,
+        "armor": 34,
+        "hitChance": 0.83,
+        "items": {},
+        "id": "starved"
+      },
+      "policy": "wild",
+      "skin": "sentinel",
+      "reward": {
+        "credits": 215,
+        "xp": 390
+      },
+      "chapter": 2,
+      "comboCount": 3,
+      "places": [
+        "deadfields"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "grainhound",
+      "name": "Пожиратель",
+      "level": 22,
+      "description": "Подземный червь. Атакует быстрыми сериями.",
+      "stats": {
+        "hp": 800,
+        "attack": 54,
+        "armor": 36,
+        "hitChance": 0.88,
+        "items": {},
+        "id": "grainhound"
+      },
+      "policy": "fury",
+      "skin": "raider",
+      "reward": {
+        "credits": 245,
+        "xp": 440
+      },
+      "chapter": 2,
+      "comboCount": 3,
+      "places": [
+        "deadfields"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "huskwalker",
+      "name": "Раздувшийся",
+      "level": 24,
+      "description": "Тяжёлое порождение Голода. Мощные удары.",
+      "stats": {
+        "hp": 920,
+        "attack": 58,
+        "armor": 43,
+        "hitChance": 0.8,
+        "items": {},
+        "id": "huskwalker"
+      },
+      "policy": "fortress",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 280,
+        "xp": 500
+      },
+      "chapter": 2,
+      "comboCount": 3,
+      "places": [
+        "deadfields",
+        "grainvault"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "soulleech",
+      "name": "Кровопийца",
+      "level": 26,
+      "description": "Крылатый демон. Меняет ритм ударов.",
+      "stats": {
+        "hp": 1010,
+        "attack": 55,
+        "armor": 40,
+        "hitChance": 0.89,
+        "items": {},
+        "id": "soulleech"
+      },
+      "policy": "adaptive",
+      "skin": "reaper",
+      "reward": {
+        "credits": 320,
+        "xp": 560
+      },
+      "chapter": 2,
+      "comboCount": 3,
+      "places": [
+        "deadfields",
+        "grainvault"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "faminekeeper",
+      "name": "Хранитель жатвы",
+      "level": 28,
+      "description": "Страж последнего зернохранилища. Длинные серии атак.",
+      "stats": {
+        "hp": 1090,
+        "attack": 58,
+        "armor": 46,
+        "hitChance": 0.88,
+        "items": {},
+        "id": "faminekeeper"
+      },
+      "policy": "night",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 365,
+        "xp": 640
+      },
+      "chapter": 2,
+      "comboCount": 3,
+      "places": [
+        "grainvault"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "dustwalker",
+      "name": "Пыльник",
+      "level": 20,
+      "description": "Бродит в пыльных бурях.",
+      "stats": {
+        "hp": 750,
+        "attack": 49,
+        "armor": 32,
+        "hitChance": 0.85,
+        "items": {},
+        "id": "dustwalker"
+      },
+      "policy": "wild",
+      "skin": "sentinel",
+      "reward": {
+        "credits": 320,
+        "xp": 540
+      },
+      "chapter": 2,
+      "comboCount": 3,
+      "places": [
+        "deadfields"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "carrionmaw",
+      "name": "Костегрыз",
+      "level": 21,
+      "description": "Хищник мёртвых полей. Быстрые атаки с земли.",
+      "stats": {
+        "hp": 775,
+        "attack": 52,
+        "armor": 34,
+        "hitChance": 0.86,
+        "items": {},
+        "id": "carrionmaw"
+      },
+      "policy": "hunter",
+      "skin": "raider",
+      "reward": {
+        "credits": 353,
+        "xp": 595
+      },
+      "chapter": 2,
+      "comboCount": 3,
+      "places": [
+        "deadfields"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "withered",
+      "name": "Сборщик",
+      "level": 23,
+      "description": "Истощённый жнец с крюком. Чередует длинные серии.",
+      "stats": {
+        "hp": 850,
+        "attack": 55,
+        "armor": 39,
+        "hitChance": 0.84,
+        "items": {},
+        "id": "withered"
+      },
+      "policy": "rhythm",
+      "skin": "sentinel",
+      "reward": {
+        "credits": 423,
+        "xp": 714
+      },
+      "chapter": 2,
+      "comboCount": 3,
+      "places": [
+        "deadfields"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "locust",
+      "name": "Паразит",
+      "level": 25,
+      "description": "Хитиновая тварь. Непредсказуемые выпады.",
+      "stats": {
+        "hp": 960,
+        "attack": 57,
+        "armor": 38,
+        "hitChance": 0.89,
+        "items": {},
+        "id": "locust"
+      },
+      "policy": "fury",
+      "skin": "raider",
+      "reward": {
+        "credits": 500,
+        "xp": 844
+      },
+      "chapter": 2,
+      "comboCount": 3,
+      "places": [
+        "grainvault"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "emptypriest",
+      "name": "Жрец пустоты",
+      "level": 27,
+      "description": "Меняет ритм ударов.",
+      "stats": {
+        "hp": 1050,
+        "attack": 57,
+        "armor": 43,
+        "hitChance": 0.88,
+        "items": {},
+        "id": "emptypriest"
+      },
+      "policy": "adaptive",
+      "skin": "reaper",
+      "reward": {
+        "credits": 583,
+        "xp": 984
+      },
+      "chapter": 2,
+      "comboCount": 3,
+      "places": [
+        "grainvault"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "hungerknight",
+      "name": "Рыцарь голода",
+      "level": 28,
+      "description": "Тяжёлые серии ударов.",
+      "stats": {
+        "hp": 1130,
+        "attack": 60,
+        "armor": 47,
+        "hitChance": 0.87,
+        "items": {},
+        "id": "hungerknight"
+      },
+      "policy": "night",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 627,
+        "xp": 1058
+      },
+      "chapter": 2,
+      "comboCount": 3,
+      "places": [
+        "grainvault"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "famine",
+      "name": "Голод",
+      "level": 29,
+      "description": "Первый всадник. Меняет ритм и завершает сложные комбинации.",
+      "stats": {
+        "hp": 1180,
+        "attack": 61,
+        "armor": 46,
+        "hitChance": 0.92,
+        "items": {},
+        "id": "famine"
+      },
+      "policy": "herald",
+      "skin": "reaper",
+      "reward": {
+        "credits": 480,
+        "xp": 850
+      },
+      "chapter": 2,
+      "comboCount": 3,
+      "places": [
+        "grainvault"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "mourner",
+      "name": "Безмолвный",
+      "level": 30,
+      "description": "Силуэт, оставшийся среди опустевших домов.",
+      "stats": {
+        "hp": 1250,
+        "attack": 68,
+        "armor": 43,
+        "hitChance": 0.86,
+        "items": {},
+        "id": "mourner"
+      },
+      "policy": "wild",
+      "skin": "sentinel",
+      "reward": {
+        "credits": 550,
+        "xp": 950
+      },
+      "chapter": 3,
+      "comboCount": 3,
+      "places": [
+        "silentcity"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "gravehound",
+      "name": "Могильный гончий",
+      "level": 32,
+      "description": "Преследует живых в тумане, атакует сериями.",
+      "stats": {
+        "hp": 1390,
+        "attack": 75,
+        "armor": 45,
+        "hitChance": 0.9,
+        "items": {},
+        "id": "gravehound"
+      },
+      "policy": "fury",
+      "skin": "raider",
+      "reward": {
+        "credits": 620,
+        "xp": 1100
+      },
+      "chapter": 3,
+      "comboCount": 3,
+      "places": [
+        "silentcity"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "ossuary",
+      "name": "Костяной страж",
+      "level": 34,
+      "description": "Бронированная оболочка у входа в некрополь.",
+      "stats": {
+        "hp": 1530,
+        "attack": 78,
+        "armor": 50,
+        "hitChance": 0.8,
+        "items": {},
+        "id": "ossuary"
+      },
+      "policy": "fortress",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 710,
+        "xp": 1250
+      },
+      "chapter": 3,
+      "comboCount": 3,
+      "places": [
+        "silentcity",
+        "necropolis"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "veil",
+      "name": "Плакальщик",
+      "level": 36,
+      "description": "Парящий демон, меняющий ритм ударов.",
+      "stats": {
+        "hp": 1640,
+        "attack": 80,
+        "armor": 46,
+        "hitChance": 0.9,
+        "items": {},
+        "id": "veil"
+      },
+      "policy": "adaptive",
+      "skin": "reaper",
+      "reward": {
+        "credits": 820,
+        "xp": 1450
+      },
+      "chapter": 3,
+      "comboCount": 3,
+      "places": [
+        "silentcity",
+        "necropolis"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "gravekeeper",
+      "name": "Хранитель праха",
+      "level": 38,
+      "description": "Страж последнего рубежа, владеет длинными комбо.",
+      "stats": {
+        "hp": 1780,
+        "attack": 82,
+        "armor": 52,
+        "hitChance": 0.89,
+        "items": {},
+        "id": "gravekeeper"
+      },
+      "policy": "night",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 950,
+        "xp": 1650
+      },
+      "chapter": 3,
+      "comboCount": 3,
+      "places": [
+        "necropolis"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "mistwalker",
+      "name": "Туманный странник",
+      "level": 30,
+      "description": "Возникает из тумана.",
+      "stats": {
+        "hp": 1300,
+        "attack": 69,
+        "armor": 42,
+        "hitChance": 0.86,
+        "items": {},
+        "id": "mistwalker"
+      },
+      "policy": "wild",
+      "skin": "sentinel",
+      "reward": {
+        "credits": 720,
+        "xp": 1215
+      },
+      "chapter": 3,
+      "comboCount": 3,
+      "places": [
+        "silentcity"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "bonegnawer",
+      "name": "Костегрыз",
+      "level": 31,
+      "description": "Короткие стремительные серии.",
+      "stats": {
+        "hp": 1350,
+        "attack": 73,
+        "armor": 43,
+        "hitChance": 0.88,
+        "items": {},
+        "id": "bonegnawer"
+      },
+      "policy": "hunter",
+      "skin": "raider",
+      "reward": {
+        "credits": 769,
+        "xp": 1297
+      },
+      "chapter": 3,
+      "comboCount": 3,
+      "places": [
+        "silentcity"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "cryptguard",
+      "name": "Страж склепа",
+      "level": 33,
+      "description": "Тяжёлая костяная броня.",
+      "stats": {
+        "hp": 1460,
+        "attack": 76,
+        "armor": 48,
+        "hitChance": 0.81,
+        "items": {},
+        "id": "cryptguard"
+      },
+      "policy": "fortress",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 871,
+        "xp": 1470
+      },
+      "chapter": 3,
+      "comboCount": 3,
+      "places": [
+        "silentcity"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "ashenveil",
+      "name": "Пепельная тень",
+      "level": 35,
+      "description": "Смена направления атак.",
+      "stats": {
+        "hp": 1580,
+        "attack": 79,
+        "armor": 45,
+        "hitChance": 0.9,
+        "items": {},
+        "id": "ashenveil"
+      },
+      "policy": "adaptive",
+      "skin": "reaper",
+      "reward": {
+        "credits": 980,
+        "xp": 1654
+      },
+      "chapter": 3,
+      "comboCount": 3,
+      "places": [
+        "necropolis"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "bellkeeper",
+      "name": "Звонарь",
+      "level": 37,
+      "description": "Медленный боевой ритм.",
+      "stats": {
+        "hp": 1710,
+        "attack": 81,
+        "armor": 49,
+        "hitChance": 0.86,
+        "items": {},
+        "id": "bellkeeper"
+      },
+      "policy": "rhythm",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 1095,
+        "xp": 1848
+      },
+      "chapter": 3,
+      "comboCount": 3,
+      "places": [
+        "necropolis"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "deathknight",
+      "name": "Рыцарь праха",
+      "level": 38,
+      "description": "Длинные боевые серии.",
+      "stats": {
+        "hp": 1840,
+        "attack": 83,
+        "armor": 53,
+        "hitChance": 0.9,
+        "items": {},
+        "id": "deathknight"
+      },
+      "policy": "night",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 1155,
+        "xp": 1949
+      },
+      "chapter": 3,
+      "comboCount": 3,
+      "places": [
+        "necropolis"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "death",
+      "name": "Смерть",
+      "level": 39,
+      "description": "Второй всадник. Меняет тактику, завершает длинные серии.",
+      "stats": {
+        "hp": 1950,
+        "attack": 84,
+        "armor": 52,
+        "hitChance": 0.93,
+        "items": {},
+        "id": "death"
+      },
+      "policy": "herald",
+      "skin": "reaper",
+      "reward": {
+        "credits": 1250,
+        "xp": 2200
+      },
+      "chapter": 3,
+      "comboCount": 3,
+      "places": [
+        "necropolis"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "deserter",
+      "name": "Дезертир",
+      "level": 40,
+      "description": "Непредсказуемые атаки.",
+      "stats": {
+        "hp": 1960,
+        "attack": 85,
+        "armor": 49,
+        "hitChance": 0.85,
+        "items": {},
+        "id": "deserter"
+      },
+      "policy": "wild",
+      "skin": "sentinel",
+      "reward": {
+        "credits": 1280,
+        "xp": 2160
+      },
+      "chapter": 4,
+      "comboCount": 3,
+      "places": [
+        "frontline"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "warhound",
+      "name": "Огненный зверь",
+      "level": 40,
+      "description": "Быстрые серии ударов.",
+      "stats": {
+        "hp": 1660,
+        "attack": 86,
+        "armor": 51,
+        "hitChance": 0.89,
+        "items": {},
+        "id": "warhound"
+      },
+      "policy": "hunter",
+      "skin": "raider",
+      "reward": {
+        "credits": 1280,
+        "xp": 2160
+      },
+      "chapter": 4,
+      "comboCount": 3,
+      "places": [
+        "frontline"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "ironrecruit",
+      "name": "Железный рекрут",
+      "level": 41,
+      "description": "Бронированный противник.",
+      "stats": {
+        "hp": 2030,
+        "attack": 82,
+        "armor": 53,
+        "hitChance": 0.82,
+        "items": {},
+        "id": "ironrecruit"
+      },
+      "policy": "fortress",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 1345,
+        "xp": 2269
+      },
+      "chapter": 4,
+      "comboCount": 3,
+      "places": [
+        "frontline"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "firebrand",
+      "name": "Адская гончая",
+      "level": 42,
+      "description": "Агрессивные выпады.",
+      "stats": {
+        "hp": 1980,
+        "attack": 88,
+        "armor": 49,
+        "hitChance": 0.9,
+        "items": {},
+        "id": "firebrand"
+      },
+      "policy": "fury",
+      "skin": "reaper",
+      "reward": {
+        "credits": 1411,
+        "xp": 2381
+      },
+      "chapter": 4,
+      "comboCount": 3,
+      "places": [
+        "frontline"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "trenchstalker",
+      "name": "Окопный охотник",
+      "level": 43,
+      "description": "Длинные серии атак.",
+      "stats": {
+        "hp": 2010,
+        "attack": 89,
+        "armor": 51,
+        "hitChance": 0.85,
+        "items": {},
+        "id": "trenchstalker"
+      },
+      "policy": "pursuit",
+      "skin": "raider",
+      "reward": {
+        "credits": 1479,
+        "xp": 2496
+      },
+      "chapter": 4,
+      "comboCount": 3,
+      "places": [
+        "frontline"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "shrapnel",
+      "name": "Осколочник",
+      "level": 44,
+      "description": "Циклические атаки.",
+      "stats": {
+        "hp": 2040,
+        "attack": 90,
+        "armor": 53,
+        "hitChance": 0.89,
+        "items": {},
+        "id": "shrapnel"
+      },
+      "policy": "rhythm",
+      "skin": "sentinel",
+      "reward": {
+        "credits": 1549,
+        "xp": 2614
+      },
+      "chapter": 4,
+      "comboCount": 3,
+      "places": [
+        "frontline",
+        "arsenal"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "siegebeast",
+      "name": "Разрушитель",
+      "level": 44,
+      "description": "Тяжёлые нисходящие удары.",
+      "stats": {
+        "hp": 2760,
+        "attack": 85,
+        "armor": 49,
+        "hitChance": 0.82,
+        "items": {},
+        "id": "siegebeast"
+      },
+      "policy": "siege",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 1549,
+        "xp": 2614
+      },
+      "chapter": 4,
+      "comboCount": 3,
+      "places": [
+        "frontline",
+        "arsenal"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "bloodmarshal",
+      "name": "Палач",
+      "level": 45,
+      "description": "Меняет тактику по ходу боя.",
+      "stats": {
+        "hp": 2300,
+        "attack": 91,
+        "armor": 51,
+        "hitChance": 0.9,
+        "items": {},
+        "id": "bloodmarshal"
+      },
+      "policy": "adaptive",
+      "skin": "reaper",
+      "reward": {
+        "credits": 1620,
+        "xp": 2734
+      },
+      "chapter": 4,
+      "comboCount": 3,
+      "places": [
+        "frontline",
+        "arsenal"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "ironlegion",
+      "name": "Легионер",
+      "level": 46,
+      "description": "Бронированный противник.",
+      "stats": {
+        "hp": 2760,
+        "attack": 87,
+        "armor": 53,
+        "hitChance": 0.85,
+        "items": {},
+        "id": "ironlegion"
+      },
+      "policy": "fortress",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 1693,
+        "xp": 2857
+      },
+      "chapter": 4,
+      "comboCount": 3,
+      "places": [
+        "arsenal"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "warbrute",
+      "name": "Берсерк",
+      "level": 47,
+      "description": "Массивные удары.",
+      "stats": {
+        "hp": 2920,
+        "attack": 93,
+        "armor": 49,
+        "hitChance": 0.89,
+        "items": {},
+        "id": "warbrute"
+      },
+      "policy": "brute",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 1767,
+        "xp": 2982
+      },
+      "chapter": 4,
+      "comboCount": 3,
+      "places": [
+        "arsenal"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "warstandard",
+      "name": "Знаменосец",
+      "level": 48,
+      "description": "Предпочитает длинные комбинации.",
+      "stats": {
+        "hp": 3080,
+        "attack": 94,
+        "armor": 51,
+        "hitChance": 0.82,
+        "items": {},
+        "id": "warstandard"
+      },
+      "policy": "night",
+      "skin": "reaper",
+      "reward": {
+        "credits": 1843,
+        "xp": 3110
+      },
+      "chapter": 4,
+      "comboCount": 3,
+      "places": [
+        "arsenal"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "war",
+      "name": "Война",
+      "level": 49,
+      "description": "Всадник Апокалипсиса. Владеет всеми комбинациями.",
+      "stats": {
+        "hp": 2680,
+        "attack": 95,
+        "armor": 57,
+        "hitChance": 0.93,
+        "items": {},
+        "id": "war"
+      },
+      "policy": "herald",
+      "skin": "reaper",
+      "reward": {
+        "credits": 1921,
+        "xp": 3241
+      },
+      "chapter": 4,
+      "comboCount": 3,
+      "places": [
+        "arsenal"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "thrall",
+      "name": "Подчинённый",
+      "level": 50,
+      "description": "Непредсказуемые атаки.",
+      "stats": {
+        "hp": 2800,
+        "attack": 98,
+        "armor": 54,
+        "hitChance": 0.85,
+        "items": {},
+        "id": "thrall"
+      },
+      "policy": "wild",
+      "skin": "sentinel",
+      "reward": {
+        "credits": 2000,
+        "xp": 3375
+      },
+      "chapter": 5,
+      "comboCount": 3,
+      "places": [
+        "occupied"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "crownfang",
+      "name": "Гончий короны",
+      "level": 50,
+      "description": "Быстрые серии ударов.",
+      "stats": {
+        "hp": 2460,
+        "attack": 99,
+        "armor": 56,
+        "hitChance": 0.89,
+        "items": {},
+        "id": "crownfang"
+      },
+      "policy": "hunter",
+      "skin": "raider",
+      "reward": {
+        "credits": 2000,
+        "xp": 3375
+      },
+      "chapter": 5,
+      "comboCount": 3,
+      "places": [
+        "occupied"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "oathkeeper",
+      "name": "Хранитель клятвы",
+      "level": 51,
+      "description": "Бронированный противник.",
+      "stats": {
+        "hp": 2830,
+        "attack": 95,
+        "armor": 58,
+        "hitChance": 0.82,
+        "items": {},
+        "id": "oathkeeper"
+      },
+      "policy": "fortress",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 2081,
+        "xp": 3511
+      },
+      "chapter": 5,
+      "comboCount": 3,
+      "places": [
+        "occupied"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "echo",
+      "name": "Покорительница",
+      "level": 52,
+      "description": "Меняет тактику по ходу боя.",
+      "stats": {
+        "hp": 3020,
+        "attack": 101,
+        "armor": 54,
+        "hitChance": 0.9,
+        "items": {},
+        "id": "echo"
+      },
+      "policy": "adaptive",
+      "skin": "reaper",
+      "reward": {
+        "credits": 2163,
+        "xp": 3650
+      },
+      "chapter": 5,
+      "comboCount": 3,
+      "places": [
+        "occupied"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "chainwalker",
+      "name": "Цепник",
+      "level": 53,
+      "description": "Циклические атаки.",
+      "stats": {
+        "hp": 3090,
+        "attack": 102,
+        "armor": 56,
+        "hitChance": 0.85,
+        "items": {},
+        "id": "chainwalker"
+      },
+      "policy": "rhythm",
+      "skin": "sentinel",
+      "reward": {
+        "credits": 2247,
+        "xp": 3792
+      },
+      "chapter": 5,
+      "comboCount": 3,
+      "places": [
+        "occupied"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "dominion",
+      "name": "Контролёр",
+      "level": 54,
+      "description": "Тяжёлые нисходящие удары.",
+      "stats": {
+        "hp": 3300,
+        "attack": 98,
+        "armor": 58,
+        "hitChance": 0.89,
+        "items": {},
+        "id": "dominion"
+      },
+      "policy": "siege",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 2333,
+        "xp": 3937
+      },
+      "chapter": 5,
+      "comboCount": 3,
+      "places": [
+        "occupied",
+        "citadel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "crownshade",
+      "name": "Культист воли",
+      "level": 54,
+      "description": "Длинные серии атак.",
+      "stats": {
+        "hp": 3520,
+        "attack": 103,
+        "armor": 54,
+        "hitChance": 0.82,
+        "items": {},
+        "id": "crownshade"
+      },
+      "policy": "pursuit",
+      "skin": "reaper",
+      "reward": {
+        "credits": 2333,
+        "xp": 3937
+      },
+      "chapter": 5,
+      "comboCount": 3,
+      "places": [
+        "occupied",
+        "citadel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "voidhound",
+      "name": "Гончая бездны",
+      "level": 55,
+      "description": "Агрессивные выпады.",
+      "stats": {
+        "hp": 3020,
+        "attack": 104,
+        "armor": 56,
+        "hitChance": 0.9,
+        "items": {},
+        "id": "voidhound"
+      },
+      "policy": "fury",
+      "skin": "raider",
+      "reward": {
+        "credits": 2420,
+        "xp": 4084
+      },
+      "chapter": 5,
+      "comboCount": 3,
+      "places": [
+        "occupied",
+        "citadel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "whiteguard",
+      "name": "Архонт",
+      "level": 56,
+      "description": "Бронированный противник.",
+      "stats": {
+        "hp": 3830,
+        "attack": 100,
+        "armor": 58,
+        "hitChance": 0.85,
+        "items": {},
+        "id": "whiteguard"
+      },
+      "policy": "fortress",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 2509,
+        "xp": 4234
+      },
+      "chapter": 5,
+      "comboCount": 3,
+      "places": [
+        "citadel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "judicator",
+      "name": "Инквизитор",
+      "level": 57,
+      "description": "Меняет тактику по ходу боя.",
+      "stats": {
+        "hp": 3760,
+        "attack": 106,
+        "armor": 54,
+        "hitChance": 0.89,
+        "items": {},
+        "id": "judicator"
+      },
+      "policy": "adaptive",
+      "skin": "reaper",
+      "reward": {
+        "credits": 2599,
+        "xp": 4386
+      },
+      "chapter": 5,
+      "comboCount": 3,
+      "places": [
+        "citadel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "regent",
+      "name": "Наместник",
+      "level": 58,
+      "description": "Предпочитает длинные комбинации.",
+      "stats": {
+        "hp": 4330,
+        "attack": 107,
+        "armor": 56,
+        "hitChance": 0.82,
+        "items": {},
+        "id": "regent"
+      },
+      "policy": "night",
+      "skin": "bulwark",
+      "reward": {
+        "credits": 2691,
+        "xp": 4541
+      },
+      "chapter": 5,
+      "comboCount": 3,
+      "places": [
+        "citadel"
+      ],
+      "nativeRig": ""
+    },
+    {
+      "id": "conquest",
+      "name": "Завоевание",
+      "level": 59,
+      "description": "Всадник Апокалипсиса. Владеет всеми комбинациями.",
+      "stats": {
+        "hp": 3690,
+        "attack": 108,
+        "armor": 62,
+        "hitChance": 0.93,
+        "items": {},
+        "id": "conquest"
+      },
+      "policy": "herald",
+      "skin": "reaper",
+      "reward": {
+        "credits": 2785,
+        "xp": 4699
+      },
+      "chapter": 5,
+      "comboCount": 3,
+      "places": [
+        "citadel"
+      ],
+      "nativeRig": ""
+    }
+  ],
+  "patterns": [
+    {
+      "id": "crush",
+      "sequence": [
+        0,
+        0,
+        2
+      ],
+      "multiplier": 1.5
+    },
+    {
+      "id": "break",
+      "sequence": [
+        2,
+        1,
+        0,
+        1
+      ],
+      "multiplier": 1.75
+    },
+    {
+      "id": "storm",
+      "sequence": [
+        1,
+        2,
+        2,
+        0,
+        1
+      ],
+      "multiplier": 2
+    }
+  ],
+  "zones": [
+    {
+      "id": "street",
+      "name": "Разбитая улица",
+      "medChance": 0
+    },
+    {
+      "id": "clinic",
+      "name": "Разрушенная клиника",
+      "medChance": 0.25
+    },
+    {
+      "id": "tunnel",
+      "name": "Подземный переход",
+      "medChance": 0
+    },
+    {
+      "id": "deadfields",
+      "name": "Мёртвые поля",
+      "medChance": 0
+    },
+    {
+      "id": "grainvault",
+      "name": "Последнее зернохранилище",
+      "medChance": 0
+    },
+    {
+      "id": "silentcity",
+      "name": "Безмолвный город",
+      "medChance": 0
+    },
+    {
+      "id": "necropolis",
+      "name": "Некрополь",
+      "medChance": 0
+    },
+    {
+      "id": "frontline",
+      "name": "Выжженный фронт",
+      "medChance": 0
+    },
+    {
+      "id": "arsenal",
+      "name": "Мёртвый арсенал",
+      "medChance": 0
+    },
+    {
+      "id": "occupied",
+      "name": "Захваченный город",
+      "medChance": 0
+    },
+    {
+      "id": "citadel",
+      "name": "Белая цитадель",
+      "medChance": 0
+    }
+  ],
+  "policies": [
+    {
+      "id": "instinct",
+      "weights": [
+        3,
+        3,
+        3
+      ],
+      "follow": 0.04,
+      "starts": 0.08,
+      "prefer": [
+        1,
+        0,
+        0
+      ],
+      "repeat": 1,
+      "delay": 480
+    },
+    {
+      "id": "hunter",
+      "weights": [
+        4,
+        3,
+        2
+      ],
+      "follow": 0.75,
+      "starts": 0.62,
+      "prefer": [
+        1,
+        0,
+        0
+      ],
+      "repeat": 1.15,
+      "delay": 220
+    },
+    {
+      "id": "siege",
+      "weights": [
+        1,
+        2,
+        7
+      ],
+      "follow": 0.46,
+      "starts": 0.24,
+      "prefer": [
+        1,
+        0,
+        0
+      ],
+      "repeat": 1.6,
+      "delay": 720
+    },
+    {
+      "id": "adaptive",
+      "weights": [
+        3,
+        3,
+        3
+      ],
+      "follow": 0.78,
+      "starts": 0.62,
+      "prefer": [
+        1,
+        0,
+        0
+      ],
+      "repeat": 0.65,
+      "delay": 390,
+      "mirror": true
+    },
+    {
+      "id": "wild",
+      "weights": [
+        3,
+        4,
+        3
+      ],
+      "follow": 0.32,
+      "starts": 0.28,
+      "prefer": [
+        1,
+        1,
+        0
+      ],
+      "repeat": 0.55,
+      "delay": 260
+    },
+    {
+      "id": "pursuit",
+      "weights": [
+        2,
+        5,
+        3
+      ],
+      "follow": 0.83,
+      "starts": 0.65,
+      "prefer": [
+        0.15,
+        2.4,
+        0
+      ],
+      "repeat": 0.8,
+      "delay": 180
+    },
+    {
+      "id": "fortress",
+      "weights": [
+        1,
+        6,
+        3
+      ],
+      "follow": 0.55,
+      "starts": 0.38,
+      "prefer": [
+        0.45,
+        1,
+        0
+      ],
+      "repeat": 1.4,
+      "delay": 800
+    },
+    {
+      "id": "fury",
+      "weights": [
+        5,
+        2,
+        5
+      ],
+      "follow": 0.85,
+      "starts": 0.71,
+      "prefer": [
+        1,
+        0.5,
+        0
+      ],
+      "repeat": 1.25,
+      "delay": 140
+    },
+    {
+      "id": "rhythm",
+      "weights": [
+        3,
+        3,
+        3
+      ],
+      "follow": 0.76,
+      "starts": 0.62,
+      "prefer": [
+        0.12,
+        0.35,
+        2.8
+      ],
+      "repeat": 0.22,
+      "delay": 510,
+      "cycle": true
+    },
+    {
+      "id": "brute",
+      "weights": [
+        1,
+        2,
+        8
+      ],
+      "follow": 0.42,
+      "starts": 0.26,
+      "prefer": [
+        1,
+        0.4,
+        0.15
+      ],
+      "repeat": 1.75,
+      "delay": 850
+    },
+    {
+      "id": "night",
+      "weights": [
+        2,
+        5,
+        3
+      ],
+      "follow": 0.88,
+      "starts": 0.76,
+      "prefer": [
+        0.1,
+        0.25,
+        4
+      ],
+      "repeat": 0.8,
+      "delay": 310,
+      "mirror": true
+    },
+    {
+      "id": "herald",
+      "weights": [
+        3,
+        4,
+        3
+      ],
+      "follow": 0.94,
+      "starts": 0.88,
+      "prefer": [
+        0.65,
+        0.85,
+        1
+      ],
+      "repeat": 0.85,
+      "delay": 450,
+      "boss": true
+    }
+  ],
+  "equipment": [
+    {
+      "id": "r10_helmet",
+      "name": "Тактический шлем",
+      "slot": "head",
+      "level": 2,
+      "price": 20,
+      "attack": 0,
+      "armor": 1,
+      "visual": "none",
+      "description": "R10.5.1 · опытный технологический образец; стартовые характеристики для проверки.",
+      "chapter": 1
+    },
+    {
+      "id": "r10_resp",
+      "name": "Респиратор",
+      "slot": "head",
+      "level": 2,
+      "price": 20,
+      "attack": 0,
+      "armor": 1,
+      "visual": "none",
+      "description": "R10.5.1 · опытный технологический образец; стартовые характеристики для проверки.",
+      "chapter": 1
+    },
+    {
+      "id": "r10_mask",
+      "name": "Техномаска",
+      "slot": "head",
+      "level": 2,
+      "price": 20,
+      "attack": 0,
+      "armor": 1,
+      "visual": "none",
+      "description": "R10.5.1 · опытный технологический образец; стартовые характеристики для проверки.",
+      "chapter": 1
+    },
+    {
+      "id": "r10_visor",
+      "name": "Защитный визор",
+      "slot": "head",
+      "level": 2,
+      "price": 20,
+      "attack": 0,
+      "armor": 1,
+      "visual": "none",
+      "description": "R10.5.1 · опытный технологический образец; стартовые характеристики для проверки.",
+      "chapter": 1
+    },
+    {
+      "id": "r10_headset",
+      "name": "Шлем с респиратором и визором",
+      "slot": "head",
+      "level": 2,
+      "price": 20,
+      "attack": 0,
+      "armor": 1,
+      "visual": "none",
+      "description": "R10.5.1 · опытный технологический образец; стартовые характеристики для проверки.",
+      "chapter": 1
+    },
+    {
+      "id": "b214_vest",
+      "name": "Бронежилет «Рубеж»",
+      "slot": "armor",
+      "level": 5,
+      "price": 160,
+      "attack": 0,
+      "armor": 38,
+      "visual": "b214_hunter",
+      "description": "B21.4 · экспериментальная технодемоническая броня.",
+      "chapter": 1
+    },
+    {
+      "id": "b214_optic",
+      "name": "Оптический имплант «Зрачок»",
+      "slot": "accessory",
+      "level": 5,
+      "price": 85,
+      "attack": 0,
+      "armor": 0,
+      "visual": "none",
+      "description": "Визуальный прототип глазного импланта. Боевые свойства пока не назначены.",
+      "chapter": 1
+    },
+    {
+      "id": "b214_pack",
+      "name": "Энергомодуль «Контур»",
+      "slot": "backpack",
+      "level": 5,
+      "price": 110,
+      "attack": 0,
+      "armor": 0,
+      "visual": "none",
+      "description": "Визуальный прототип спинного энергоблока. Боевые свойства пока не назначены.",
+      "chapter": 1
+    },
+    {
+      "id": "p01_axe",
+      "name": "Дварфская боевая секира",
+      "slot": "weapon",
+      "level": 46,
+      "price": 6600,
+      "attack": 118,
+      "armor": 0,
+      "visual": "p01_axe",
+      "description": "Новая реликвия. Боевой спрайт из концепта; индивидуальные покадровые позы хвата ещё не подготовлены.",
+      "chapter": 4
+    },
+    {
+      "id": "p01_laser",
+      "name": "Паладинский лазерный меч",
+      "slot": "weapon",
+      "level": 56,
+      "price": 11000,
+      "attack": 165,
+      "armor": 0,
+      "visual": "p01_laser",
+      "description": "Новая реликвия. Боевой спрайт из концепта; индивидуальные покадровые позы хвата ещё не подготовлены.",
+      "chapter": 5
+    },
+    {
+      "id": "p01_katana",
+      "name": "Огненная катана Этериона",
+      "slot": "weapon",
+      "level": 40,
+      "price": 4800,
+      "attack": 96,
+      "armor": 0,
+      "visual": "p01_katana",
+      "description": "Новая реликвия. Боевой спрайт из концепта; индивидуальные покадровые позы хвата ещё не подготовлены.",
+      "chapter": 4
+    },
+    {
+      "id": "p01_spear",
+      "name": "Копьё Пустоты",
+      "slot": "weapon",
+      "level": 53,
+      "price": 9750,
+      "attack": 152,
+      "armor": 0,
+      "visual": "p01_spear",
+      "description": "Новая реликвия. Боевой спрайт из концепта; индивидуальные покадровые позы хвата ещё не подготовлены.",
+      "chapter": 5
+    },
+    {
+      "id": "p01_scythe",
+      "name": "Чумная коса",
+      "slot": "weapon",
+      "level": 36,
+      "price": 3400,
+      "attack": 78,
+      "armor": 0,
+      "visual": "p01_scythe",
+      "description": "Новая реликвия. Боевой спрайт из концепта; индивидуальные покадровые позы хвата ещё не подготовлены.",
+      "chapter": 3
+    },
+    {
+      "id": "p01_hammer",
+      "name": "Арканный боевой молот",
+      "slot": "weapon",
+      "level": 43,
+      "price": 5650,
+      "attack": 107,
+      "armor": 0,
+      "visual": "p01_hammer",
+      "description": "Новая реликвия. Боевой спрайт из концепта; индивидуальные покадровые позы хвата ещё не подготовлены.",
+      "chapter": 4
+    },
+    {
+      "id": "p01_head",
+      "name": "Шлем Звёздного стража",
+      "slot": "head",
+      "level": 52,
+      "price": 1600,
+      "attack": 0,
+      "armor": 3,
+      "visual": "none",
+      "description": "Комплект Небесного паладина P01. Цельный анимированный облик доступен с полным набором и паладинским мечом; отдельные части пока не имеют согласованных кадров.",
+      "chapter": 5
+    },
+    {
+      "id": "p01_armor",
+      "name": "Кираса Этериона",
+      "slot": "armor",
+      "level": 58,
+      "price": 12500,
+      "attack": 0,
+      "armor": 70,
+      "visual": "b19_conquest",
+      "description": "Комплект Небесного паладина P01. Цельный анимированный облик доступен с полным набором и паладинским мечом; отдельные части пока не имеют согласованных кадров.",
+      "chapter": 5
+    },
+    {
+      "id": "p01_hands",
+      "name": "Перчатки Созвездий",
+      "slot": "hands",
+      "level": 52,
+      "price": 1800,
+      "attack": 0,
+      "armor": 3,
+      "visual": "none",
+      "description": "Комплект Небесного паладина P01. Цельный анимированный облик доступен с полным набором и паладинским мечом; отдельные части пока не имеют согласованных кадров.",
+      "chapter": 5
+    },
+    {
+      "id": "p01_legs",
+      "name": "Поножи Небесного ордена",
+      "slot": "legs",
+      "level": 53,
+      "price": 2000,
+      "attack": 0,
+      "armor": 3,
+      "visual": "none",
+      "description": "Комплект Небесного паладина P01. Цельный анимированный облик доступен с полным набором и паладинским мечом; отдельные части пока не имеют согласованных кадров.",
+      "chapter": 5
+    },
+    {
+      "id": "p01_feet",
+      "name": "Сапоги Астрального шага",
+      "slot": "feet",
+      "level": 53,
+      "price": 2200,
+      "attack": 0,
+      "armor": 3,
+      "visual": "none",
+      "description": "Комплект Небесного паладина P01. Цельный анимированный облик доступен с полным набором и паладинским мечом; отдельные части пока не имеют согласованных кадров.",
+      "chapter": 5
+    },
+    {
+      "id": "p01_cape",
+      "name": "Плащ Космического завета",
+      "slot": "backpack",
+      "level": 54,
+      "price": 2400,
+      "attack": 0,
+      "armor": 0,
+      "visual": "none",
+      "description": "Комплект Небесного паладина P01. Цельный анимированный облик доступен с полным набором и паладинским мечом; отдельные части пока не имеют согласованных кадров.",
+      "chapter": 5
+    },
+    {
+      "id": "p01_ring",
+      "name": "Перстень Сферы бесконечности",
+      "slot": "accessory",
+      "level": 56,
+      "price": 2650,
+      "attack": 11,
+      "armor": 0,
+      "visual": "none",
+      "description": "Комплект Небесного паладина P01. Цельный анимированный облик доступен с полным набором и паладинским мечом; отдельные части пока не имеют согласованных кадров.",
+      "chapter": 5
+    },
+    {
+      "id": "p01_amulet",
+      "name": "Амулет Звёздного истока",
+      "slot": "accessory",
+      "level": 56,
+      "price": 2650,
+      "attack": 11,
+      "armor": 0,
+      "visual": "none",
+      "description": "Комплект Небесного паладина P01. Цельный анимированный облик доступен с полным набором и паладинским мечом; отдельные части пока не имеют согласованных кадров.",
+      "chapter": 5
+    },
+    {
+      "id": "survivor_head",
+      "name": "Тактический шлем выжившего",
+      "slot": "head",
+      "level": 2,
+      "price": 20,
+      "attack": 0,
+      "armor": 1,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 1
+    },
+    {
+      "id": "survivor_hands",
+      "name": "Простые перчатки",
+      "slot": "hands",
+      "level": 2,
+      "price": 25,
+      "attack": 0,
+      "armor": 1,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 1
+    },
+    {
+      "id": "survivor_legs",
+      "name": "Походные штаны",
+      "slot": "legs",
+      "level": 3,
+      "price": 30,
+      "attack": 0,
+      "armor": 1,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 1
+    },
+    {
+      "id": "survivor_feet",
+      "name": "Походные ботинки",
+      "slot": "feet",
+      "level": 3,
+      "price": 35,
+      "attack": 0,
+      "armor": 1,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 1
+    },
+    {
+      "id": "survivor_backpack",
+      "name": "Рюкзак выжившего",
+      "slot": "backpack",
+      "level": 4,
+      "price": 40,
+      "attack": 0,
+      "armor": 0,
+      "visual": "none",
+      "description": "Предмет для слота спины. Пока не увеличивает вместимость рюкзака.",
+      "chapter": 1
+    },
+    {
+      "id": "survivor_accessory",
+      "name": "Полевой подсумок",
+      "slot": "accessory",
+      "level": 4,
+      "price": 45,
+      "attack": 1,
+      "armor": 0,
+      "visual": "none",
+      "description": "Постоянный бонус к атаке, без случайного усиления.",
+      "chapter": 1
+    },
+    {
+      "id": "hunger_head",
+      "name": "Пылевая маска",
+      "slot": "head",
+      "level": 20,
+      "price": 240,
+      "attack": 0,
+      "armor": 2,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 2
+    },
+    {
+      "id": "hunger_hands",
+      "name": "Наручи сборщика",
+      "slot": "hands",
+      "level": 20,
+      "price": 275,
+      "attack": 0,
+      "armor": 2,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 2
+    },
+    {
+      "id": "hunger_legs",
+      "name": "Кожаные поножи сборщика",
+      "slot": "legs",
+      "level": 21,
+      "price": 310,
+      "attack": 0,
+      "armor": 2,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 2
+    },
+    {
+      "id": "hunger_feet",
+      "name": "Ботинки сборщика",
+      "slot": "feet",
+      "level": 21,
+      "price": 345,
+      "attack": 0,
+      "armor": 2,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 2
+    },
+    {
+      "id": "hunger_backpack",
+      "name": "Походная фляга",
+      "slot": "backpack",
+      "level": 22,
+      "price": 380,
+      "attack": 0,
+      "armor": 0,
+      "visual": "none",
+      "description": "Предмет для слота спины. Пока не увеличивает вместимость рюкзака.",
+      "chapter": 2
+    },
+    {
+      "id": "hunger_accessory",
+      "name": "Костяной оберег",
+      "slot": "accessory",
+      "level": 22,
+      "price": 415,
+      "attack": 3,
+      "armor": 0,
+      "visual": "none",
+      "description": "Постоянный бонус к атаке, без случайного усиления.",
+      "chapter": 2
+    },
+    {
+      "id": "death_head",
+      "name": "Маска хранителя",
+      "slot": "head",
+      "level": 30,
+      "price": 600,
+      "attack": 0,
+      "armor": 2,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 3
+    },
+    {
+      "id": "death_hands",
+      "name": "Костяные наручи",
+      "slot": "hands",
+      "level": 30,
+      "price": 680,
+      "attack": 0,
+      "armor": 2,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 3
+    },
+    {
+      "id": "death_legs",
+      "name": "Поножи некрополя",
+      "slot": "legs",
+      "level": 31,
+      "price": 760,
+      "attack": 0,
+      "armor": 2,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 3
+    },
+    {
+      "id": "death_feet",
+      "name": "Сапоги хранителя",
+      "slot": "feet",
+      "level": 31,
+      "price": 840,
+      "attack": 0,
+      "armor": 2,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 3
+    },
+    {
+      "id": "death_backpack",
+      "name": "Погребальный плащ",
+      "slot": "backpack",
+      "level": 32,
+      "price": 920,
+      "attack": 0,
+      "armor": 0,
+      "visual": "none",
+      "description": "Предмет для слота спины. Пока не увеличивает вместимость рюкзака.",
+      "chapter": 3
+    },
+    {
+      "id": "death_accessory",
+      "name": "Кольцо усопших",
+      "slot": "accessory",
+      "level": 32,
+      "price": 1000,
+      "attack": 5,
+      "armor": 0,
+      "visual": "none",
+      "description": "Постоянный бонус к атаке, без случайного усиления.",
+      "chapter": 3
+    },
+    {
+      "id": "war_head",
+      "name": "Боевая маска",
+      "slot": "head",
+      "level": 40,
+      "price": 1150,
+      "attack": 0,
+      "armor": 3,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 4
+    },
+    {
+      "id": "war_hands",
+      "name": "Пластинчатые перчатки",
+      "slot": "hands",
+      "level": 40,
+      "price": 1280,
+      "attack": 0,
+      "armor": 3,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 4
+    },
+    {
+      "id": "war_legs",
+      "name": "Латные поножи воителя",
+      "slot": "legs",
+      "level": 41,
+      "price": 1410,
+      "attack": 0,
+      "armor": 3,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 4
+    },
+    {
+      "id": "war_feet",
+      "name": "Усиленные сапоги",
+      "slot": "feet",
+      "level": 41,
+      "price": 1540,
+      "attack": 0,
+      "armor": 3,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 4
+    },
+    {
+      "id": "war_backpack",
+      "name": "Боевой плащ",
+      "slot": "backpack",
+      "level": 42,
+      "price": 1670,
+      "attack": 0,
+      "armor": 0,
+      "visual": "none",
+      "description": "Предмет для слота спины. Пока не увеличивает вместимость рюкзака.",
+      "chapter": 4
+    },
+    {
+      "id": "war_accessory",
+      "name": "Знак полководца",
+      "slot": "accessory",
+      "level": 42,
+      "price": 1800,
+      "attack": 7,
+      "armor": 0,
+      "visual": "none",
+      "description": "Постоянный бонус к атаке, без случайного усиления.",
+      "chapter": 4
+    },
+    {
+      "id": "conquest_head",
+      "name": "Корона владыки",
+      "slot": "head",
+      "level": 50,
+      "price": 1900,
+      "attack": 0,
+      "armor": 3,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 5
+    },
+    {
+      "id": "conquest_hands",
+      "name": "Перчатки завоевателя",
+      "slot": "hands",
+      "level": 50,
+      "price": 2100,
+      "attack": 0,
+      "armor": 3,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 5
+    },
+    {
+      "id": "conquest_legs",
+      "name": "Поножи завоевателя",
+      "slot": "legs",
+      "level": 51,
+      "price": 2300,
+      "attack": 0,
+      "armor": 3,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 5
+    },
+    {
+      "id": "conquest_feet",
+      "name": "Сапоги владыки",
+      "slot": "feet",
+      "level": 51,
+      "price": 2500,
+      "attack": 0,
+      "armor": 3,
+      "visual": "none",
+      "description": "Дополнительная защита. Значение суммируется с бронёй; общий предел защиты 75%.",
+      "chapter": 5
+    },
+    {
+      "id": "conquest_backpack",
+      "name": "Командирская мантия",
+      "slot": "backpack",
+      "level": 52,
+      "price": 2700,
+      "attack": 0,
+      "armor": 0,
+      "visual": "none",
+      "description": "Предмет для слота спины. Пока не увеличивает вместимость рюкзака.",
+      "chapter": 5
+    },
+    {
+      "id": "conquest_accessory",
+      "name": "Амулет покорения",
+      "slot": "accessory",
+      "level": 52,
+      "price": 2900,
+      "attack": 9,
+      "armor": 0,
+      "visual": "none",
+      "description": "Постоянный бонус к атаке, без случайного усиления.",
+      "chapter": 5
+    },
+    {
+      "id": "death_lantern",
+      "name": "Духовный фонарь",
+      "slot": "accessory",
+      "level": 34,
+      "price": 980,
+      "attack": 6,
+      "armor": 0,
+      "visual": "none",
+      "description": "Постоянный бонус к атаке. Не даёт скрытых эффектов.",
+      "chapter": 3
+    },
+    {
+      "id": "conquest_ring",
+      "name": "Перстень господства",
+      "slot": "accessory",
+      "level": 56,
+      "price": 2650,
+      "attack": 11,
+      "armor": 0,
+      "visual": "none",
+      "description": "Постоянный бонус к атаке. Не даёт скрытых эффектов.",
+      "chapter": 5
+    },
+    {
+      "id": "conquestSpear",
+      "name": "Завоевательное копьё",
+      "slot": "weapon",
+      "level": 53,
+      "price": 9750,
+      "attack": 152,
+      "armor": 0,
+      "visual": "b19_conquestSpear",
+      "chapter": 5
+    },
+    {
+      "id": "moltenGreatsword",
+      "name": "Расплавленный двуручник",
+      "slot": "weapon",
+      "level": 43,
+      "price": 5650,
+      "attack": 107,
+      "armor": 0,
+      "visual": "b19_moltenGreatsword",
+      "chapter": 4
+    },
+    {
+      "id": "ghostSaber",
+      "name": "Призрачная сабля",
+      "slot": "weapon",
+      "level": 33,
+      "price": 2850,
+      "attack": 70,
+      "armor": 0,
+      "visual": "b19_ghostSaber",
+      "chapter": 3
+    },
+    {
+      "id": "famineHook",
+      "name": "Крюковой нож",
+      "slot": "weapon",
+      "level": 23,
+      "price": 1150,
+      "attack": 42,
+      "armor": 0,
+      "visual": "b19_famineHook",
+      "chapter": 2
+    },
+    {
+      "id": "nailBat",
+      "name": "Бита с гвоздями",
+      "slot": "weapon",
+      "level": 3,
+      "price": 65,
+      "attack": 15,
+      "armor": 0,
+      "visual": "b19_nailBat",
+      "chapter": 1
+    },
+    {
+      "id": "basicBlade",
+      "name": "Самодельный тесак",
+      "slot": "weapon",
+      "level": 1,
+      "price": 0,
+      "attack": 0,
+      "armor": 0,
+      "visual": "basic",
+      "chapter": 1
+    },
+    {
+      "id": "lightArmor",
+      "name": "Полевая футболка",
+      "slot": "armor",
+      "level": 1,
+      "price": 0,
+      "attack": 0,
+      "armor": 0,
+      "visual": "outlaw",
+      "chapter": 1
+    },
+    {
+      "id": "pulseBlade",
+      "name": "Самодельное мачете",
+      "slot": "weapon",
+      "level": 2,
+      "price": 40,
+      "attack": 9,
+      "armor": 0,
+      "visual": "b19_pulseBlade",
+      "chapter": 1
+    },
+    {
+      "id": "tacticalArmor",
+      "name": "Лёгкий бронежилет выжившего",
+      "slot": "armor",
+      "level": 2,
+      "price": 45,
+      "attack": 0,
+      "armor": 15,
+      "visual": "b19_survivor",
+      "chapter": 1
+    },
+    {
+      "id": "arcBlade",
+      "name": "Походный тесак",
+      "slot": "weapon",
+      "level": 5,
+      "price": 100,
+      "attack": 24,
+      "armor": 0,
+      "visual": "b19_arcBlade",
+      "chapter": 1
+    },
+    {
+      "id": "aegisArmor",
+      "name": "Комплект выжившего",
+      "slot": "armor",
+      "level": 5,
+      "price": 120,
+      "attack": 0,
+      "armor": 38,
+      "visual": "b19_survivor",
+      "chapter": 1
+    },
+    {
+      "id": "harvestBlade",
+      "name": "Костяной серп",
+      "slot": "weapon",
+      "level": 20,
+      "price": 850,
+      "attack": 36,
+      "armor": 0,
+      "visual": "b19_harvestBlade",
+      "chapter": 2
+    },
+    {
+      "id": "vaultArmor",
+      "name": "Кожаная броня сборщика",
+      "slot": "armor",
+      "level": 22,
+      "price": 1050,
+      "attack": 0,
+      "armor": 43,
+      "visual": "b19_hunger",
+      "chapter": 2
+    },
+    {
+      "id": "ashBlade",
+      "name": "Жатвенный клинок",
+      "slot": "weapon",
+      "level": 26,
+      "price": 1450,
+      "attack": 48,
+      "armor": 0,
+      "visual": "b19_ashBlade",
+      "chapter": 2
+    },
+    {
+      "id": "reaperArmor",
+      "name": "Костяной доспех жатвы",
+      "slot": "armor",
+      "level": 28,
+      "price": 1700,
+      "attack": 0,
+      "armor": 48,
+      "visual": "b19_hunger",
+      "chapter": 2
+    },
+    {
+      "id": "graveBlade",
+      "name": "Надгробный клинок",
+      "slot": "weapon",
+      "level": 30,
+      "price": 2300,
+      "attack": 62,
+      "armor": 0,
+      "visual": "b19_graveBlade",
+      "chapter": 3
+    },
+    {
+      "id": "mistArmor",
+      "name": "Комплект хранителя могил",
+      "slot": "armor",
+      "level": 32,
+      "price": 2700,
+      "attack": 0,
+      "armor": 53,
+      "visual": "b19_death",
+      "chapter": 3
+    },
+    {
+      "id": "silenceBlade",
+      "name": "Проклятая коса",
+      "slot": "weapon",
+      "level": 36,
+      "price": 3400,
+      "attack": 78,
+      "armor": 0,
+      "visual": "b19_silenceBlade",
+      "chapter": 3
+    },
+    {
+      "id": "deathArmor",
+      "name": "Доспех некрополя",
+      "slot": "armor",
+      "level": 38,
+      "price": 3900,
+      "attack": 0,
+      "armor": 58,
+      "visual": "b19_death",
+      "chapter": 3
+    },
+    {
+      "id": "warBlade",
+      "name": "Огненная катана",
+      "slot": "weapon",
+      "level": 40,
+      "price": 4800,
+      "attack": 96,
+      "armor": 0,
+      "visual": "b19_warBlade",
+      "chapter": 4
+    },
+    {
+      "id": "warArmor",
+      "name": "Броня легиона",
+      "slot": "armor",
+      "level": 42,
+      "price": 5500,
+      "attack": 0,
+      "armor": 61,
+      "visual": "b19_war",
+      "chapter": 4
+    },
+    {
+      "id": "marshalBlade",
+      "name": "Цепной топор",
+      "slot": "weapon",
+      "level": 46,
+      "price": 6600,
+      "attack": 118,
+      "armor": 0,
+      "visual": "b19_marshalBlade",
+      "chapter": 4
+    },
+    {
+      "id": "marshalArmor",
+      "name": "Доспех воителя",
+      "slot": "armor",
+      "level": 48,
+      "price": 7500,
+      "attack": 0,
+      "armor": 64,
+      "visual": "b19_war",
+      "chapter": 4
+    },
+    {
+      "id": "crownBlade",
+      "name": "Командирский клинок",
+      "slot": "weapon",
+      "level": 50,
+      "price": 8500,
+      "attack": 140,
+      "armor": 0,
+      "visual": "b19_crownBlade",
+      "chapter": 5
+    },
+    {
+      "id": "crownArmor",
+      "name": "Комплект завоевателя",
+      "slot": "armor",
+      "level": 52,
+      "price": 9500,
+      "attack": 0,
+      "armor": 67,
+      "visual": "b19_conquest",
+      "chapter": 5
+    },
+    {
+      "id": "sovereignBlade",
+      "name": "Тронный меч",
+      "slot": "weapon",
+      "level": 56,
+      "price": 11000,
+      "attack": 165,
+      "armor": 0,
+      "visual": "b19_sovereignBlade",
+      "chapter": 5
+    },
+    {
+      "id": "sovereignArmor",
+      "name": "Доспех владыки",
+      "slot": "armor",
+      "level": 58,
+      "price": 12500,
+      "attack": 0,
+      "armor": 70,
+      "visual": "b19_conquest",
+      "chapter": 5
+    }
+  ],
+  "consumables": [
+    {
+      "id": "food",
+      "name": "Сухой паёк",
+      "price": 5,
+      "description": "До 15 HP, в бою и вне боя"
+    },
+    {
+      "id": "heal",
+      "name": "Аптечка",
+      "price": 15,
+      "description": "До 30 HP, в бою и в убежище"
+    },
+    {
+      "id": "power",
+      "name": "Стимулятор",
+      "price": 20,
+      "description": "Следующая попытка атаки гарантированно попадает"
+    },
+    {
+      "id": "guard",
+      "name": "Энергетический щит",
+      "price": 18,
+      "description": "−65% урона на две попытки"
+    }
+  ],
+  "slots": [
+    "weapon",
+    "armor",
+    "head",
+    "hands",
+    "legs",
+    "feet",
+    "backpack",
+    "accessory"
+  ],
+  "rules": {
+    "healAmount": 30,
+    "powerMultiplier": 1,
+    "guardMultiplier": 0.35,
+    "guardAttempts": 2,
+    "turnMs": 12000
+  },
+  "source": "Astra R12 V7"
+}
