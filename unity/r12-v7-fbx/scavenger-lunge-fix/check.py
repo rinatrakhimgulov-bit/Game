@@ -1,0 +1,100 @@
+import json,math
+from pathlib import Path
+p=Path(__file__).resolve().parent
+data=json.loads((p/'foe-frames.json').read_text())
+def add(a,b):return tuple(x+y for x,y in zip(a,b))
+def sub(a,b):return tuple(x-y for x,y in zip(a,b))
+def mul(a,x):return tuple(y*x for y in a)
+def length(a):return math.hypot(*a)
+def unit(a):return mul(a,1/length(a))
+def dot(a,b):return sum(x*y for x,y in zip(a,b))
+def cross(a,b):return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+def planar(v,n):return sub(v,mul(n,dot(v,n)))
+def horiz(v):return v[:2]+(0.0,)
+def angle(a,b):return math.degrees(math.acos(max(-1,min(1,dot(unit(a),unit(b))))))
+def quat(a,b):
+ x,y=unit(a),unit(b);c=cross(x,y);d=1+dot(x,y)
+ if d<1e-8:
+  axes=[(1,0,0),(0,1,0),(0,0,1)]
+  u=unit(cross(x,min(axes,key=lambda a:abs(dot(x,a)))))
+  return (0,*u)
+ return unit((d,*c))
+def qm(a,b):
+ w,*v=a;x,*y=b
+ return (w*x-dot(v,y),*add(add(mul(y,w),mul(v,x)),cross(v,y)))
+def qrot(q,x):
+ w,*v=q
+ return qm(qm(q,(0,*x)),(w,*mul(v,-1)))[1:]
+def qangle(a,b):return math.degrees(2*math.acos(min(1,abs(dot(unit(a),unit(b))))))
+def kin(hip,knee,ankle):
+ return angle(sub(hip,knee),sub(ankle,knee))
+def smooth(x):return x*x*(3-2*x)
+def u(t,a,b):return min(1,max(0,(t-a)/(b-a)))
+def bump(x):return 16*x*x*(1-x)*(1-x)
+def goal(hip,f,a,b,rawpole):
+ d=sub(f,hip);n=length(d)
+ if not abs(a-b)+.00005<n<a+b-.00005:return
+ n0=unit(d);v=planar(rawpole,n0)
+ if length(v)<1e-5:return
+ along=(a*a-b*b+n*n)/(2*n)
+ return add(add(hip,mul(n0,along)),mul(unit(v),math.sqrt(max(0,a*a-along*along))))
+base=data['Idle'][0]
+def leg(frame,s):return tuple(frame[k+'.'+s] for k in ('Thigh','Shin','Foot'))
+poles={};k0={}
+for s in 'LR':
+ h,k,f=leg(base,s);poles[s]=unit(planar(sub(k,h),unit(sub(f,h))));k0[s]=kin(h,k,f)
+forward=unit(horiz(add(sub(base['Toe.L'],base['Foot.L']),sub(base['Toe.R'],base['Foot.R']))))
+first=max('LR',key=lambda s:dot(base['Foot.'+s],forward))
+print('rest flex',k0,'lead',first)
+for new in [False,True]:
+ for anim in ['ClawAttack','HeavyAttack']:
+  out=[];frames=[];limits=[]
+  for i,fr in enumerate(data[anim]):
+   t=i/120
+   o=u(t,.075,.335);b=u(t,.63,.955)
+   lead=smooth(o)*(1-smooth(b))
+   lift=(.077 if new else .108)*bump(o)+(.054 if new else .074)*bump(b)
+   body=smooth(u(t,.10,.37))*(1-smooth(u(t,.48,.95)))
+   advance=(.16 if new else .23)*body
+   stride=(.255 if new else .35)*lead
+   drive=add(mul(forward,advance),(0,0,-(.095 if new else .098)*body))
+   swing=add(mul(forward,stride),(0,0,lift))
+   def solve(scale):
+    row=[]
+    for s in 'LR':
+     h,k,f=leg(base if new else fr,s)
+     hip=add(h,mul(drive,scale));rawK=add(k,mul(drive,scale))
+     ankle=add(base['Foot.'+s],mul(swing,scale)) if s==first else base['Foot.'+s]
+     kc=goal(hip,ankle,length(sub(k,h)),length(sub(f,k)),poles[s] if new else sub(rawK,hip))
+     if kc is None:return
+     q1=quat(sub(k,h),sub(kc,hip))
+     q2=quat(qrot(q1,sub(f,k)),sub(ankle,kc))
+     ankleTwist=qangle(qm(qm(q2,q1),(base if new else fr)['Foot.'+s+'Q']),base['Foot.'+s+'Q'])
+     ang=kin(hip,kc,ankle)
+     po=unit(planar(sub(kc,hip),unit(sub(ankle,hip))))
+     bend=dot(po,poles[s])
+     if new and (ang<max(74,k0[s]-34) or ang>min(168,k0[s]+25) or ankleTwist>37):return
+     row.append((ang,ankleTwist,bend))
+    return row
+   lo=1;ans=solve(lo)
+   if ans is None:
+    lo,hi=0,1
+    for _ in range(9):
+     mid=(lo+hi)/2
+     if solve(mid) is not None:lo=mid
+     else:hi=mid
+    ans=solve(lo)
+   if ans is None:raise AssertionError((anim,new,i))
+   limits.append(lo)
+   frames.append((advance*lo,stride*lo,lift*lo))
+   out.extend(ans)
+  at=round(.37*120)
+  print('guarded' if new else 'old',anim,'min/max knee',round(min(x[0] for x in out),1),round(max(x[0] for x in out),1),
+        'ankle correction max',round(max(x[1] for x in out),1),'min knee side dot',round(min(x[2] for x in out),3),
+        'contact',tuple(round(x,3) for x in frames[at]),'min scale',round(min(limits),3))
+  if new:
+   assert max(x[1] for x in out)<=37
+   assert min(x[2] for x in out)>.5
+   assert frames[at][0]>.10 and frames[at][1]>.15 and frames[at][2]==0
+   assert frames[-1]==(0,0,0)
+print('PASS: both FBX clips stay within guarded joint ranges; step lands before contact and returns.')
