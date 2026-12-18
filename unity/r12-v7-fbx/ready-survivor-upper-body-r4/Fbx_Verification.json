@@ -1,0 +1,25 @@
+{
+  "vertices": 67963,
+  "changed_upper_arm_vertices": 970,
+  "tri_and_polygon_entries": 71999,
+  "bones": 53,
+  "animations": [
+    [
+      "CenterSlash",
+      [
+        1.0,
+        61.0
+      ],
+      539
+    ],
+    [
+      "CenterSlashCombo",
+      [
+        1.0,
+        61.0
+      ],
+      539
+    ]
+  ],
+  "max_displacement": 0.01460905717421798
+}

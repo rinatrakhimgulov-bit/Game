@@ -1,0 +1,79 @@
+{
+  "bind": {
+    "l": {
+      "upper_radius_p90_mm": 121.0,
+      "elbow_deg": 165.84
+    },
+    "r": {
+      "upper_radius_p90_mm": 111.8,
+      "elbow_deg": 165.18
+    },
+    "head_local_span_max_min_mm": [
+      178.16,
+      94.07,
+      220.53
+    ]
+  },
+  "clip_first_frame": {
+    "l": {
+      "upper_radius_p90_mm": 121.5,
+      "elbow_deg": 147.18
+    },
+    "r": {
+      "upper_radius_p90_mm": 114.11,
+      "elbow_deg": 146.5
+    },
+    "head_local_span_max_min_mm": [
+      178.5,
+      94.07,
+      215.22
+    ]
+  },
+  "R3_pose": {
+    "l": {
+      "upper_radius_p90_mm": 122.29,
+      "elbow_deg": 147.18
+    },
+    "r": {
+      "upper_radius_p90_mm": 113.95,
+      "elbow_deg": 146.5
+    },
+    "head_local_span_max_min_mm": [
+      152.27,
+      101.52,
+      180.75
+    ]
+  },
+  "R3_without_left_shoulder_and_head": {
+    "l": {
+      "upper_radius_p90_mm": 121.5,
+      "elbow_deg": 147.18
+    },
+    "r": {
+      "upper_radius_p90_mm": 113.95,
+      "elbow_deg": 146.5
+    },
+    "head_local_span_max_min_mm": [
+      178.5,
+      94.07,
+      215.22
+    ]
+  },
+  "candidate": {
+    "l": {
+      "upper_radius_p90_mm": 121.14,
+      "elbow_deg": 158.18
+    },
+    "r": {
+      "upper_radius_p90_mm": 101.16,
+      "elbow_deg": 146.5
+    },
+    "head_local_span_max_min_mm": [
+      167.3,
+      98.96,
+      198.29
+    ],
+    "changed_right_upper_arm_vertices": 970,
+    "max_world_vertex_delta_mm": 14.609
+  }
+}
