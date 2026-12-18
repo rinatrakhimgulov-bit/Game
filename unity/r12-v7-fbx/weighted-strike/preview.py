@@ -1,0 +1,183 @@
+import bpy,sys,math,json
+from pathlib import Path
+from mathutils import Vector, Matrix, Quaternion
+
+models,out=map(Path,sys.argv[-2:])
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.fbx(filepath=str(out.parent/'unity-fbx/Assets/Iskazhenie/Models/Survivor.fbx'),use_anim=True)
+rig=next(o for o in bpy.context.scene.objects if o.type=='ARMATURE')
+mesh=next(o for o in bpy.context.scene.objects if o.type=='MESH' and o.find_armature()==rig)
+before=set(bpy.context.scene.objects)
+bpy.ops.import_scene.gltf(filepath=str(models/'Survivor_Original.glb'))
+new=set(bpy.context.scene.objects)-before
+texture=next(m for o in new if o.type=='MESH' for m in o.data.materials if m and m.name.startswith('tripo'))
+mesh.data.materials.clear();mesh.data.materials.append(texture)
+for o in new:bpy.data.objects.remove(o,do_unlink=True)
+clip=next(a for a in bpy.data.actions if a.name.endswith('|CenterSlash'))
+rig.animation_data.action=clip
+W=rig.matrix_world
+Wi=W.inverted()
+up=Vector((0,0,1))
+forward=Vector((0,-1,0))
+anat_right=Vector((-1,0,0))
+def bone(n):return rig.pose.bones[n]
+def mat(n):return W @ bone(n).matrix
+def pos(n):return mat(n).translation
+def rot(n):return mat(n).to_quaternion()
+def assign(n,m):
+    bone(n).matrix=Wi@m
+    bpy.context.view_layer.update()
+def move(n,delta):
+    m=mat(n);m.translation+=delta;assign(n,m)
+def turn(n,q):
+    m=mat(n); pt=m.translation.copy(); m=q.to_matrix().to_4x4()@m; m.translation=pt; assign(n,m)
+def sample(p):
+    for pb in rig.pose.bones:pb.matrix_basis=Matrix.Identity(4)
+    rig.animation_data.action=clip
+    x=clip.frame_range[0]+p*(clip.frame_range[1]-clip.frame_range[0]);f=int(x)
+    bpy.context.scene.frame_set(f,subframe=x-f)
+    bpy.context.view_layer.update()
+    saved={pb.name:pb.matrix_basis.copy() for pb in rig.pose.bones}
+    rig.animation_data.action=None
+    for pb in rig.pose.bones:pb.matrix_basis=saved[pb.name]
+    bpy.context.view_layer.update()
+
+def within(a,b):return max(-1,min(1,a.normalized().dot(b.normalized())))
+def pose_angle(a,b):return math.degrees(math.acos(within(a,b)))
+def solve(upper,lower,end,target,pole,wrist_rotation=None):
+    a0,k0,f0=map(pos,(upper,lower,end)); a=(k0-a0).length;b=(f0-k0).length
+    delta=target-a0;n=delta.normalized()
+    d=max(abs(a-b)+.00005,min(a+b-.00005,delta.length))
+    along=(a*a-b*b+d*d)/(2*d)
+    dirn=pole-n*pole.dot(n)
+    if dirn.length<1e-5:return None
+    knee=a0+n*along+dirn.normalized()*math.sqrt(max(0,a*a-along*along)); reach=a0+n*d
+    turn(upper,(k0-a0).rotation_difference(knee-a0))
+    turn(lower,(pos(end)-pos(lower)).rotation_difference(reach-pos(lower)))
+    if wrist_rotation is not None:turn(end,wrist_rotation@rot(end).inverted())
+    return {'error_mm':1000*(pos(end)-target).length,'angle_deg':pose_angle(pos(upper)-pos(lower),pos(end)-pos(lower))}
+
+sample(0)
+rest={}
+hips={}
+for side in ('l','r'):
+    a0,k0,f0=[pos(n+'_'+side) for n in ('thigh','calf','foot')]
+    line=(f0-a0).normalized();pole=(k0-a0)-line*(k0-a0).dot(line)
+    rest[side]=(f0,rot('foot_'+side),pole.normalized())
+restface=rot('head').inverted()@forward
+def aim_torso(lean):
+    neck=pos('neck_01'); spine=pos('spine_01'); cur=neck-spine
+    wanted=up*math.cos(math.radians(lean))+forward*math.sin(math.radians(lean))
+    turn('spine_01',cur.rotation_difference(wanted))
+def foot(side,shift,yaw):
+    f,q,pole=rest[side]; r=Quaternion(up,math.radians(yaw))
+    return solve('thigh_'+side,'calf_'+side,'foot_'+side,f+forward*shift,r@pole,r@q)
+scene=bpy.context.scene
+before=set(scene.objects)
+bpy.ops.import_scene.gltf(filepath=str(models/'Machete.glb'))
+props={o:o.matrix_world.copy() for o in set(scene.objects)-before if o.parent is None}
+def point(o,target):o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
+bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,.085))
+floor=bpy.context.object
+matf=bpy.data.materials.new('Slate');matf.diffuse_color=(.038,.047,.061,1);floor.data.materials.append(matf)
+scene.world=bpy.data.worlds.new('Studio')
+scene.world.color=(.24,.25,.28)
+for location,power,size in [((-3,-3.3,4),460,3.8),((2,-3,3),260,3),((2,2,4),620,3)]:
+    bpy.ops.object.light_add(type='AREA',location=location);o=bpy.context.object;o.data.energy=power;o.data.shape='DISK';o.data.size=size;point(o,(0,-.08,.93))
+bpy.ops.object.camera_add(location=(-5.6,-2.0,1.25));cam=bpy.context.object;scene.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=2.63;point(cam,(0,-.27,.88))
+scene.render.engine='CYCLES';scene.cycles.samples=20;scene.cycles.use_denoising=False
+scene.render.resolution_x=590;scene.render.resolution_y=650;scene.view_settings.view_transform='AgX'
+def sat(x):return min(1,max(0,x))
+def phase(t,a,b):return sat((t-a)/(b-a))
+def ramp(t,a,b):
+    v=phase(t,a,b)
+    return v*v*(3-2*v)
+def bump(t,a,b):
+    v=phase(t,a,b)
+    return 16*v*v*(1-v)*(1-v)
+def axisrot(a,d):return Quaternion(a,math.radians(d))
+def wheel(n,a,d):turn(n,axisrot(a,d))
+def limited(q,cap):return Quaternion(q.axis,min(q.angle,math.radians(cap)))
+def go(n,m,e,t,p,q=None,bounds=None):
+    if bounds:
+        h,k,a=map(pos,(n,m,e));l1=(h-k).length;l2=(a-k).length
+        direction=(t-h).normalized()
+        lim=lambda x:math.sqrt(l1*l1+l2*l2-2*l1*l2*math.cos(math.radians(x)))
+        t=h+direction*max(lim(bounds[0]),min(lim(bounds[1]),(t-h).length))
+    return solve(n,m,e,t,p,q)
+def flat(v):return Vector((v.x,v.y,0))
+def remap(t):
+    knots=[(0,0),(.15,.115),(.235,.198),(.30,.265),(.37,.37),(.48,.49),(.75,.78),(1,1)]
+    for (a,b),(c,d) in zip(knots,knots[1:]):
+        if t<=c:return b+(d-b)*phase(t,a,c)
+    return 1
+sample(0)
+lower=('Root','pelvis','thigh_l','calf_l','foot_l','ball_l','thigh_r','calf_r','foot_r','ball_r')
+lower={n:bone(n).matrix_basis.copy() for n in lower if n in rig.pose.bones}
+hand='hand_r'
+palm0=pos(hand).lerp((pos('middle_01_r')+pos('index_01_r'))*.5,.88)
+bladeOffset=rot(hand).inverted()@(palm0-pos(hand))
+# The Unity grip is parented to the right palm; preview uses the same fixed grip direction.
+facing=(forward-up*.68).normalized()
+bladeLocal=rot(hand).inverted()@facing
+toe={s:flat(pos('ball_'+s)-pos('foot_'+s)).normalized() for s in 'lr'}
+f=(toe['l']+toe['r']).normalized()
+faceLocal=rot('head').inverted()@(f if f.dot(forward)>.5 else forward)
+leftLeads=(rest['l'][0]-rest['r'][0]).dot(forward)>=0
+front='l' if leftLeads else 'r'
+neut={s:rest[s][0]+forward*(-.055 if s==front else .09) for s in 'lr'}
+mid=(neut['l']+neut['r'])*.5
+yaw={}
+for s in 'lr':
+    t=forward if s==front else flat(mid-neut[s]).normalized()
+    cap=26 if s==front else 19
+    yaw[s]=max(-cap,min(cap,math.degrees(math.atan2(toe[s].cross(t).dot(up),toe[s].dot(t)))))
+sign=1 if up.cross(pos('upperarm_r')-pos('upperarm_l')).dot(forward)>=0 else -1
+scene.cycles.samples=12;scene.render.resolution_x=450;scene.render.resolution_y=480
+cam.location=(-6,-.3,1.30);cam.data.ortho_scale=2.28;point(cam,(0,-.17,.92))
+report={}
+for key,p,gscale in [('01-ready',0,1),('02-windup',.185,1),('03-contact',.37,.975),('04-recovery',.97,1)]:
+    sample(remap(p))
+    for n,m in lower.items():bone(n).matrix_basis=m
+    bpy.context.view_layer.update()
+    coil=ramp(p,.025,.195)*(1-ramp(p,.205,.352))
+    release=ramp(p,.23,.37)*(1-ramp(p,.445,.69))
+    load=ramp(p,.10,.37)*(1-ramp(p,.48,.95))
+    calm=1-max(coil,release,load)
+    move('pelvis',(forward*(.014+.17*load-.068*coil)+up*(.020*(1-load)-.074*load-.009*coil))*gscale)
+    wheel('pelvis',up,sign*(-12*coil+15*release)*gscale)
+    foots={}
+    for s in 'lr':
+        _,q,pole=rest[s]
+        footGoal=neut[s].copy()
+        if s==front:
+            footGoal+=gscale*(forward*(.32*ramp(p,.075,.335)*(1-ramp(p,.63,.955)))+up*(.077*bump(p,.075,.335)+.054*bump(p,.63,.955)))
+        foots[s]=go('thigh_'+s,'calf_'+s,'foot_'+s,footGoal,axisrot(up,yaw[s]*.68)@pole,axisrot(up,yaw[s])@q)
+    shoulders=(pos('upperarm_l')+pos('upperarm_r'))*.5-pos('spine_01')
+    actual=math.degrees(math.atan2(shoulders.dot(forward),shoulders.dot(up)))
+    want=9+12*load+4*release-2*coil
+    wheel('spine_01',up.cross(forward),max(-27,min(27,want-actual)))
+    wheel('spine_03',up,sign*(-8*calm-19*coil+19*release))
+    side=(pos('upperarm_r')-pos('upperarm_l')).normalized()
+    v={
+        'l':(forward*(.258+.022*coil-.385*release)-up*(.202+.035*release)-side*.10,sat(.64*calm+.52*coil+.42*release),-side),
+        'r':(-forward*(.07+.205*coil)-up*(.335-.14*coil)+side*(.11+.015*coil),max(sat(.64*calm+.74*coil)*(1-ramp(p,.20,.30)),.64*calm*ramp(p,.66,.96)),side)
+    }
+    for s,(delta,w,elbowAxis) in v.items():
+        if w<.0002:continue
+        n,m,e=(x+'_'+s for x in ('upperarm','lowerarm','hand'))
+        q=rot(e); pp=pos(m)-pos(n)+elbowAxis*(.10*w)-up*(.05*w)
+        go(n,m,e,pos(e).lerp(pos(n)+delta,w),pp,bounds=(55,151))
+        turn(e,limited(q@rot(e).inverted(),22*w))
+    # Approximate look location is the enemy's upper chest in this FBX-only studio.
+    target=Vector((.12,-1.56,1.47-.20*(.28+.17*coil+.10*release)))
+    correction=(rot('head')@faceLocal).rotation_difference((target-pos('head')).normalized())
+    turn('head',limited(correction,33))
+    palm=pos(hand)+rot(hand)@bladeOffset
+    direction=rot(hand)@bladeLocal
+    grip=Matrix.Translation(palm)@up.rotation_difference(direction).to_matrix().to_4x4()
+    for o,m in props.items():o.matrix_world=grip@m
+    report[key]={'feet':foots,'head_correction':min(math.degrees(correction.angle),33),'elbows':{s:pose_angle(pos('upperarm_'+s)-pos('lowerarm_'+s),pos('hand_'+s)-pos('lowerarm_'+s)) for s in 'lr'}}
+    scene.render.filepath=str(out/(key+'.png'))
+    bpy.ops.render.render(write_still=True)
+(out/'rig-preview.json').write_text(json.dumps(report,indent=2))
