@@ -93,7 +93,7 @@ s=s[:a]+'''            UpdateHitArt(evt,heroAttacks,p);
             Vector3 screen=duelCamera.WorldToScreenPoint(numberAt+Vector3.up*(.30f*hitPhase));
             if(screen.z<=0)return;
             if(damageStyle==null)damageStyle=new GUIStyle(GUI.skin.label){
-                alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.BoldAndItalic,textClipping=TextClipping.Clip
+                alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.BoldAndItalic,clipping=TextClipping.Clip
             };
             damageStyle.fontSize=Mathf.RoundToInt(34f+9f*(1f-StepRamp(StepPhase(hitPhase,0,.25f))));
             Rect rect=new Rect(screen.x/scale-65f,(Screen.height-screen.y)/scale-29f,130f,58f);
