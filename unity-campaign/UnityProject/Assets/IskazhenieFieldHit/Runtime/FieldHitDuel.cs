@@ -85,7 +85,7 @@ namespace IskazhenieFieldHit {
         Vector2? touchStart;
         string label="";
 
-        bool medicFoe;
+        bool medicFoe,colossusFoe;
         string EnemyName=>campaignScene&&CampaignSession.Active!=null?CampaignSession.Active.Enemy.name:"Падальщик";
 
         void Start(){
@@ -93,6 +93,10 @@ namespace IskazhenieFieldHit {
                 out var actor,out var target,out var clips)){
                 foe=actor;foeTarget=target;medicFoe=true;
                 foeIdle=clips[0];foeClaw=clips[1];foeHeavy=clips[2];foeHit=clips[3];foeDeath=clips[4];
+            }else if(campaignScene && ColossusBattleActor.TryInstall(CampaignSession.Active?.Enemy,foeStage,heroStage,foe,
+                out var giant,out var giantTarget,out var giantClips)){
+                foe=giant;foeTarget=giantTarget;colossusFoe=true;
+                foeIdle=giantClips[0];foeClaw=giantClips[1];foeHeavy=giantClips[2];foeHit=giantClips[3];foeDeath=giantClips[4];
             }
             foeSpineIdle=Bone(foe,"Spine");foeChestIdle=Bone(foe,"Chest");
             foeNeckIdle=Bone(foe,"Neck");foeHeadIdle=Bone(foe,"Head");
@@ -402,11 +406,15 @@ namespace IskazhenieFieldHit {
                 float medicPhase=p<(float)TurnDuel.Contact?
                     Mathf.Lerp(0,strikeClipContact,p/(float)TurnDuel.Contact):
                     Mathf.Lerp(strikeClipContact,1,(p-(float)TurnDuel.Contact)/(1-(float)TurnDuel.Contact));
-                Pose(foe,strike,medicFoe?medicPhase:ScavengerStrikeClipPhase(p,heavy));
+                float giantContact=heavy?21f/47f:16f/38f;
+                float giantPhase=p<(float)TurnDuel.Contact?
+                    Mathf.Lerp(0,giantContact,p/(float)TurnDuel.Contact):
+                    Mathf.Lerp(giantContact,1,(p-(float)TurnDuel.Contact)/(1-(float)TurnDuel.Contact));
+                Pose(foe,strike,colossusFoe?giantPhase:medicFoe?medicPhase:ScavengerStrikeClipPhase(p,heavy));
                 if(strike&&medicFoe)ApplyMedicLunge(evt,p);
                 if(strike&&!medicFoe){
                     ApplyFoeStep(p);
-                    TightenScavengerImpact(p,heavy);
+                    if(!colossusFoe)TightenScavengerImpact(p,heavy);
                 }
             }
             else if(heroAttacks&&evt.Hit&&p>=TurnDuel.Contact){
@@ -979,7 +987,7 @@ namespace IskazhenieFieldHit {
                 center=Vector3.Lerp(chest,pelvis,.13f);radius=.135f;width=.14f;
             }
             // The chosen attack determines height; the blade or paw only adjusts lateral placement.
-            var marker=onHero?foeClawTipL:bladeTip;
+            var marker=onHero?(colossusFoe&&!heavy?foeClawTipR:foeClawTipL):bladeTip;
             float lateral=marker?Vector3.Dot(marker.position-center,side):0f;
             if(onHero&&heavy&&foeClawTipR){
                 float other=Vector3.Dot(foeClawTipR.position-center,side);
@@ -1046,6 +1054,7 @@ namespace IskazhenieFieldHit {
                 captured=true;damage=evt.Amount;
                 numberAt=heroHeadIdle?heroHeadIdle.position+Vector3.up*.21f:hero.transform.position+Vector3.up*1.72f;
                 redWaveOrigin=foeClawTipL?foeClawTipL.position:foeUpperL?foeUpperL.position:foeTarget?foeTarget.position:foe.transform.position+Vector3.up*1.25f;
+                if(colossusFoe&&!heavy&&foeClawTipR)redWaveOrigin=foeClawTipR.position;
                 if(medicFoe&&medicFingers)redWaveOrigin=medicFingers.position;
                 else if(heavy&&foeClawTipR)redWaveOrigin=Vector3.Lerp(redWaveOrigin,foeClawTipR.position,.5f);
                 redWaveForward=heroStage&&foeStage?
@@ -1209,7 +1218,7 @@ namespace IskazhenieFieldHit {
             float s=UiScale(),bottom=172*s/framedHeight,top=76*s/framedHeight;
             float middle=(bottom+1-top)*.5f;
             float aspect=(float)framedWidth/framedHeight;
-            float size=Mathf.Max(2.14f/(2*Mathf.Max(.22f,1-bottom-top)),3.45f/(2*aspect));
+            float size=Mathf.Max((colossusFoe?2.45f:2.14f)/(2*Mathf.Max(.22f,1-bottom-top)),3.45f/(2*aspect));
             float center=.96f-(2*middle-1)*size;
             duelCamera.orthographicSize=size;
             duelCamera.transform.position=new Vector3(0,center+.31f,-7);

@@ -12,6 +12,7 @@ namespace IskazhenieCampaign.Integration {
         public static bool Available(EnemyRow enemy) {
             if(enemy==null)return false;
             if(enemy.nativeRig=="scavenger")return true;
+            if(enemy.nativeRig==ColossusBattleActor.Rig)return ColossusBattleActor.Available();
             if(enemy.nativeRig!=Medic)return false;
             return Load(out _,out _);
         }
