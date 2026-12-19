@@ -22,7 +22,7 @@ namespace IskazhenieCampaign.Editor {
             if(EditorApplication.isPlayingOrWillChangePlaymode)return;
             if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
             if(!Prepare())return;
-            EditorSceneManager.OpenScene(Home,OpenSceneMode.Single);
+            if(!RepairCampaignHome.Ensure(EditorSceneManager.OpenScene(Home,OpenSceneMode.Single)))return;
             EditorApplication.delayCall+=()=>{if(SceneManager.GetActiveScene().path==Home)EditorApplication.isPlaying=true;};
         }
         [MenuItem("Iskazhenie/Campaign/Build Scenes Only")]

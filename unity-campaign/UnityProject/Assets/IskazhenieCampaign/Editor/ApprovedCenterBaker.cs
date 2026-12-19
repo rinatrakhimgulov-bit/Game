@@ -52,7 +52,7 @@ namespace IskazhenieCampaign.Editor {
                 EditorSceneManager.MarkSceneDirty(scene);
                 if(!EditorSceneManager.SaveScene(scene,Arena))throw new InvalidOperationException("Failed to save the arena.");
                 Debug.Log("V2.28: all three buttons and combos use Survivor_Center_Approved.anim on "+fx.hero.name);
-                EditorSceneManager.OpenScene(Home,OpenSceneMode.Single);
+                if(!RepairCampaignHome.Ensure(EditorSceneManager.OpenScene(Home,OpenSceneMode.Single)))return;
                 EditorApplication.delayCall+=()=>{if(SceneManager.GetActiveScene().path==Home)EditorApplication.isPlaying=true;};
             } catch(Exception e){
                 Debug.LogError("Approved center was not applied: "+e.Message);

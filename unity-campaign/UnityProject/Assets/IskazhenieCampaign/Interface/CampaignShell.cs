@@ -22,6 +22,7 @@ namespace IskazhenieCampaign.Interface {
         long lastRefresh;
 
         void Awake(){
+            CampaignSession.ResetAbandonedRunInMenu();
             CampaignSession.Load();
             background=Resources.Load<Texture2D>("MenuBackground");
             shelterBackground=Resources.Load<Texture2D>("ShelterHub");
@@ -75,7 +76,8 @@ namespace IskazhenieCampaign.Interface {
             float pageW=Mathf.Min(942,w-54),pageH=h-64;
             GUILayout.BeginArea(new Rect((w-pageW)*.5f,32,pageW,pageH),panel);
             GUILayout.Label(PageName(),title,GUILayout.Height(64));
-            if(view!=View.Create&&view!=View.Settings)GUILayout.Label($"{P.name}     Ур. {P.Level}     {P.hp}/{P.MaxHp} HP     Энергия {P.energy}/100     {P.credits} CR",pill,GUILayout.MinHeight(27));
+            if(view==View.Arena)Note("Тестовая арена · без потери здоровья и энергии");
+            else if(view!=View.Create&&view!=View.Settings)GUILayout.Label($"{P.name}     Ур. {P.Level}     {P.hp}/{P.MaxHp} HP     Энергия {P.energy}/100     {P.credits} CR",pill,GUILayout.MinHeight(27));
             if(status.Length>0)Note(status);
             scroll=GUILayout.BeginScrollView(scroll);
             switch(view){
@@ -103,7 +105,7 @@ namespace IskazhenieCampaign.Interface {
         string PageName(){
             switch(view){
                 case View.Create:return "Новая игра";case View.Hub:return "Убежище";
-                case View.Chapters:return "Главы";case View.Arena:return C.Chapter(chapter)?.name??"Арена";
+                case View.Chapters:return "Главы";case View.Arena:return "Арена · Глава "+chapter;
                 case View.Hero:return "Мой герой";case View.Shop:return "Магазин";case View.Gear:return "Снаряжение";
                 case View.Recovery:return "Медпункт";case View.History:return "История боёв";case View.Training:return "Тренировка";
                 case View.Settings:return "Настройки";case View.Result:return CampaignSession.Report?.Win==true?"Победа":"Поражение";
@@ -172,19 +174,15 @@ namespace IskazhenieCampaign.Interface {
         void DrawArena(){
             bool hasEnemy=false;
             foreach(var e in C.enemies){
-                if(e.nativeRig!="scavenger"||!C.ChapterOpen(e.chapter,P.Level)||e.chapter!=chapter)continue;
+                if(e.chapter!=chapter||!C.ChapterOpen(e.chapter,P.Level)||!CampaignEnemyModels.Available(e))continue;
                 hasEnemy=true;
-                GUILayout.Label(e.name+"  ·  Ур. "+e.level,body);
-                bool expanded=openDossier==e.id;
-                if(expanded){
-                    Note(e.description+"    Побед: "+P.Kills(e.id));
-                    Note($"HP {e.stats.hp}   ATK {e.stats.attack}   Броня {e.stats.armor}%");
+                GUILayout.Label(e.name,body);
+                GUI.enabled=CampaignSession.CanEnterArenaTest(e);
+                if(B("Начать бой")){
+                    if(!CampaignSession.EnterArenaTest(e))status="Тестовая арена пока недоступна.";
                 }
-                if(B(expanded?"Скрыть досье":"Досье"))openDossier=expanded?null:e.id;
-                GUI.enabled=CampaignSession.CanEnter(e,out var reason);
-                if(B("Начать бой · 5 энергии")){if(!CampaignSession.Enter(e,out reason))status=reason;}
-                GUI.enabled=true;if(reason.Length>0)Note(reason);
-                if(B("Тестовая дуэль · без расхода энергии и наград")&&!CampaignSession.Practice())status="Сначала собери сцену арены.";
+                GUI.enabled=true;
+                GUILayout.Space(10);
             }
             if(!hasEnemy)Note("В этой главе пока нет готовых противников.");
         }

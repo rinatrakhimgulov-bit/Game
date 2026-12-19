@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 #endif
 
 namespace IskazhenieFieldHit {
-    public sealed class FieldHitDuel : MonoBehaviour {
+    public sealed partial class FieldHitDuel : MonoBehaviour {
         public GameObject hero, foe;
         public AnimationClip centerSlash, centerCombo, foeIdle, foeClaw, foeHeavy, foeHit, foeDeath;
         public Transform grip, bladeTip, foeTarget;
@@ -85,7 +85,15 @@ namespace IskazhenieFieldHit {
         Vector2? touchStart;
         string label="";
 
+        bool medicFoe;
+        string EnemyName=>campaignScene&&CampaignSession.Active!=null?CampaignSession.Active.Enemy.name:"Падальщик";
+
         void Start(){
+            if(campaignScene && CampaignEnemyModels.TryInstall(CampaignSession.Active?.Enemy,foeStage,heroStage,foe,
+                out var actor,out var target,out var clips)){
+                foe=actor;foeTarget=target;medicFoe=true;
+                foeIdle=clips[0];foeClaw=clips[1];foeHeavy=clips[2];foeHit=clips[3];foeDeath=clips[4];
+            }
             foeSpineIdle=Bone(foe,"Spine");foeChestIdle=Bone(foe,"Chest");
             foeNeckIdle=Bone(foe,"Neck");foeHeadIdle=Bone(foe,"Head");
             foeShoulderLIdle=Bone(foe,"Clavicle.L");foeShoulderRIdle=Bone(foe,"Clavicle.R");
@@ -93,11 +101,15 @@ namespace IskazhenieFieldHit {
             painBase=new Quaternion[painBones.Length];
             foeUpperL=Bone(foe,"UpperArm.L");foeUpperR=Bone(foe,"UpperArm.R");
             foeClawTipL=Bone(foe,"Claws.L");foeClawTipR=Bone(foe,"Claws.R");
+            if(medicFoe){medicForearm=Bone(foe,"Forearm.L");medicFingers=Bone(foe,"Fingers.L");}
             var baseline=GetComponent<IskazhenieSurvivor.DuelPreview>();
             if(baseline)baseline.enabled=false;
             var prior=GetComponent<IskazhenieFieldImpactV4.FieldImpactDuel>();
             if(prior)prior.enabled=false;
+            if(medicFoe&&heroStage&&foeStage)
+                foeStage.position+=Vector3.ProjectOnPlane(heroStage.position-foeStage.position,Vector3.up).normalized*.39f;
             InitFoeStep();
+            if(medicFoe)CaptureMedicSoles();
             if(arc){
                 arc.positionCount=0;arc.numCapVertices=4;arc.numCornerVertices=4;
                 arc.widthCurve=new AnimationCurve(new Keyframe(0,.15f),new Keyframe(.65f,1f),new Keyframe(1,.36f));
@@ -146,6 +158,7 @@ namespace IskazhenieFieldHit {
             ResetFight();
         }
         void ResetFight(){
+            ClearMedicInfection();
             ResetImpactDrops();
             ResetWear();
             if(crySource)crySource.Stop();
@@ -164,7 +177,7 @@ namespace IskazhenieFieldHit {
             start=now; deadline=now+rules.TurnTime;
             label=evt.Kind==Command.Timeout?"Время вышло":evt.Kind==Command.Heal?"Аптечка: +"+evt.Amount+" HP":
                 evt.Kind==Command.Food?"Паёк: +"+evt.Amount+" HP":evt.Kind==Command.Power?"Стимулятор":evt.Kind==Command.Guard?"Щит":
-                (evt.Actor==Side.Hero?"Выживший: ":"Падальщик: ")+(evt.Hit?"−"+evt.Amount+" HP":"промах")+(evt.Combo!=null?" · комбо":"");
+                (evt.Actor==Side.Hero?"Выживший: ":EnemyName+": ")+(evt.Hit?"−"+evt.Amount+" HP":"промах")+(evt.Combo!=null?" · комбо":"");
         }
         bool PlayerTurn(){ return rules!=null && !paused && active==null && !rules.Finished && rules.Actor==Side.Hero && now<deadline; }
         void DirectionInput(Direction dir){ if(PlayerTurn())Begin(Command.Attack,dir); }
@@ -385,8 +398,13 @@ namespace IskazhenieFieldHit {
             if(foeAttacks){
                 bool heavy=evt.Combo!=null&&foeHeavy;
                 var strike=heavy?foeHeavy:foeClaw;
-                Pose(foe,strike,ScavengerStrikeClipPhase(p,heavy));
-                if(strike){
+                float strikeClipContact=heavy?16f/39f:14f/31f;
+                float medicPhase=p<(float)TurnDuel.Contact?
+                    Mathf.Lerp(0,strikeClipContact,p/(float)TurnDuel.Contact):
+                    Mathf.Lerp(strikeClipContact,1,(p-(float)TurnDuel.Contact)/(1-(float)TurnDuel.Contact));
+                Pose(foe,strike,medicFoe?medicPhase:ScavengerStrikeClipPhase(p,heavy));
+                if(strike&&medicFoe)ApplyMedicLunge(evt,p);
+                if(strike&&!medicFoe){
                     ApplyFoeStep(p);
                     TightenScavengerImpact(p,heavy);
                 }
@@ -395,19 +413,21 @@ namespace IskazhenieFieldHit {
                 float hitClip=(p-(float)TurnDuel.Contact)/(1-(float)TurnDuel.Contact);
                 Pose(foe,evt.EnemyHp==0&&foeDeath?foeDeath:foeHit,hitClip);
                 if(evt.EnemyHp>0){
-                    RecoilStep(p,false);
+                    if(medicFoe)ApplyMedicRecoil(p);else RecoilStep(p,false);
                     ShowScavengerRecoil(p,Direction.Center,false);
                 }
             }
             else if(foeHp==0&&!replay)Pose(foe,foeDeath,1);
             else {
                 Pose(foe,foeIdle,foeIdle&&foeIdle.length>0?(float)(now*.001%foeIdle.length/foeIdle.length):0);
-                if(!attack&&foeIdle&&foeHp>0)ApplyFoeIdle();
+                if(foeIdle&&foeHp>0){if(medicFoe)ApplyMedicIdle();else if(!attack)ApplyFoeIdle();}
             }
             if(foeAttacks&&evt.Hit)UpdateEnemyHitArt(evt,p);
             else UpdateHitArt(evt,heroAttacks,p);
             UpdateImpactDrops(evt,attack,p);
             UpdateWear(evt,attack,p);
+            UpdateMedicInfection(evt,foeAttacks,p);
+            UpdateMedicCloth(evt,heroAttacks,p);
         }
         struct WearPin {
             public bool valid;
@@ -416,6 +436,7 @@ namespace IskazhenieFieldHit {
             public Vector3 bary;
         }
         sealed class WearSurface {
+            public bool medicGarment;
             public SkinnedMeshRenderer renderer;
             public Mesh baked;
             public int[] indices;
@@ -460,10 +481,11 @@ namespace IskazhenieFieldHit {
             if(!actor)return;
             foreach(var r in actor.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
                 if(!r.sharedMesh)continue;
-                if(!WearPart(r.name,onHero,Direction.Up)&&!WearPart(r.name,onHero,Direction.Center)&&!WearPart(r.name,onHero,Direction.Down))continue;
+                bool medicGarment=medicFoe&&!onHero&&actor==foe;
+                if(!medicGarment&&!WearPart(r.name,onHero,Direction.Up)&&!WearPart(r.name,onHero,Direction.Center)&&!WearPart(r.name,onHero,Direction.Down))continue;
                 var mesh=new Mesh{name="Wear pose sample"};
                 mesh.MarkDynamic();
-                wearSurfaces.Add(new WearSurface{renderer=r,baked=mesh});
+                wearSurfaces.Add(new WearSurface{renderer=r,baked=mesh,medicGarment=medicGarment});
             }
         }
         static Texture2D MakeWearTexture(bool worn){
@@ -490,6 +512,7 @@ namespace IskazhenieFieldHit {
             return tex;
         }
         void ResetWear(){
+            ResetMedicCloth();
             markedEvent=null;lastWearSample=double.NaN;
             for(int i=0;i<marks.Length;i++)if(marks[i]!=null){
                 marks[i].renderer.enabled=false;
@@ -548,22 +571,25 @@ namespace IskazhenieFieldHit {
             lastWearSample=now;
             foreach(var patch in marks)if(patch!=null)RefreshWear(patch);
         }
-        WearPatch BuildWear(bool onHero,Direction dir){
+        WearPatch BuildWear(bool onHero,Direction dir,Vector3? contact=null,bool medicGarmentOnly=false){
             Transform root=(onHero?hero:foe).transform;
-            Vector3 center=WearCenter(onHero,dir);
+            Vector3 center=contact??WearCenter(onHero,dir);
             var cam=duelCamera.transform;
             // Shift a little to the visible side, not off the selected garment.
             var across=cam.right;
             var up=cam.up;
             var toward=-cam.forward;
-            center+=across*(onHero?.055f:-.055f);
+            if(!contact.HasValue)center+=across*(onHero?.055f:-.055f);
             float width=dir==Direction.Down?.30f:.34f,height=dir==Direction.Up?.27f:.32f;
+            if(contact.HasValue){width*=1.24f;height*=1.22f;}
+            if(medicGarmentOnly){width=.195f;height=.196f;}
             WearSurface winner=null;
             WearPin[] selected=null;
             int[] selectedTris=null;
             int best=0;
             foreach(var w in wearSurfaces){
-                if(!w.renderer||!w.renderer.transform.IsChildOf(root)||!WearPart(w.renderer.name,onHero,dir))continue;
+                if(!w.renderer||!w.renderer.transform.IsChildOf(root))continue;
+                if(medicGarmentOnly?!w.medicGarment:(w.medicGarment||!WearPart(w.renderer.name,onHero,dir)))continue;
                 SampleWearSurface(w);
                 var pins=ProjectWear(w,center,across,up,toward,width,height);
                 var tris=WearTriangles(pins,w);
@@ -646,7 +672,7 @@ namespace IskazhenieFieldHit {
             }
             return tris.ToArray();
         }
-        static void RefreshWear(WearPatch patch){
+        static void RefreshWear(WearPatch patch,float surfaceLift=.0028f){
             var w=patch.source;
             SampleWearSurface(w);
             var tr=w.renderer.transform;
@@ -655,7 +681,7 @@ namespace IskazhenieFieldHit {
                 if(!pin.valid)continue;
                 var point=WearPosition(w,pin);
                 var n=Vector3.Cross(w.positions[pin.b]-w.positions[pin.a],w.positions[pin.c]-w.positions[pin.a]).normalized*pin.face;
-                var outward=tr.TransformDirection(n).normalized*.0028f;
+                var outward=tr.TransformDirection(n).normalized*surfaceLift;
                 patch.vertices[j]=point+tr.InverseTransformVector(outward);
             }
             patch.mesh.vertices=patch.vertices;patch.mesh.RecalculateBounds();
@@ -700,6 +726,9 @@ namespace IskazhenieFieldHit {
             filter.sharedMesh=dropMesh;
         }
         void OnDestroy(){
+            ClearMedicInfection();
+            if(infectionMaterial)Destroy(infectionMaterial);
+            if(medicClothMaterial)Destroy(medicClothMaterial);
             DestroyWear();
             if(dropMesh)Destroy(dropMesh);
             if(foeCry)Destroy(foeCry);
@@ -1017,7 +1046,8 @@ namespace IskazhenieFieldHit {
                 captured=true;damage=evt.Amount;
                 numberAt=heroHeadIdle?heroHeadIdle.position+Vector3.up*.21f:hero.transform.position+Vector3.up*1.72f;
                 redWaveOrigin=foeClawTipL?foeClawTipL.position:foeUpperL?foeUpperL.position:foeTarget?foeTarget.position:foe.transform.position+Vector3.up*1.25f;
-                if(heavy&&foeClawTipR)redWaveOrigin=Vector3.Lerp(redWaveOrigin,foeClawTipR.position,.5f);
+                if(medicFoe&&medicFingers)redWaveOrigin=medicFingers.position;
+                else if(heavy&&foeClawTipR)redWaveOrigin=Vector3.Lerp(redWaveOrigin,foeClawTipR.position,.5f);
                 redWaveForward=heroStage&&foeStage?
                     Vector3.ProjectOnPlane(heroStage.position-foeStage.position,Vector3.up).normalized:Vector3.left;
                 if(redWaveForward.sqrMagnitude<.1f)redWaveForward=Vector3.left;
@@ -1530,9 +1560,11 @@ namespace IskazhenieFieldHit {
             var old=GUI.matrix; GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
             GUI.Box(new Rect(8,8,w-16,65),approvedNativeStrike?"ИСКАЖЕНИЕ · V2.29 / ОДИН КЛИП":
                 (approvedCenter!=null?"ИСКАЖЕНИЕ · V2.29 / РЕЗЕРВНЫЙ РЕЖИМ":"ИСКАЖЕНИЕ · V2.29 / КЛИП НЕ ЗАГРУЖЕН"));
-            GUI.Label(new Rect(20,33,w-40,25),$"{(rules.Campaign?CampaignSession.Profile.name:"Выживший")} {heroHp}/{rules.HeroLimit}  ·  Падальщик {foeHp}/{rules.EnemyLimit}");
+            string survivor=rules.Campaign?CampaignSession.Profile.name:"Выживший";
+            string heroBar=CampaignSession.IsArenaTest?survivor+" · тест":$"{survivor} {heroHp}/{rules.HeroLimit}";
+            GUI.Label(new Rect(20,33,w-40,25),$"{heroBar}  ·  {EnemyName} {foeHp}/{rules.EnemyLimit}");
             string status=paused?"Пауза":replay?"Повтор":active!=null?label:rules.Finished?(heroHp>0?"Победа":"Поражение"):
-                rules.Actor==Side.Hero?$"Ход {rules.Turn} · {Mathf.CeilToInt((float)(deadline-now)/1000)} с":"Ход Падальщика";
+                rules.Actor==Side.Hero?$"Ход {rules.Turn} · {Mathf.CeilToInt((float)(deadline-now)/1000)} с":"Ход: "+EnemyName;
             if(replay&&paused&&active!=null&&active.Actor==Side.Hero)
                 status="Пауза · повтор удара";
             GUI.Box(new Rect(8,h-164,w-16,156),status);
@@ -1541,7 +1573,21 @@ namespace IskazhenieFieldHit {
             if(GUI.Button(new Rect(12,h-130,bw,48),"↑ Верх"))DirectionInput(Direction.Up);
             if(GUI.Button(new Rect(16+bw,h-130,bw,48),"→ Центр"))DirectionInput(Direction.Center);
             if(GUI.Button(new Rect(20+bw*2,h-130,bw,48),"↓ Низ"))DirectionInput(Direction.Down);
-            if(rules.Campaign){
+            if(rules.Campaign&&CampaignSession.IsArenaTest){
+                GUI.enabled=active==null&&!paused&&last!=null;
+                if(GUI.Button(new Rect(16+bw,h-76,bw,30),"Повтор удара ×2,7")){
+                    ClearMedicInfection();ClearHitArt();active=last;replay=true;start=replayStart=now;
+                }
+                GUI.enabled=active==null;
+                if(GUI.Button(new Rect(12,h-40,bw,30),"Повторить бой")){
+                    if(CampaignSession.RepeatArenaTest())ResetFight();
+                }
+                GUI.enabled=true;
+                if(GUI.Button(new Rect(20+2*bw,h-76,bw,30),paused?"Продолжить":"Пауза"))paused=!paused;
+                if(GUI.Button(new Rect(20+2*bw,h-40,bw,30),"‹ В Убежище")){
+                    GUI.enabled=true;GUI.matrix=old;CampaignSession.LeaveArenaTest();return;
+                }
+            }else if(rules.Campaign){
                 float cell=(w-32)/4;
                 CampaignItem(new Rect(12,h-76,cell,30),Command.Heal,"Аптечка");
                 CampaignItem(new Rect(16+cell,h-76,cell,30),Command.Food,"Паёк");
